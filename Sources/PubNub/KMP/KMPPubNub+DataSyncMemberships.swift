@@ -100,6 +100,8 @@ public extension KMPPubNub {
   func setDataSyncMembership(
     id membershipId: String,
     classVersion: Int,
+    channelId: String?,
+    userId: String?,
     status: String?,
     payload: Any?,
     ifMatchesEtag: String?,
@@ -109,6 +111,8 @@ public extension KMPPubNub {
     pubnub.dataSync.setMembership(
       id: membershipId,
       classVersion: classVersion,
+      channelId: channelId,
+      userId: userId,
       status: status,
       payload: asOptionalCodable(payload),
       ifMatchesEtag: ifMatchesEtag

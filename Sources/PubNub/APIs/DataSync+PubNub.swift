@@ -304,7 +304,7 @@ public extension PubNub.DataSyncAPI {
   ///   - ifMatchesEtag: The entity's last known ``PubNubDataSyncEntity/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncEntity``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncEntity``
   ///     - **Failure**: An `Error` describing the failure
   func setEntity(
     id: String,
@@ -628,7 +628,7 @@ public extension PubNub.DataSyncAPI {
   ///   - ifMatchesEtag: The user's last known ``PubNubDataSyncUser/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncUser``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncUser``
   ///     - **Failure**: An `Error` describing the failure
   func setUser(
     id: String,
@@ -952,7 +952,7 @@ public extension PubNub.DataSyncAPI {
   ///   - ifMatchesEtag: The channel's last known ``PubNubDataSyncChannel/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncChannel``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncChannel``
   ///     - **Failure**: An `Error` describing the failure
   func setChannel(
     id: String,
@@ -1250,7 +1250,10 @@ public extension PubNub.DataSyncAPI {
     }
   }
 
-  /// Replaces a membership in full.
+  /// Creates or replaces a membership in full.
+  ///
+  /// If the membership does not exist, it is created, and `channelId` and `userId` are required. If it exists, it is replaced and both are optional:
+  /// when supplied they must match the stored participants, otherwise the request fails.
   ///
   /// Every mutable field is overwritten. Omitting `status` or `payload` clears the stored value rather than preserving it, so a read-modify-write
   /// must send back every field it wants to keep. Use ``updateMembership(id:operations:ifMatchesEtag:custom:completion:)`` to change part of a membership.
@@ -1258,16 +1261,20 @@ public extension PubNub.DataSyncAPI {
   /// - Parameters:
   ///   - id: The unique identifier of the membership
   ///   - classVersion: The version of the `Membership` class the payload conforms to. Pass `1` unless a later version exists
+  ///   - channelId: The unique identifier of the channel. When replacing, it must match the stored channel
+  ///   - userId: The unique identifier of the user. When replacing, it must match the stored user
   ///   - status: An arbitrary status to store with the membership
   ///   - payload: The replacement membership fields
   ///   - ifMatchesEtag: The membership's last known ``PubNubDataSyncMembership/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncMembership``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncMembership``
   ///     - **Failure**: An `Error` describing the failure
   func setMembership(
     id: String,
     classVersion: Int,
+    channelId: String? = nil,
+    userId: String? = nil,
     status: String? = nil,
     payload: JSONCodable? = nil,
     ifMatchesEtag: String? = nil,
@@ -1280,6 +1287,8 @@ public extension PubNub.DataSyncAPI {
       arguments: [
         ("id", id),
         ("classVersion", classVersion),
+        ("channelId", channelId),
+        ("userId", userId),
         ("status", status),
         ("payload", payload),
         ("ifMatchesEtag", ifMatchesEtag),
@@ -1290,7 +1299,13 @@ public extension PubNub.DataSyncAPI {
     let router = DataSyncMembershipRouter(
       .replace(
         id: id,
-        body: .init(status: status, relationshipClassVersion: classVersion, payload: payload?.codableValue),
+        body: .init(
+          channelId: channelId,
+          userId: userId,
+          status: status,
+          relationshipClassVersion: classVersion,
+          payload: payload?.codableValue
+        ),
         ifMatch: ifMatchesEtag
       ),
       configuration: configuration(from: requestConfig)
@@ -1307,7 +1322,7 @@ public extension PubNub.DataSyncAPI {
 
   /// Applies a set of JSON Patch operations to a membership.
   ///
-  /// Unlike ``setMembership(id:classVersion:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
+  /// Unlike ``setMembership(id:classVersion:channelId:userId:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
   /// are left untouched. The operations are applied atomically: if any one of them fails, the membership is left unchanged.
   ///
   /// - Parameters:
@@ -1578,7 +1593,7 @@ public extension PubNub.DataSyncAPI {
   ///   - ifMatchesEtag: The relationship's last known ``PubNubDataSyncRelationship/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncRelationship``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncRelationship``
   ///     - **Failure**: An `Error` describing the failure
   func setRelationship(
     id: String,

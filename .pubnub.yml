@@ -1,9 +1,20 @@
 ---
 name: swift
 scm: github.com/pubnub/swift
-version: "11.1.0"
+version: "11.2.0"
 schema: 1
 changelog:
+  - date: 2026-12-01
+    version: 11.2.0
+    changes:
+      - type: feature
+        text: "Add className and classLevel to DataSync setEntity, setUser and setChannel."
+      - type: feature
+        text: "Add className, entityAId and entityBId to DataSync setRelationship."
+      - type: feature
+        text: "Add channelId and userId to DataSync setMembership."
+      - type: feature
+        text: "Expose entityAId and entityBId on removed DataSync relationship events."
   - date: 2026-10-26
     version: 11.1.0
     changes:
@@ -907,7 +918,7 @@ sdks:
           - distribution-type: source
             distribution-repository: GitHub release
             package-name: PubNub
-            location: https://github.com/pubnub/swift/archive/refs/tags/11.1.0.zip
+            location: https://github.com/pubnub/swift/archive/refs/tags/11.2.0.zip
             supported-platforms:
               supported-operating-systems:
                 macOS:

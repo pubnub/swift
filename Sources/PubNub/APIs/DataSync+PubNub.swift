@@ -286,7 +286,9 @@ public extension PubNub.DataSyncAPI {
     }
   }
 
-  /// Replaces an entity in full.
+  /// Creates or replaces an entity in full.
+  ///
+  /// If the entity does not exist, it is created, and `className` is required. If it exists, it is replaced and `className` and `classLevel` are optional: when supplied they must match the stored class and level, otherwise the request fails.
   ///
   /// Every mutable field is overwritten. Omitting `status` or `payload` clears the stored value rather than preserving it, so a read-modify-write
   /// must send back every field it wants to keep. Use ``updateEntity(id:operations:ifMatchesEtag:custom:completion:)`` to change
@@ -295,16 +297,20 @@ public extension PubNub.DataSyncAPI {
   /// - Parameters:
   ///   - id: The unique identifier of the entity
   ///   - classVersion: The version of the class the payload conforms to
+  ///   - className: The name of the class the entity belongs to. When replacing, it must match the stored class
+  ///   - classLevel: The level to resolve the class name at. When replacing, it must match the stored level
   ///   - status: An arbitrary status to store with the entity
   ///   - payload: The replacement entity fields
   ///   - ifMatchesEtag: The entity's last known ``PubNubDataSyncEntity/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncEntity``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncEntity``
   ///     - **Failure**: An `Error` describing the failure
   func setEntity(
     id: String,
     classVersion: Int,
+    className: String? = nil,
+    classLevel: PubNubDataSyncClassLevel? = nil,
     status: String? = nil,
     payload: JSONCodable? = nil,
     ifMatchesEtag: String? = nil,
@@ -317,6 +323,8 @@ public extension PubNub.DataSyncAPI {
       arguments: [
         ("id", id),
         ("classVersion", classVersion),
+        ("className", className),
+        ("classLevel", classLevel?.stringValue),
         ("status", status),
         ("payload", payload),
         ("ifMatchesEtag", ifMatchesEtag),
@@ -327,7 +335,13 @@ public extension PubNub.DataSyncAPI {
     let router = DataSyncEntityRouter(
       .replace(
         id: id,
-        body: .init(status: status, entityClassVersion: classVersion, payload: payload?.codableValue),
+        body: .init(
+          entityClass: className,
+          entityClassVersion: classVersion,
+          entityClassLevel: classLevel?.stringValue,
+          status: status,
+          payload: payload?.codableValue
+        ),
         ifMatch: ifMatchesEtag
       ),
       configuration: configuration(from: requestConfig)
@@ -344,7 +358,7 @@ public extension PubNub.DataSyncAPI {
 
   /// Applies a set of JSON Patch operations to an entity.
   ///
-  /// Unlike ``setEntity(id:classVersion:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
+  /// Unlike ``setEntity(id:classVersion:className:classLevel:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
   /// are left untouched. The operations are applied atomically: if any one of them fails, the entity is left unchanged.
   ///
   /// - Parameters:
@@ -596,7 +610,9 @@ public extension PubNub.DataSyncAPI {
     }
   }
 
-  /// Replaces a user in full.
+  /// Creates or replaces a user in full.
+  ///
+  /// If the user does not exist, it is created, and `className` defaults to the global `User` class. If it exists, it is replaced and `className` and `classLevel` are optional: when supplied they must match the stored class and level, otherwise the request fails.
   ///
   /// Every mutable field is overwritten. Omitting `status` or `payload` clears the stored value rather than preserving it, so a read-modify-write
   /// must send back every field it wants to keep. Use ``updateUser(id:operations:ifMatchesEtag:custom:completion:)`` to change
@@ -605,16 +621,20 @@ public extension PubNub.DataSyncAPI {
   /// - Parameters:
   ///   - id: The unique identifier of the user
   ///   - classVersion: The version of the `User` class the payload conforms to
+  ///   - className: The name of the class the user belongs to. When replacing, it must match the stored class
+  ///   - classLevel: The level to resolve the class name at. When replacing, it must match the stored level
   ///   - status: An arbitrary status to store with the user
   ///   - payload: The replacement user fields
   ///   - ifMatchesEtag: The user's last known ``PubNubDataSyncUser/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncUser``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncUser``
   ///     - **Failure**: An `Error` describing the failure
   func setUser(
     id: String,
     classVersion: Int,
+    className: String? = nil,
+    classLevel: PubNubDataSyncClassLevel? = nil,
     status: String? = nil,
     payload: JSONCodable? = nil,
     ifMatchesEtag: String? = nil,
@@ -627,6 +647,8 @@ public extension PubNub.DataSyncAPI {
       arguments: [
         ("id", id),
         ("classVersion", classVersion),
+        ("className", className),
+        ("classLevel", classLevel?.stringValue),
         ("status", status),
         ("payload", payload),
         ("ifMatchesEtag", ifMatchesEtag),
@@ -637,7 +659,13 @@ public extension PubNub.DataSyncAPI {
     let router = DataSyncUserRouter(
       .replace(
         id: id,
-        body: .init(status: status, entityClassVersion: classVersion, payload: payload?.codableValue),
+        body: .init(
+          entityClass: className,
+          entityClassVersion: classVersion,
+          entityClassLevel: classLevel?.stringValue,
+          status: status,
+          payload: payload?.codableValue
+        ),
         ifMatch: ifMatchesEtag
       ),
       configuration: configuration(from: requestConfig)
@@ -654,7 +682,7 @@ public extension PubNub.DataSyncAPI {
 
   /// Applies a set of JSON Patch operations to a user.
   ///
-  /// Unlike ``setUser(id:classVersion:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
+  /// Unlike ``setUser(id:classVersion:className:classLevel:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
   /// are left untouched. The operations are applied atomically: if any one of them fails, the user is left unchanged.
   ///
   /// - Parameters:
@@ -906,7 +934,9 @@ public extension PubNub.DataSyncAPI {
     }
   }
 
-  /// Replaces a channel in full.
+  /// Creates or replaces a channel in full.
+  ///
+  /// If the channel does not exist, it is created, and `className` defaults to the global `Channel` class. If it exists, it is replaced and `className` and `classLevel` are optional: when supplied they must match the stored class and level, otherwise the request fails.
   ///
   /// Every mutable field is overwritten. Omitting `status` or `payload` clears the stored value rather than preserving it, so a read-modify-write
   /// must send back every field it wants to keep. Use ``updateChannel(id:operations:ifMatchesEtag:custom:completion:)`` to change
@@ -915,16 +945,20 @@ public extension PubNub.DataSyncAPI {
   /// - Parameters:
   ///   - id: The unique identifier of the channel
   ///   - classVersion: The version of the `Channel` class the payload conforms to
+  ///   - className: The name of the class the channel belongs to. When replacing, it must match the stored class
+  ///   - classLevel: The level to resolve the class name at. When replacing, it must match the stored level
   ///   - status: An arbitrary status to store with the channel
   ///   - payload: The replacement channel fields
   ///   - ifMatchesEtag: The channel's last known ``PubNubDataSyncChannel/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncChannel``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncChannel``
   ///     - **Failure**: An `Error` describing the failure
   func setChannel(
     id: String,
     classVersion: Int,
+    className: String? = nil,
+    classLevel: PubNubDataSyncClassLevel? = nil,
     status: String? = nil,
     payload: JSONCodable? = nil,
     ifMatchesEtag: String? = nil,
@@ -937,6 +971,8 @@ public extension PubNub.DataSyncAPI {
       arguments: [
         ("id", id),
         ("classVersion", classVersion),
+        ("className", className),
+        ("classLevel", classLevel?.stringValue),
         ("status", status),
         ("payload", payload),
         ("ifMatchesEtag", ifMatchesEtag),
@@ -947,7 +983,13 @@ public extension PubNub.DataSyncAPI {
     let router = DataSyncChannelRouter(
       .replace(
         id: id,
-        body: .init(status: status, entityClassVersion: classVersion, payload: payload?.codableValue),
+        body: .init(
+          entityClass: className,
+          entityClassVersion: classVersion,
+          entityClassLevel: classLevel?.stringValue,
+          status: status,
+          payload: payload?.codableValue
+        ),
         ifMatch: ifMatchesEtag
       ),
       configuration: configuration(from: requestConfig)
@@ -964,7 +1006,7 @@ public extension PubNub.DataSyncAPI {
 
   /// Applies a set of JSON Patch operations to a channel.
   ///
-  /// Unlike ``setChannel(id:classVersion:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
+  /// Unlike ``setChannel(id:classVersion:className:classLevel:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
   /// are left untouched. The operations are applied atomically: if any one of them fails, the channel is left unchanged.
   ///
   /// - Parameters:
@@ -1208,7 +1250,10 @@ public extension PubNub.DataSyncAPI {
     }
   }
 
-  /// Replaces a membership in full.
+  /// Creates or replaces a membership in full.
+  ///
+  /// If the membership does not exist, it is created, and `channelId` and `userId` are required. If it exists, it is replaced and both are optional:
+  /// when supplied they must match the stored participants, otherwise the request fails.
   ///
   /// Every mutable field is overwritten. Omitting `status` or `payload` clears the stored value rather than preserving it, so a read-modify-write
   /// must send back every field it wants to keep. Use ``updateMembership(id:operations:ifMatchesEtag:custom:completion:)`` to change part of a membership.
@@ -1216,16 +1261,20 @@ public extension PubNub.DataSyncAPI {
   /// - Parameters:
   ///   - id: The unique identifier of the membership
   ///   - classVersion: The version of the `Membership` class the payload conforms to. Pass `1` unless a later version exists
+  ///   - channelId: The unique identifier of the channel. When replacing, it must match the stored channel
+  ///   - userId: The unique identifier of the user. When replacing, it must match the stored user
   ///   - status: An arbitrary status to store with the membership
   ///   - payload: The replacement membership fields
   ///   - ifMatchesEtag: The membership's last known ``PubNubDataSyncMembership/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncMembership``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncMembership``
   ///     - **Failure**: An `Error` describing the failure
   func setMembership(
     id: String,
     classVersion: Int,
+    channelId: String? = nil,
+    userId: String? = nil,
     status: String? = nil,
     payload: JSONCodable? = nil,
     ifMatchesEtag: String? = nil,
@@ -1238,6 +1287,8 @@ public extension PubNub.DataSyncAPI {
       arguments: [
         ("id", id),
         ("classVersion", classVersion),
+        ("channelId", channelId),
+        ("userId", userId),
         ("status", status),
         ("payload", payload),
         ("ifMatchesEtag", ifMatchesEtag),
@@ -1248,7 +1299,13 @@ public extension PubNub.DataSyncAPI {
     let router = DataSyncMembershipRouter(
       .replace(
         id: id,
-        body: .init(status: status, relationshipClassVersion: classVersion, payload: payload?.codableValue),
+        body: .init(
+          channelId: channelId,
+          userId: userId,
+          status: status,
+          relationshipClassVersion: classVersion,
+          payload: payload?.codableValue
+        ),
         ifMatch: ifMatchesEtag
       ),
       configuration: configuration(from: requestConfig)
@@ -1265,7 +1322,7 @@ public extension PubNub.DataSyncAPI {
 
   /// Applies a set of JSON Patch operations to a membership.
   ///
-  /// Unlike ``setMembership(id:classVersion:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
+  /// Unlike ``setMembership(id:classVersion:channelId:userId:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
   /// are left untouched. The operations are applied atomically: if any one of them fails, the membership is left unchanged.
   ///
   /// - Parameters:
@@ -1517,7 +1574,9 @@ public extension PubNub.DataSyncAPI {
     }
   }
 
-  /// Replaces a relationship in full.
+  /// Creates or replaces a relationship in full.
+  ///
+  /// If the relationship does not exist, it is created, and `className`, `entityAId` and `entityBId` are required. If it exists, it is replaced and all three are optional: when supplied they must match the stored class and participants, otherwise the request fails.
   ///
   /// Every mutable field is overwritten. Omitting `status` or `payload` clears the stored value rather than preserving it, so a read-modify-write
   /// must send back every field it wants to keep. Use ``updateRelationship(id:operations:ifMatchesEtag:custom:completion:)`` to change
@@ -1526,16 +1585,22 @@ public extension PubNub.DataSyncAPI {
   /// - Parameters:
   ///   - id: The unique identifier of the relationship
   ///   - classVersion: The version of the class the payload conforms to
+  ///   - className: The name of the class the relationship belongs to. When replacing, it must match the stored class
+  ///   - entityAId: The unique identifier of the entity on side A. When replacing, it must match the stored participant
+  ///   - entityBId: The unique identifier of the entity on side B. When replacing, it must match the stored participant
   ///   - status: An arbitrary status to store with the relationship
   ///   - payload: The replacement relationship fields
   ///   - ifMatchesEtag: The relationship's last known ``PubNubDataSyncRelationship/eTag``, used to prevent modifying a newer revision
   ///   - custom: Custom configuration overrides for this request
   ///   - completion: The async `Result` of the method call
-  ///     - **Success**: The replaced ``PubNubDataSyncRelationship``
+  ///     - **Success**: The created or replaced ``PubNubDataSyncRelationship``
   ///     - **Failure**: An `Error` describing the failure
   func setRelationship(
     id: String,
     classVersion: Int,
+    className: String? = nil,
+    entityAId: String? = nil,
+    entityBId: String? = nil,
     status: String? = nil,
     payload: JSONCodable? = nil,
     ifMatchesEtag: String? = nil,
@@ -1548,6 +1613,9 @@ public extension PubNub.DataSyncAPI {
       arguments: [
         ("id", id),
         ("classVersion", classVersion),
+        ("className", className),
+        ("entityAId", entityAId),
+        ("entityBId", entityBId),
         ("status", status),
         ("payload", payload),
         ("ifMatchesEtag", ifMatchesEtag),
@@ -1559,8 +1627,11 @@ public extension PubNub.DataSyncAPI {
       .replace(
         id: id,
         body: .init(
-          status: status,
+          entityAId: entityAId,
+          entityBId: entityBId,
+          relationshipClass: className,
           relationshipClassVersion: classVersion,
+          status: status,
           payload: payload?.codableValue
         ),
         ifMatch: ifMatchesEtag
@@ -1579,7 +1650,7 @@ public extension PubNub.DataSyncAPI {
 
   /// Applies a set of JSON Patch operations to a relationship.
   ///
-  /// Unlike ``setRelationship(id:classVersion:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
+  /// Unlike ``setRelationship(id:classVersion:className:entityAId:entityBId:status:payload:ifMatchesEtag:custom:completion:)``, fields not addressed by an operation
   /// are left untouched. The operations are applied atomically: if any one of them fails, the relationship is left unchanged.
   ///
   /// - Parameters:

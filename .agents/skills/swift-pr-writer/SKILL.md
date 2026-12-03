@@ -24,8 +24,8 @@ The release bot (`@pubnub-release-bot`) builds the changelog and picks the next 
 1. Run `git diff master...HEAD` and write the title and entries from the net diff.
 2. Apply one `type:` label for the highest-priority entry: `feat`, `fix`, `perf`, then any other. Use `type: <type>`, mapping `feat` to `feature`, `docs` to `documentation`, `perf` to `performance`, and `ci` or `style` to `chore`.
 3. Use `priority: none` unless the user names another priority (`high`, `medium`, `low`).
-4. Run `gh pr create` with the title, description, and labels.
-5. Run `gh pr view`, check that title, body, and labels match your intent, and tell the user the title, the entries, and any `BREAKING CHANGES:` footer.
+4. Run `gh pr create --draft` with the title, description, and labels. Omit `--draft` only when the user asks for a ready-for-review PR.
+5. Run `gh pr view`, check that title, body, labels, and draft state match your intent, and tell the user the title, the entries, and any `BREAKING CHANGES:` footer.
 
 ## Editing an existing PR
 

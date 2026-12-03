@@ -29,10 +29,10 @@ Executes SDK Unit Tests
 
 Executes Acceptance Tests
 
-### integration_test
+### integration_tests
 
 ```sh
-[bundle exec] fastlane integration_test
+[bundle exec] fastlane integration_tests
 ```
 
 Executes Integration Tests

@@ -35,7 +35,7 @@ To write, change, or review a unit or integration test, use the `swift-test-writ
 
 ### Integration Tests (`Tests/PubNubIntegrationTests/`)
 
-- Require real PubNub API keys and make actual network requests. Run through Xcode / Fastlane only (not `swift test`).
+- Require real PubNub API keys and make actual network requests. Run with `bundle exec fastlane integration_tests` (not `swift test`); it reads keys from `SDK_PUB_KEY`, `SDK_SUB_KEY`, `SDK_DS_PUB_KEY`, `SDK_DS_SUB_KEY`, and `SDK_DS_SECRET_KEY`.
 - Helpers in `Tests/PubNubIntegrationTests/Support/`.
 
 ### Contract Tests (`Tests/PubNubContractTests/`)
@@ -51,6 +51,7 @@ swift build
 swift test --filter <TestClassName>
 xcodebuild test -project PubNub.xcodeproj -scheme PubNub -destination 'platform=macOS' -only-testing:PubNubTests/<TestClassName> MACOSX_DEPLOYMENT_TARGET=12.0
 swiftlint
+bundle exec fastlane integration_tests
 ```
 
 `test_Constant_PubnubSwiftSDKVersion_MatchesBundleVersion` is skipped under `swift test`; only Xcode builds carry the bundle version.

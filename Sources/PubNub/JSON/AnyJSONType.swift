@@ -303,7 +303,6 @@ extension AnyJSONType: RawRepresentable {
     case let value as String:
       self = .string(value)
     case let number as NSNumber where type(of: rawValue) is NSNumber.Type:
-      // Foundation bridges any NSNumber equal to 0 or 1 to `Bool`, so a real NSNumber is classified here first
       self = AnyJSONType(number: number)
     case let value as Bool:
       self = .boolean(value)

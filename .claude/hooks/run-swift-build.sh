@@ -5,7 +5,7 @@
 # control is handed back.
 #
 # Stays silent unless Claude has to act:
-#   - No-op unless .swift files under Sources/ have changed (per git status).
+#   - No-op unless SwiftPM-built .swift files (Sources/, Snippets/, Tests/PubNubUnitTests/) changed or were added.
 #   - On failure the full log is saved to /tmp; only deduplicated, capped `error:` lines and the log path are printed on stderr with exit 2.
 #
 # Never blocks on its own failures:
@@ -31,7 +31,8 @@ fi
 cd "${CLAUDE_PROJECT_DIR:-$PWD}" || exit 0
 ROOT=$PWD
 
-[[ -n "$(git status --porcelain -- 'Sources/*.swift' 2>/dev/null)" ]] || exit 0
+[[ -n "$(git status --porcelain --untracked-files=all -- \
+  'Sources/*.swift' 'Snippets/*.swift' 'Tests/PubNubUnitTests/*.swift' 2>/dev/null)" ]] || exit 0
 
 LOG=$(mktemp /tmp/swift-build.XXXXXX) || exit 0
 

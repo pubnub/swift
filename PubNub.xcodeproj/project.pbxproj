@@ -41,7 +41,6 @@
 		35012ED928564FEB00CF7E0A /* Test+PubNubSpaceEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35012ED328564FBF00CF7E0A /* Test+PubNubSpaceEvent.swift */; };
 		35012EDA28564FEE00CF7E0A /* Test+PubNubSpacePatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35012ED528564FD400CF7E0A /* Test+PubNubSpacePatcher.swift */; };
 		35012EDB28564FF200CF7E0A /* Test+PubNubSpaceInterface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35012ED728564FE400CF7E0A /* Test+PubNubSpaceInterface.swift */; };
-		3504DA00302F000000000001 /* PubNubDataSyncTests_Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3504DA00302F000000000002 /* PubNubDataSyncTests_Info.plist */; };
 		3505977D2349607C007DC06E /* subscription_membershipSet_success.json in Resources */ = {isa = PBXBuildFile; fileRef = 3505977A23495EFD007DC06E /* subscription_membershipSet_success.json */; };
 		3505978023496481007DC06E /* subscription_uuidSet_success.json in Resources */ = {isa = PBXBuildFile; fileRef = 3505977F23496481007DC06E /* subscription_uuidSet_success.json */; };
 		35059782234964A0007DC06E /* subscription_uuidRemove_success.json in Resources */ = {isa = PBXBuildFile; fileRef = 35059781234964A0007DC06E /* subscription_uuidRemove_success.json */; };
@@ -451,7 +450,7 @@
 		3D595F73302B600000887797 /* DataSyncRelationshipEndpointIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D595F72302B600000887797 /* DataSyncRelationshipEndpointIntegrationTests.swift */; };
 		3D595F75302B600000887797 /* DataSyncHealthcareFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D595F74302B600000887797 /* DataSyncHealthcareFixtures.swift */; };
 		3D595F81302B5D8900887797 /* DataSyncConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D595F80302B5D8900887797 /* DataSyncConfiguration.swift */; };
-		3D595F82302F000000887797 /* DataSyncTestCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D595F83302F000000887797 /* DataSyncTestCredentials.swift */; };
+		3D595F82302F000000887797 /* IntegrationTestCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D595F83302F000000887797 /* IntegrationTestCredentials.swift */; };
 		3D595F91302B5D8900887797 /* DataSyncGrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D595F90302B5D8900887797 /* DataSyncGrant.swift */; };
 		3D595F93302B5D8900887797 /* DataSyncTokenGrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D595F92302B5D8900887797 /* DataSyncTokenGrant.swift */; };
 		3D595FB2302E041100887797 /* DataSyncEntityEventIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D595FB1302E041100887797 /* DataSyncEntityEventIntegrationTests.swift */; };
@@ -782,7 +781,6 @@
 		35012EDC2856500900CF7E0A /* Test+PubNubMembership.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Test+PubNubMembership.swift"; sourceTree = "<group>"; };
 		35012EDE2856501400CF7E0A /* Test+PubNubMembershipEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Test+PubNubMembershipEvent.swift"; sourceTree = "<group>"; };
 		35012EE02856502100CF7E0A /* Test+PubNubMembershipInterface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Test+PubNubMembershipInterface.swift"; sourceTree = "<group>"; };
-		3504DA00302F000000000002 /* PubNubDataSyncTests_Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = PubNubDataSyncTests_Info.plist; path = PubNub.xcodeproj/PubNubDataSyncTests_Info.plist; sourceTree = SOURCE_ROOT; };
 		3505977A23495EFD007DC06E /* subscription_membershipSet_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = subscription_membershipSet_success.json; sourceTree = "<group>"; };
 		3505977E2349617C007DC06E /* subscription_membershipRemove_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = subscription_membershipRemove_success.json; sourceTree = "<group>"; };
 		3505977F23496481007DC06E /* subscription_uuidSet_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = subscription_uuidSet_success.json; sourceTree = "<group>"; };
@@ -1061,7 +1059,6 @@
 		35D973502856C5E5001A44DC /* UserTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserTestHelpers.swift; sourceTree = "<group>"; };
 		35D973532857BBFE001A44DC /* FlatJSONCodable+Test.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FlatJSONCodable+Test.swift"; sourceTree = "<group>"; };
 		35DA9AAB2331674000867989 /* .swiftlint.yml */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = .swiftlint.yml; sourceTree = "<group>"; };
-		35DA9AAC2331674000867989 /* .swift-format */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = ".swift-format"; sourceTree = "<group>"; };
 		35DA9AB02334479800867989 /* objects_uuid_all_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = objects_uuid_all_success.json; path = Tests/PubNubUnitTests/Support/Responses/Objects/objects_uuid_all_success.json; sourceTree = SOURCE_ROOT; };
 		35DA9AB2233447F200867989 /* objects_uuid_fetch_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = objects_uuid_fetch_success.json; sourceTree = "<group>"; };
 		35DA9AB42335491F00867989 /* ObjectsUserRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ObjectsUserRouterTests.swift; sourceTree = "<group>"; };
@@ -1166,7 +1163,10 @@
 		3D3686802F7C0B4200918788 /* .env.watchos */ = {isa = PBXFileReference; lastKnownFileType = text; path = .env.watchos; sourceTree = "<group>"; };
 		3D3686812F7C0B4200918788 /* Fastfile */ = {isa = PBXFileReference; lastKnownFileType = text; path = Fastfile; sourceTree = "<group>"; };
 		3D3686822F7C0B4200918788 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		3D387C323098991A0099FB1E /* check-test-registered.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "check-test-registered.sh"; sourceTree = "<group>"; };
+		3D387C323098991A0099FB1E /* check-swift-changes.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "check-swift-changes.sh"; sourceTree = "<group>"; };
+		1DB8F05EEAF9F6686322FA7D /* check-hook-tools.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "check-hook-tools.sh"; sourceTree = "<group>"; };
+		3DD026E934AD7FAF1D60E617 /* guard-protected-files.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "guard-protected-files.py"; sourceTree = "<group>"; };
+		85F451005D573FDD215A2FA6 /* check-swift-changes.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "check-swift-changes.sh"; sourceTree = "<group>"; };
 		3D387C33309899270099FB1E /* run-swift-build.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "run-swift-build.sh"; sourceTree = "<group>"; };
 		3D387C343098A2520099FB1E /* SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SKILL.md; sourceTree = "<group>"; };
 		3D387C363098B7400099FB1E /* style-guide.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "style-guide.md"; sourceTree = "<group>"; };
@@ -1229,7 +1229,7 @@
 		3D595F72302B600000887797 /* DataSyncRelationshipEndpointIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncRelationshipEndpointIntegrationTests.swift; sourceTree = "<group>"; };
 		3D595F74302B600000887797 /* DataSyncHealthcareFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncHealthcareFixtures.swift; sourceTree = "<group>"; };
 		3D595F80302B5D8900887797 /* DataSyncConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncConfiguration.swift; sourceTree = "<group>"; };
-		3D595F83302F000000887797 /* DataSyncTestCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncTestCredentials.swift; sourceTree = "<group>"; };
+		3D595F83302F000000887797 /* IntegrationTestCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegrationTestCredentials.swift; sourceTree = "<group>"; };
 		3D595F90302B5D8900887797 /* DataSyncGrant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncGrant.swift; sourceTree = "<group>"; };
 		3D595F92302B5D8900887797 /* DataSyncTokenGrant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncTokenGrant.swift; sourceTree = "<group>"; };
 		3D595FB1302E041100887797 /* DataSyncEntityEventIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncEntityEventIntegrationTests.swift; sourceTree = "<group>"; };
@@ -1301,7 +1301,6 @@
 		3DBFF2C22C2300F500142985 /* KMPSubscription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPSubscription.swift; sourceTree = "<group>"; };
 		3DD1FB982B5A7804005A14E3 /* PubNubPresenceStateContainer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PubNubPresenceStateContainer.swift; sourceTree = "<group>"; };
 		3DD6AB102F879B34004196D1 /* AGENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = AGENTS.md; sourceTree = "<group>"; };
-		3DD6AB122F879C05004196D1 /* run-swiftlint.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "run-swiftlint.sh"; sourceTree = "<group>"; };
 		3DD6AB142F879C05004196D1 /* settings.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = settings.json; sourceTree = "<group>"; };
 		3DD6AB4C2F87F8A8004196D1 /* access-manager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "access-manager.swift"; sourceTree = "<group>"; };
 		3DD6AB4E2F87F8A8004196D1 /* app-context.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "app-context.swift"; sourceTree = "<group>"; };
@@ -2253,7 +2252,6 @@
 			isa = PBXGroup;
 			children = (
 				7941EF47270E46B40054D9EF /* PubNubContractTests_Info.plist */,
-				3504DA00302F000000000002 /* PubNubDataSyncTests_Info.plist */,
 				35F0257322BAB04F007BD7D3 /* PubNubTests_Info.plist */,
 			);
 			name = "Supporting Files";
@@ -2724,7 +2722,7 @@
 				3DAB7C502DD5047F0003D693 /* XCTestCase+Integration.swift */,
 				3D4A11A62E9A0007009B55E0 /* XCTAssertPayload.swift */,
 				3D595F80302B5D8900887797 /* DataSyncConfiguration.swift */,
-				3D595F83302F000000887797 /* DataSyncTestCredentials.swift */,
+				3D595F83302F000000887797 /* IntegrationTestCredentials.swift */,
 				3D595F92302B5D8900887797 /* DataSyncTokenGrant.swift */,
 				3D595F90302B5D8900887797 /* DataSyncGrant.swift */,
 				3D595F74302B600000887797 /* DataSyncHealthcareFixtures.swift */,
@@ -2807,8 +2805,9 @@
 		3DD6AB132F879C05004196D1 /* hooks */ = {
 			isa = PBXGroup;
 			children = (
-				3D387C323098991A0099FB1E /* check-test-registered.sh */,
-				3DD6AB122F879C05004196D1 /* run-swiftlint.sh */,
+				1DB8F05EEAF9F6686322FA7D /* check-hook-tools.sh */,
+				3D387C323098991A0099FB1E /* check-swift-changes.sh */,
+				3DD026E934AD7FAF1D60E617 /* guard-protected-files.py */,
 				3D387C33309899270099FB1E /* run-swift-build.sh */,
 			);
 			path = hooks;
@@ -3276,6 +3275,7 @@
 			isa = PBXGroup;
 			children = (
 				DA7C5C000000000000000002 /* DataSync */,
+				85F451005D573FDD215A2FA6 /* check-swift-changes.sh */,
 			);
 			path = Scripts;
 			sourceTree = "<group>";
@@ -3315,7 +3315,6 @@
 			isa = PBXGroup;
 			children = (
 				35DA9AAB2331674000867989 /* .swiftlint.yml */,
-				35DA9AAC2331674000867989 /* .swift-format */,
 			);
 			name = "Code Quality";
 			sourceTree = "<group>";
@@ -3835,7 +3834,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				3D595F6C302B59DF00887797 /* PubNubIntegration.xctestplan in Resources */,
-				3504DA00302F000000000001 /* PubNubDataSyncTests_Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4269,7 +4267,7 @@
 				3D595FB2302E041100887797 /* DataSyncEntityEventIntegrationTests.swift in Sources */,
 				3557CE032386054C004BBACC /* PushIntegrationTests.swift in Sources */,
 				3D595F81302B5D8900887797 /* DataSyncConfiguration.swift in Sources */,
-				3D595F82302F000000887797 /* DataSyncTestCredentials.swift in Sources */,
+				3D595F82302F000000887797 /* IntegrationTestCredentials.swift in Sources */,
 				3D595F93302B5D8900887797 /* DataSyncTokenGrant.swift in Sources */,
 				3D595F91302B5D8900887797 /* DataSyncGrant.swift in Sources */,
 				3D595F75302B600000887797 /* DataSyncHealthcareFixtures.swift in Sources */,

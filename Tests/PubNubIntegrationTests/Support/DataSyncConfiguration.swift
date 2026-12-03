@@ -12,35 +12,33 @@ import Foundation
 import PubNubSDK
 
 /// The configuration authorizing the DataSync User, Channel, and Membership integration test suites
-func dataSyncConfiguration(from bundle: Bundle) throws -> PubNubConfiguration {
-  try dataSyncConfiguration(granting: .userChannelMembership, from: bundle)
+func dataSyncConfiguration() throws -> PubNubConfiguration {
+  try dataSyncConfiguration(granting: .userChannelMembership)
 }
 
 /// The configuration authorizing the DataSync healthcare Entity and Relationship integration test suites
-func dataSyncHealthcareConfiguration(from bundle: Bundle) throws -> PubNubConfiguration {
-  try dataSyncConfiguration(granting: .healthcareAdmin, from: bundle)
+func dataSyncHealthcareConfiguration() throws -> PubNubConfiguration {
+  try dataSyncConfiguration(granting: .healthcareAdmin)
 }
 
 /// The configuration reading the DataSync healthcare classes through the `__default__` projection
-func dataSyncHealthcareDefaultProjectionConfiguration(from bundle: Bundle) throws -> PubNubConfiguration {
-  try dataSyncConfiguration(granting: .healthcareDefault, from: bundle)
+func dataSyncHealthcareDefaultProjectionConfiguration() throws -> PubNubConfiguration {
+  try dataSyncConfiguration(granting: .healthcareDefault)
 }
 
 /// The configuration authorizing a subscribe to the DataSync healthcare projection channels
-func dataSyncHealthcareSubscribeConfiguration(from bundle: Bundle) throws -> PubNubConfiguration {
-  try dataSyncConfiguration(granting: .healthcareSubscribe, from: bundle)
+func dataSyncHealthcareSubscribeConfiguration() throws -> PubNubConfiguration {
+  try dataSyncConfiguration(granting: .healthcareSubscribe)
 }
 
 /// The configuration authorizing a subscribe to the DataSync built-in object channels
-func dataSyncSubscribeConfiguration(from bundle: Bundle) throws -> PubNubConfiguration {
-  try dataSyncConfiguration(granting: .userChannelMembershipSubscribe, from: bundle)
+func dataSyncSubscribeConfiguration() throws -> PubNubConfiguration {
+  try dataSyncConfiguration(granting: .userChannelMembershipSubscribe)
 }
 
 /// A configuration carrying a freshly granted token for `grant`.
-private func dataSyncConfiguration(granting grant: DataSyncGrant, from bundle: Bundle) throws -> PubNubConfiguration {
-  let credentials = DataSyncTestCredentials(
-    bundle: bundle
-  )
+private func dataSyncConfiguration(granting grant: DataSyncGrant) throws -> PubNubConfiguration {
+  let credentials = try DataSyncTestCredentials()
   let authToken = try DataSyncTokenGrant.token(
     origin: credentials.origin,
     secretKey: credentials.secretKey,

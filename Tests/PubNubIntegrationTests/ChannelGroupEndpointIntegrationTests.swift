@@ -13,11 +13,9 @@ import XCTest
 import PubNubSDK
 
 final class ChannelGroupEndpointIntegrationTests: XCTestCase {
-  let config = PubNubConfiguration(bundle: Bundle(for: ChannelGroupEndpointIntegrationTests.self))
-
-  func testListChannelsInGroup() {
+  func testListChannelsInGroup() throws {
     let listChannelsExpect = expectation(description: "List Channels Response")
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
     let testGroup = randomString()
     let testChannels = [randomString(), randomString()]
 
@@ -55,11 +53,11 @@ final class ChannelGroupEndpointIntegrationTests: XCTestCase {
     wait(for: [listChannelsExpect], timeout: 10.0)
   }
 
-  func testAddChannelsToGroup() {
+  func testAddChannelsToGroup() throws {
     let addChannelsExpect = expectation(description: "Add Channels Response")
     let listChannelsExpect = expectation(description: "List Channels Response")
 
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
     let testGroup = randomString()
     let testChannels = [randomString(), randomString()]
 
@@ -104,11 +102,11 @@ final class ChannelGroupEndpointIntegrationTests: XCTestCase {
     wait(for: [addChannelsExpect, listChannelsExpect], timeout: 100.0)
   }
 
-  func testRemoveChannelsFromGroup() {
+  func testRemoveChannelsFromGroup() throws {
     let removeChannelsExpect = expectation(description: "Remove Channels Response")
     let listChannelsExpect = expectation(description: "List Channels Response")
 
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
     let testGroup = randomString()
     let testChannels = [randomString(), randomString()]
 
@@ -157,11 +155,11 @@ final class ChannelGroupEndpointIntegrationTests: XCTestCase {
     wait(for: [removeChannelsExpect, listChannelsExpect], timeout: 10.0)
   }
 
-  func testRemoveChannelGroup() {
+  func testRemoveChannelGroup() throws {
     let removeGroupExpect = expectation(description: "Remove Channel Group Response")
     let listGroupsExpect = expectation(description: "List Groups Response")
 
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
     let testGroup = randomString()
     let testChannels = [randomString(), randomString()]
 

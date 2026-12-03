@@ -12,14 +12,13 @@ import PubNubSDK
 import XCTest
 
 class DataSyncEntityEndpointIntegrationTests: XCTestCase {
-  let testsBundle = Bundle(for: DataSyncEntityEndpointIntegrationTests.self)
   let patientClass = HealthcareClass.patient
   let patientV2Class = HealthcareClass.patientV2
   let practitionerClass = HealthcareClass.practitioner
 
   func testCreateAndFetchEntity() throws {
     let fetchExpect = expectation(description: "Fetch Entity Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
     let payload = TestPatientPayload.standard(mrn: "MRN-100001")
 
@@ -64,7 +63,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testSetEntityReplacesPayloadWholesale() throws {
     let replaceExpect = expectation(description: "Replace Entity Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
 
     client.dataSync.createEntity(
@@ -111,7 +110,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testUpdateEntityAppliesOperationsAndKeepsUntouchedFields() throws {
     let patchExpect = expectation(description: "Patch Entity Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
 
     client.dataSync.createEntity(
@@ -162,7 +161,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testSetEntityWithStaleEtagFails() throws {
     let replaceExpect = expectation(description: "Replace Entity Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
 
     client.dataSync.createEntity(
@@ -205,7 +204,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testSetEntityCreatesAbsentEntityWhenClassNameIsGiven() throws {
     let setExpect = expectation(description: "Set Entity Creates Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
 
     client.dataSync.setEntity(
@@ -234,7 +233,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testSetEntityWithMismatchingClassNameFails() throws {
     let replaceExpect = expectation(description: "Set Entity Mismatch Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
 
     client.dataSync.createEntity(
@@ -273,7 +272,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testCreateEntityWithDuplicateIdFails() throws {
     let duplicateExpect = expectation(description: "Duplicate Entity Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
 
     createEntities(client: client, [.patient(id: patientId)])
@@ -305,7 +304,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testGetEntitiesReturnsCreatedEntities() throws {
     let listExpect = expectation(description: "List Entities Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientIds = [randomString(), randomString(), randomString()]
 
     createEntities(client: client, patientIds.map { .patient(id: $0) })
@@ -330,7 +329,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testGetEntitiesReturnsOnlyEntitiesOfTheRequestedClass() throws {
     let listExpect = expectation(description: "List Entities Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
     let practitionerId = randomString()
 
@@ -358,7 +357,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testGetEntitiesPinnedToAClassVersionReturnsOnlyThatVersion() throws {
     let listExpect = expectation(description: "List Entities Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientV1Id = randomString()
     let patientV2Id = randomString()
     let ownEntitiesOnly = "mrn LIKE '\(Constants.prefix)*'"
@@ -392,7 +391,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testGetEntitiesWithoutAClassVersionReturnsEveryVersion() throws {
     let listExpect = expectation(description: "List Entities Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientV1Id = randomString()
     let patientV2Id = randomString()
 
@@ -424,7 +423,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testGetEntitiesPagesWithCursor() throws {
     let listExpect = expectation(description: "List Entities Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientIds = [randomString(), randomString()]
 
     createEntities(client: client, patientIds.map { .patient(id: $0) })
@@ -451,7 +450,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testGetEntitiesFollowsCursorToSecondPage() throws {
     let listExpect = expectation(description: "List Entities Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientIds = [randomString(), randomString()]
     let ownEntitiesOnly = "mrn LIKE '\(Constants.prefix)*'"
 
@@ -498,7 +497,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testUpdateEntityAppliesTestCopyMoveAndAddOperations() throws {
     let patchExpect = expectation(description: "Patch Entity Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
 
     createEntities(client: client, [.patient(id: patientId)])
@@ -539,7 +538,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testUpdateEntityWithFailingTestOperationLeavesEntityUntouched() throws {
     let patchExpect = expectation(description: "Patch Entity Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
     let payload = TestPatientPayload.standard(mrn: patientId)
 
@@ -582,8 +581,8 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testGetEntityUnderDefaultProjectionOmitsRestrictedFields() throws {
     let fetchExpect = expectation(description: "Fetch Entity Expectation")
-    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
-    let defaultClient = PubNub(configuration: try dataSyncHealthcareDefaultProjectionConfiguration(from: testsBundle))
+    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration())
+    let defaultClient = PubNub(configuration: try dataSyncHealthcareDefaultProjectionConfiguration())
     let patientId = randomString()
 
     // Written under the admin projection, which is the only one able to set every field of `patient`
@@ -615,8 +614,8 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testUpdateEntityUnderDefaultProjectionPreservesRestrictedFields() throws {
     let patchExpect = expectation(description: "Patch Entity Expectation")
-    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
-    let defaultClient = PubNub(configuration: try dataSyncHealthcareDefaultProjectionConfiguration(from: testsBundle))
+    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration())
+    let defaultClient = PubNub(configuration: try dataSyncHealthcareDefaultProjectionConfiguration())
     let patientId = randomString()
 
     createEntities(client: adminClient, [.patient(id: patientId)])
@@ -669,7 +668,7 @@ class DataSyncEntityEndpointIntegrationTests: XCTestCase {
 
   func testRemoveEntityThenFetchFails() throws {
     let removeExpect = expectation(description: "Remove Entity Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let patientId = randomString()
 
     client.dataSync.createEntity(

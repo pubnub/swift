@@ -12,14 +12,13 @@ import PubNubSDK
 import XCTest
 
 class DataSyncMembershipEndpointIntegrationTests: XCTestCase {
-  let testsBundle = Bundle(for: DataSyncMembershipEndpointIntegrationTests.self)
   let userClassVersion = 1
   let channelClassVersion = 1
   let membershipClassVersion = 1
 
   func testCreateAndFetchMembership() throws {
     let fetchExpect = expectation(description: "Fetch Membership Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let userId = randomString()
     let channelId = randomString()
     let membershipId = randomString()
@@ -84,7 +83,7 @@ class DataSyncMembershipEndpointIntegrationTests: XCTestCase {
 
   func testSetMembershipReplacesPayloadWholesale() throws {
     let replaceExpect = expectation(description: "Replace Membership Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let userId = randomString()
     let channelId = randomString()
     let membershipId = randomString()
@@ -152,7 +151,7 @@ class DataSyncMembershipEndpointIntegrationTests: XCTestCase {
 
   func testUpdateMembershipAppliesOperationsAndKeepsUntouchedFields() throws {
     let patchExpect = expectation(description: "Patch Membership Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let userId = randomString()
     let channelId = randomString()
     let membershipId = randomString()
@@ -213,7 +212,7 @@ class DataSyncMembershipEndpointIntegrationTests: XCTestCase {
 
   func testSetMembershipWithStaleEtagFails() throws {
     let replaceExpect = expectation(description: "Replace Membership Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let userId = randomString()
     let channelId = randomString()
     let membershipId = randomString()
@@ -275,7 +274,7 @@ class DataSyncMembershipEndpointIntegrationTests: XCTestCase {
 
   func testGetMembershipsForUserReturnsEveryChannelJoined() throws {
     let listExpect = expectation(description: "List Memberships Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let userId = randomString()
     let channelIds = [randomString(), randomString()]
     let membershipIds = [randomString(), randomString()]
@@ -323,7 +322,7 @@ class DataSyncMembershipEndpointIntegrationTests: XCTestCase {
 
   func testGetMembershipsForChannelReturnsEveryUserJoined() throws {
     let listExpect = expectation(description: "List Memberships Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let userIds = [randomString(), randomString()]
     let channelId = randomString()
     let membershipIds = [randomString(), randomString()]
@@ -371,7 +370,7 @@ class DataSyncMembershipEndpointIntegrationTests: XCTestCase {
 
   func testRemoveMembershipThenFetchFails() throws {
     let removeExpect = expectation(description: "Remove Membership Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let userId = randomString()
     let channelId = randomString()
     let membershipId = randomString()

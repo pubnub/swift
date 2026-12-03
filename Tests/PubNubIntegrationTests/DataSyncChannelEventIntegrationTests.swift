@@ -16,11 +16,10 @@ import XCTest
 final class DataSyncChannelEventIntegrationTests: XCTestCase {
   private let channelClassVersion = 1
   private let eventTimeout: TimeInterval = 30.0
-  private let testsBundle = Bundle(for: DataSyncChannelEventIntegrationTests.self)
 
   func testListenForChannelCreatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
+    let adminClient = PubNub(configuration: try dataSyncConfiguration())
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
     let channelId = randomString()
     let payload = TestDataSyncChannelPayload(name: channelId, description: "Created by the Swift integration tests")
 
@@ -86,8 +85,8 @@ final class DataSyncChannelEventIntegrationTests: XCTestCase {
   }
 
   func testListenForChannelUpdatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
+    let adminClient = PubNub(configuration: try dataSyncConfiguration())
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
     let channelId = randomString()
 
     createDataSyncChannels(client: adminClient, ids: [channelId], classVersion: channelClassVersion)
@@ -151,8 +150,8 @@ final class DataSyncChannelEventIntegrationTests: XCTestCase {
   }
 
   func testListenForChannelDeletedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
+    let adminClient = PubNub(configuration: try dataSyncConfiguration())
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
     let channelId = randomString()
 
     createDataSyncChannels(client: adminClient, ids: [channelId], classVersion: channelClassVersion)

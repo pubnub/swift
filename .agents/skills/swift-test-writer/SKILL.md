@@ -7,13 +7,13 @@ description: Write, change, or review a unit or integration XCTest in the PubNub
 
 Writes unit and integration tests for this repository. It assists the author; it does not replace review.
 
-Scope: `Tests/PubNubUnitTests/` and `Tests/PubNubIntegrationTests/`. Never write or change `Tests/PubNubContractTests/` (CI-managed Cucumberish).
+Scope: `Tests/PubNubUnitTests/` and `Tests/PubNubIntegrationTests/`. For contract tests (`Tests/PubNubContractTests/`), follow the Contract Tests section of `AGENTS.md` instead.
 
 ## Rules
 
-Apply these rules to every test:
+Apply these rules to new tests and to the parts of existing tests you change. Existing tests are migrated gradually; do not rewrite one to conform unless the task is about it.
 
-- Name each test `test_<Scenario>_<ExpectedOutcome>`.
+- Name each test `test_<Action>_<Condition>_<ExpectedOutcome>`, such as `test_Time_WithSuccessfulResponse_ReturnsTimetoken`. `<Action>` is the method, property, or event exercised. Name its type only when the test class does not, as in a class covering several types. Omit `<Condition>` when the outcome holds unconditionally.
 - Structure each test as Arrange, Act, Assert, separated by blank lines.
 - Do not use `sleep`, fixed delays, or wall-clock comparisons. Wait with `XCTestExpectation` and an explicit timeout.
 - Do not depend on test execution order or on state shared between tests.
@@ -35,6 +35,6 @@ Apply these rules to every test:
 
 ## Finish
 
-1. Run the smallest relevant validation described in `AGENTS.md`.
+1. Run the test as described for its suite in `AGENTS.md`.
 2. Re-read the test against the Rules section and the selected workflow reference, then fix every deviation.
-3. Run `swiftlint --fix`, then `swiftlint --strict`.
+3. Run `Scripts/check-swift-changes.sh` and fix everything it reports.

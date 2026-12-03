@@ -13,17 +13,15 @@ import XCTest
 import PubNubSDK
 
 class HistoryEndpointIntegrationTests: XCTestCase {
-  let config = PubNubConfiguration(bundle: Bundle(for: FilesEndpointIntegrationTests.self))
-
   func testFetchMessageHistory() throws {
     let channel = randomString()
     let messagesToSend = ["A", "B", "C"]
 
     // Populate the channel with test messages
-    populate(channel: channel, with: messagesToSend)
+    try populate(channel: channel, with: messagesToSend)
 
     let historyExpect = expectation(description: "History Response")
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
 
     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [unowned client] in
       client.fetchMessageHistory(for: [channel]) { result in
@@ -56,10 +54,10 @@ class HistoryEndpointIntegrationTests: XCTestCase {
     let messagesToSend = ["A", "B", "C"]
 
     // Populate the channel with test messages
-    populate(channel: channel, with: messagesToSend)
+    try populate(channel: channel, with: messagesToSend)
 
     let deleteHistoryExpect = expectation(description: "History Response")
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
 
     client.deleteMessageHistory(from: channel) { [unowned client] _ in
       client.fetchMessageHistory(for: [channel]) { fetchHistoryResult in
@@ -90,14 +88,14 @@ class HistoryEndpointIntegrationTests: XCTestCase {
     let messagesToSend = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
 
     // Populate the channel with test messages
-    let timetokens = populate(channel: channel, with: messagesToSend)
+    let timetokens = try populate(channel: channel, with: messagesToSend)
     let startIndex = 2
     let endIndex = 7
 
     let startTimetoken = timetokens[startIndex]
     let endTimetoken = timetokens[endIndex]
     let historyExpect = expectation(description: "History Response")
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
 
     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [unowned client] in
       client.fetchMessageHistory(
@@ -142,11 +140,11 @@ class HistoryEndpointIntegrationTests: XCTestCase {
     let messagesToSend = ["A", "B", "C"]
 
     // Populate both channels with test messages
-    populate(channel: channel1, with: messagesToSend)
-    populate(channel: channel2, with: messagesToSend)
+    try populate(channel: channel1, with: messagesToSend)
+    try populate(channel: channel2, with: messagesToSend)
 
     let messageCountsExpect = expectation(description: "Message Counts Response")
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
 
     client.messageCounts(channels: [channel1, channel2, channel3]) { result in
       switch result {
@@ -190,10 +188,10 @@ class HistoryEndpointIntegrationTests: XCTestCase {
     let messagesToSend = ["A", "B", "C"]
 
     // Populate the channel with test messages
-    populate(channel: channel, with: messagesToSend)
+    try populate(channel: channel, with: messagesToSend)
 
     let historyExpect = expectation(description: "History Response")
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
 
     DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [unowned client] in
       client.fetchMessageHistory(
@@ -252,7 +250,7 @@ class HistoryEndpointIntegrationTests: XCTestCase {
     let actionValue = "smiley_face"
 
     // Configure a client with CryptoModule enabled
-    var cryptoConfig = config
+    var cryptoConfig = try integrationConfiguration()
     cryptoConfig.cryptoModule = CryptoModule.aesCbcCryptoModule(with: "bVw5yU2DAiMLOJjJn33s8UDmuFsCP0lf")
     let client = PubNub(configuration: cryptoConfig)
 
@@ -305,12 +303,12 @@ class HistoryEndpointIntegrationTests: XCTestCase {
 
 private extension HistoryEndpointIntegrationTests {
   @discardableResult
-  func populate(channel: String, with messages: [String]) -> [Timetoken] {
+  func populate(channel: String, with messages: [String]) throws -> [Timetoken] {
     let publishExpect = expectation(description: "Publish Messages")
     publishExpect.expectedFulfillmentCount = messages.count
     publishExpect.assertForOverFulfill = true
 
-    let client = PubNub(configuration: config)
+    let client = PubNub(configuration: try integrationConfiguration())
     var timetokens: [Timetoken] = []
 
     func publishNext(_ remainingMessages: [String]) {

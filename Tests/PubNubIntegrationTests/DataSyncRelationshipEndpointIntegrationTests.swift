@@ -13,13 +13,12 @@ import XCTest
 
 /// Exercises the generic relationship endpoints against the healthcare classes registered on the keyset.
 class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
-  let testsBundle = Bundle(for: DataSyncRelationshipEndpointIntegrationTests.self)
   let attendingPhysicianClass = HealthcareClass.attendingPhysician
   let facilityAffiliationClass = HealthcareClass.facilityAffiliation
 
   func testCreateAndFetchRelationship() throws {
     let fetchExpect = expectation(description: "Fetch Relationship Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientId = randomString()
     let relationshipId = randomString()
@@ -73,7 +72,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testSetRelationshipReplacesPayloadWholesale() throws {
     let replaceExpect = expectation(description: "Replace Relationship Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientId = randomString()
     let relationshipId = randomString()
@@ -129,7 +128,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testUpdateRelationshipAppliesOperationsAndKeepsUntouchedFields() throws {
     let patchExpect = expectation(description: "Patch Relationship Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientId = randomString()
     let relationshipId = randomString()
@@ -184,7 +183,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testSetRelationshipWithStaleEtagFails() throws {
     let replaceExpect = expectation(description: "Replace Relationship Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientId = randomString()
     let relationshipId = randomString()
@@ -225,7 +224,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testGetRelationshipsReturnsCreatedRelationships() throws {
     let listExpect = expectation(description: "List Relationships Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientIds = [randomString(), randomString()]
     let relationshipIds = [randomString(), randomString()]
@@ -263,7 +262,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testGetRelationshipsPagesWithCursor() throws {
     let listExpect = expectation(description: "List Relationships Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientIds = [randomString(), randomString()]
     let relationshipIds = [randomString(), randomString()]
@@ -305,7 +304,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testGetRelationshipsForEntityAReturnsEveryPatientAttended() throws {
     let listExpect = expectation(description: "List Relationships Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let firstPatientId = randomString()
     let secondPatientId = randomString()
@@ -345,7 +344,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testGetRelationshipsForEntityBReturnsOnlyThatPatientsPractitioner() throws {
     let listExpect = expectation(description: "List Relationships Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientId = randomString()
     let otherPatientId = randomString()
@@ -386,7 +385,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testManyToManyRelationshipConnectsOnePractitionerToSeveralFacilities() throws {
     let listExpect = expectation(description: "List Relationships Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let hospitalId = randomString()
     let clinicId = randomString()
@@ -427,7 +426,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testUpdateRelationshipAppliesTestMoveAndAddOperations() throws {
     let patchExpect = expectation(description: "Patch Relationship Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientId = randomString()
     let relationshipId = randomString()
@@ -472,7 +471,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testUpdateRelationshipWithFailingTestOperationLeavesRelationshipUntouched() throws {
     let patchExpect = expectation(description: "Patch Relationship Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientId = randomString()
     let relationshipId = randomString()
@@ -527,7 +526,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testCreateRelationshipWithMissingEntityFails() throws {
     let createExpect = expectation(description: "Create Relationship Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let relationshipId = randomString()
 
@@ -565,7 +564,7 @@ class DataSyncRelationshipEndpointIntegrationTests: XCTestCase {
 
   func testRemoveRelationshipThenFetchFails() throws {
     let removeExpect = expectation(description: "Remove Relationship Expectation")
-    let client = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncHealthcareConfiguration())
     let practitionerId = randomString()
     let patientId = randomString()
     let relationshipId = randomString()

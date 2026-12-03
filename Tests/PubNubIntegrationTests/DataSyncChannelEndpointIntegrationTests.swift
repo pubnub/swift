@@ -12,12 +12,11 @@ import PubNubSDK
 import XCTest
 
 class DataSyncChannelEndpointIntegrationTests: XCTestCase {
-  let testsBundle = Bundle(for: DataSyncChannelEndpointIntegrationTests.self)
   let channelClassVersion = 1
 
   func testCreateAndFetchChannel() throws {
     let fetchExpect = expectation(description: "Fetch Channel Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let channelId = randomString()
 
     let payload = TestChannelPayload(
@@ -69,7 +68,7 @@ class DataSyncChannelEndpointIntegrationTests: XCTestCase {
 
   func testSetChannelReplacesPayloadWholesale() throws {
     let replaceExpect = expectation(description: "Replace Channel Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let channelId = randomString()
 
     client.dataSync.createChannel(
@@ -120,7 +119,7 @@ class DataSyncChannelEndpointIntegrationTests: XCTestCase {
 
   func testUpdateChannelAppliesOperationsAndKeepsUntouchedFields() throws {
     let patchExpect = expectation(description: "Patch Channel Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let channelId = randomString()
 
     client.dataSync.createChannel(
@@ -176,7 +175,7 @@ class DataSyncChannelEndpointIntegrationTests: XCTestCase {
 
   func testSetChannelWithStaleEtagFails() throws {
     let replaceExpect = expectation(description: "Replace Channel Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let channelId = randomString()
 
     client.dataSync.createChannel(
@@ -226,7 +225,7 @@ class DataSyncChannelEndpointIntegrationTests: XCTestCase {
 
   func testGetChannelsReturnsCreatedChannels() throws {
     let listExpect = expectation(description: "List Channels Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let channelIds = [randomString(), randomString(), randomString()]
 
     createChannels(
@@ -261,7 +260,7 @@ class DataSyncChannelEndpointIntegrationTests: XCTestCase {
 
   func testGetChannelsPagesWithCursor() throws {
     let listExpect = expectation(description: "List Channels Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let channelIds = [randomString(), randomString()]
 
     createChannels(
@@ -298,7 +297,7 @@ class DataSyncChannelEndpointIntegrationTests: XCTestCase {
 
   func testRemoveChannelThenFetchFails() throws {
     let removeExpect = expectation(description: "Remove Channel Expectation")
-    let client = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let client = PubNub(configuration: try dataSyncConfiguration())
     let channelId = randomString()
 
     client.dataSync.createChannel(

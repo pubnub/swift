@@ -12,8 +12,6 @@ import PubNubSDK
 import XCTest
 
 class SubscriptionIntegrationTests: XCTestCase {
-  let testsBundle = Bundle(for: SubscriptionIntegrationTests.self)
-
   func testSubscribeError() {
     let configuration = PubNubConfiguration(
       publishKey: "",
@@ -54,7 +52,7 @@ class SubscriptionIntegrationTests: XCTestCase {
     wait(for: [subscribeExpect, disconnectedExpect], timeout: 10.0)
   }
 
-  func testUnsubscribeResubscribe() {
+  func testUnsubscribeResubscribe() throws {
     let totalLoops = 10
     let testChannel = randomString()
 
@@ -73,7 +71,7 @@ class SubscriptionIntegrationTests: XCTestCase {
     // Stores the current number of times the client has connected
     var connectedCount = 0
 
-    let pubnub = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     let listener = SubscriptionListener()
 
     listener.didReceiveStatus = { [unowned pubnub] statusEvent in
@@ -114,7 +112,7 @@ class SubscriptionIntegrationTests: XCTestCase {
     wait(for: [publishExpect, connectedExpect, disconnectedExpect], timeout: 30.0)
   }
 
-  func testMixedSubscriptionsToTheSameChannel() {
+  func testMixedSubscriptionsToTheSameChannel() throws {
     let connectedStatusExpect = expectation(description: "Connected Status Expect")
     connectedStatusExpect.assertForOverFulfill = true
     connectedStatusExpect.expectedFulfillmentCount = 1
@@ -123,7 +121,7 @@ class SubscriptionIntegrationTests: XCTestCase {
     disconnectedStatusExpect.assertForOverFulfill = true
     disconnectedStatusExpect.expectedFulfillmentCount = 1
 
-    let pubnub = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     let listener = SubscriptionListener()
     let testChannelName = randomString()
 
@@ -169,7 +167,7 @@ class SubscriptionIntegrationTests: XCTestCase {
     )
   }
 
-  func testGlobalPubNubSubscription() {
+  func testGlobalPubNubSubscription() throws {
     let messageExpect = expectation(description: "Message Expect")
     messageExpect.assertForOverFulfill = true
     messageExpect.expectedFulfillmentCount = 1
@@ -178,7 +176,7 @@ class SubscriptionIntegrationTests: XCTestCase {
     statusExpect.assertForOverFulfill = true
     statusExpect.expectedFulfillmentCount = 2
 
-    let pubnub = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     let testChannelName = randomString()
 
     // Tracks the number of times the status has changed
@@ -208,12 +206,12 @@ class SubscriptionIntegrationTests: XCTestCase {
     wait(for: [statusExpect, messageExpect], timeout: 30.0)
   }
 
-  func testSubscriptionsWithCustomTimetoken() {
+  func testSubscriptionsWithCustomTimetoken() throws {
     let expectation = expectation(description: "Expectation")
     expectation.assertForOverFulfill = true
     expectation.expectedFulfillmentCount = 4
 
-    let pubnub = PubNub(configuration: .init(bundle: testsBundle))
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     let customTimetoken = Timetoken(Int(Date().timeIntervalSince1970 * 10000000))
 
     let testChannelName = randomString()
@@ -252,12 +250,12 @@ class SubscriptionIntegrationTests: XCTestCase {
     wait(for: [expectation], timeout: 10.0)
   }
 
-  func testSimultaneousSubscriptionsToTheSameChannel() {
+  func testSimultaneousSubscriptionsToTheSameChannel() throws {
     let expectation = expectation(description: "Test Simultaneous Subscriptions")
     expectation.assertForOverFulfill = true
     expectation.expectedFulfillmentCount = 1
 
-    let pubnub = PubNub(configuration: .init(bundle: testsBundle))
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     let testChannelName = randomString()
 
     // We expect the long-polling connection won't be interrupted by the second subscription, which is 
@@ -278,12 +276,12 @@ class SubscriptionIntegrationTests: XCTestCase {
     wait(for: [expectation], timeout: 5.0)
   }
 
-  func testAddingNextLegacyListenerInTheMeantime() {
+  func testAddingNextLegacyListenerInTheMeantime() throws {
     let expectation = expectation(description: "Message expectation")
     expectation.assertForOverFulfill = true
     expectation.expectedFulfillmentCount = 2
 
-    let pubnub = PubNub(configuration: .init(bundle: testsBundle))
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     let listener = SubscriptionListener()
     let secondListener = SubscriptionListener()
     let testChannelName = randomString()
@@ -308,13 +306,13 @@ class SubscriptionIntegrationTests: XCTestCase {
     wait(for: [expectation], timeout: 10.0)
   }
 
-  func testAddingNextListenerUsingSubscriptionObjects() {
+  func testAddingNextListenerUsingSubscriptionObjects() throws {
     let expectation = XCTestExpectation(description: "Message expectation")
     expectation.assertForOverFulfill = true
     expectation.expectedFulfillmentCount = 2
 
     let testChannelName = randomString()
-    let pubnub = PubNub(configuration: .init(bundle: testsBundle))
+    let pubnub = PubNub(configuration: try integrationConfiguration())
 
     let firstSubscription = pubnub.channel(testChannelName).subscription()
     let secondSubscription = pubnub.channel(testChannelName).subscription()
@@ -338,7 +336,7 @@ class SubscriptionIntegrationTests: XCTestCase {
     wait(for: [expectation], timeout: 5.0)
   }
 
-  func testSubscribingToPresenceChannelOnly() {
+  func testSubscribingToPresenceChannelOnly() throws {
     let presenceExpectation = XCTestExpectation(description: "Presence expectation")
     presenceExpectation.assertForOverFulfill = true
     presenceExpectation.expectedFulfillmentCount = 1
@@ -349,9 +347,9 @@ class SubscriptionIntegrationTests: XCTestCase {
     let mainChannelName = randomString()
     let presenceChannelName = mainChannelName + "-pnpres"
 
-    let pubnub = PubNub(configuration: presenceConfiguration())
+    let pubnub = PubNub(configuration: try presenceConfiguration())
     let subscription = pubnub.channel(presenceChannelName).subscription()
-    let anotherPubNub = PubNub(configuration: presenceConfiguration())
+    let anotherPubNub = PubNub(configuration: try presenceConfiguration())
 
     subscription.onPresence = { presenceEvent in
       if case let .join(userIds) = presenceEvent.actions.first {
@@ -381,8 +379,8 @@ class SubscriptionIntegrationTests: XCTestCase {
     wait(for: [presenceExpectation, messageExpectation], timeout: 10.0)
   }
 
-  func testSubscribedChannels() {
-    let pubnub = PubNub(configuration: .init(bundle: testsBundle))
+  func testSubscribedChannels() throws {
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     let channelA = "A"
     let channelB = "B"
 
@@ -405,16 +403,16 @@ class SubscriptionIntegrationTests: XCTestCase {
     XCTAssertTrue(pubnub.subscribedChannels.isEmpty)
   }
 
-  func testUnsubscribingPresenceOnly() {
-    let pubnub = PubNub(configuration: .init(bundle: testsBundle))
+  func testUnsubscribingPresenceOnly() throws {
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     pubnub.subscribe(to: ["A"], withPresence: true)
     XCTAssertEqual(pubnub.subscribedChannels.sorted(by: <), ["A", "A-pnpres"])
     pubnub.unsubscribe(from: ["A-pnpres"])
     XCTAssertEqual(pubnub.subscribedChannels, ["A"])
   }
 
-  func testUnsubscribe() {
-    let pubnub = PubNub(configuration: .init(bundle: testsBundle))
+  func testUnsubscribe() throws {
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     pubnub.subscribe(to: ["A"], withPresence: true)
     XCTAssertEqual(pubnub.subscribedChannels.sorted(by: <), ["A", "A-pnpres"])
     pubnub.subscribe(to: ["B"], withPresence: true)
@@ -426,9 +424,9 @@ class SubscriptionIntegrationTests: XCTestCase {
     XCTAssertEqual(pubnub.subscribedChannels.sorted(by: <), ["B", "B-pnpres"])
   }
 
-  func testSubscriptionSetDispose() {
+  func testSubscriptionSetDispose() throws {
     let expectation = expectation(description: "Test")
-    let pubnub = PubNub(configuration: .init(bundle: testsBundle))
+    let pubnub = PubNub(configuration: try integrationConfiguration())
     let channel = pubnub.channel("test-channel")
     let channel2 = pubnub.channel("test-channel2")
     let subscriptionSet = pubnub.subscription(targets: [channel, channel2])
@@ -451,10 +449,12 @@ class SubscriptionIntegrationTests: XCTestCase {
 }
 
 private extension SubscriptionIntegrationTests {
-  func presenceConfiguration() -> PubNubConfiguration {
-    PubNubConfiguration(
-      publishKey: PubNubConfiguration(bundle: testsBundle).publishKey,
-      subscribeKey: PubNubConfiguration(bundle: testsBundle).subscribeKey,
+  func presenceConfiguration() throws -> PubNubConfiguration {
+    let credentials = try IntegrationTestCredentials()
+
+    return PubNubConfiguration(
+      publishKey: credentials.publishKey,
+      subscribeKey: credentials.subscribeKey,
       userId: randomString(),
       durationUntilTimeout: 11
     )

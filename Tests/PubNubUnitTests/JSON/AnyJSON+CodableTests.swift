@@ -256,6 +256,100 @@ class AnyJSONCodableTests: XCTestCase {
     }
   }
 
+  // MARK: - NSNumber
+
+  func test_InitWithNSNumberZero_ReturnsInteger() {
+    let result = AnyJSONType(rawValue: NSNumber(value: 0))
+
+    XCTAssertEqual(result, .integer(NSNumber(value: 0)))
+  }
+
+  func test_InitWithNSNumberOne_ReturnsInteger() {
+    let result = AnyJSONType(rawValue: NSNumber(value: 1))
+
+    XCTAssertEqual(result, .integer(NSNumber(value: 1)))
+  }
+
+  func test_InitWithNSNumberTrue_ReturnsBoolean() {
+    let result = AnyJSONType(rawValue: NSNumber(value: true))
+
+    XCTAssertEqual(result, .boolean(true))
+  }
+
+  func test_InitWithNSNumberFalse_ReturnsBoolean() {
+    let result = AnyJSONType(rawValue: NSNumber(value: false))
+
+    XCTAssertEqual(result, .boolean(false))
+  }
+
+  func test_InitWithNSNumberDoubleOne_ReturnsDouble() {
+    let result = AnyJSONType(rawValue: NSNumber(value: 1.0))
+
+    XCTAssertEqual(result, .double(NSNumber(value: 1.0)))
+  }
+
+  func test_EncodeNSNumberZeroOneAndTrue_ProducesNumbersAndBoolean() throws {
+    let encoder = JSONEncoder()
+    let values: [Any] = [NSNumber(value: 0), NSNumber(value: 1), NSNumber(value: true)]
+
+    let data = try encoder.encode(AnyJSON(values))
+
+    XCTAssertEqual(String(bytes: data, encoding: .utf8), "[0,1,true]")
+  }
+
+  func test_EncodeDictionaryOfNSNumbers_ProducesNumbers() throws {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    let payload: [String: Any] = [
+      "quantity": NSNumber(value: 1),
+      "retries": NSNumber(value: 0),
+      "ratio": NSNumber(value: 1.0),
+      "count": NSNumber(value: 5)
+    ]
+
+    let data = try encoder.encode(AnyJSON(payload))
+
+    XCTAssertEqual(String(bytes: data, encoding: .utf8), #"{"count":5,"quantity":1,"ratio":1,"retries":0}"#)
+  }
+
+  func test_EncodeJSONSerializationOutput_PreservesNumbersAndBooleans() throws {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    let input = Data(#"{"a":1,"b":0,"c":true,"d":false,"e":1.5}"#.utf8)
+    let object = try JSONSerialization.jsonObject(with: input)
+
+    let data = try encoder.encode(AnyJSON(object))
+
+    XCTAssertEqual(String(bytes: data, encoding: .utf8), #"{"a":1,"b":0,"c":true,"d":false,"e":1.5}"#)
+  }
+
+  func test_InitWithNativeBool_ReturnsBoolean() {
+    let result = AnyJSONType(rawValue: true)
+
+    XCTAssertEqual(result, .boolean(true))
+  }
+
+  func test_InitWithNativeInt_ReturnsInteger() {
+    let result = AnyJSONType(rawValue: 1)
+
+    XCTAssertEqual(result, .integer(NSNumber(value: 1)))
+  }
+
+  func test_InitWithNativeDouble_ReturnsDouble() {
+    let result = AnyJSONType(rawValue: 1.0)
+
+    XCTAssertEqual(result, .double(NSNumber(value: 1.0)))
+  }
+
+  func test_EncodeNativeBoolIntAndDouble_ProducesBooleanAndNumbers() throws {
+    let encoder = JSONEncoder()
+    let values: [Any] = [true, false, 0, 1, 1.5]
+
+    let data = try encoder.encode(AnyJSON(values))
+
+    XCTAssertEqual(String(bytes: data, encoding: .utf8), "[true,false,0,1,1.5]")
+  }
+
   // MARK: - AnyJSONCodingKey
 
   func test_AnyJSONTypeCodingKey_InitWithInt_ReturnsNilIntAndStringDescription() {

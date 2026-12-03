@@ -302,6 +302,9 @@ extension AnyJSONType: RawRepresentable {
       self = value
     case let value as String:
       self = .string(value)
+    case let number as NSNumber where type(of: rawValue) is NSNumber.Type:
+      // Foundation bridges any NSNumber equal to 0 or 1 to `Bool`, so a real NSNumber is classified here first
+      self = AnyJSONType(number: number)
     case let value as Bool:
       self = .boolean(value)
     case let intValue as Int:
@@ -342,6 +345,19 @@ extension AnyJSONType: RawRepresentable {
       self = .codable(value)
     default:
       self = .unknown(rawValue)
+    }
+  }
+
+  private init(number: NSNumber) {
+    if number === kCFBooleanTrue || number === kCFBooleanFalse {
+      self = .boolean(number.boolValue)
+      return
+    }
+    switch String(cString: number.objCType) {
+    case "c", "C", "s", "S", "i", "I", "l", "L", "q", "Q":
+      self = .integer(number)
+    default:
+      self = .double(number)
     }
   }
 

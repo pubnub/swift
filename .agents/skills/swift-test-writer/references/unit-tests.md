@@ -120,7 +120,7 @@ Unit tests never make real network calls. Test request construction separately f
 Place router tests in `Tests/PubNubUnitTests/Networking/Routers/`. Build the router with `TestPubNubFactory.makeConfig()` and assert only its request contract: path, query items, headers, body, and validation. Do not create a session.
 
 ```swift
-func test_TimeRouter_WithValidConfiguration_BuildsExpectedRequest() throws {
+func test_Init_WithValidConfiguration_BuildsExpectedRequest() throws {
   let router = TimeRouter(.time, configuration: TestPubNubFactory.makeConfig())
 
   let path = try router.path.get()
@@ -164,4 +164,4 @@ Keep JSON response fixtures in `Tests/PubNubUnitTests/Support/Responses/{Feature
 - Reuse `Support/Factories/`, `Support/Helpers/`, and `Support/Mocks/` before adding helpers.
 - Keep unit tests and fixtures working under both SwiftPM and Xcode.
 - When adding or moving a file, ensure it belongs to the SwiftPM `PubNubTests` target and the `PubNubTests` Xcode target.
-- Validate first with `swift test --filter <TestClassName>`. Use the Xcode validation from `AGENTS.md` when its conditions apply.
+- Validate first with `swift test --filter <TestClassName>`. Also run them in Xcode when the Unit Tests section of `AGENTS.md` says so.

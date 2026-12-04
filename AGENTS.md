@@ -6,6 +6,8 @@ This file provides guidance to AI coding tools working in this repository.
 
 This repository contains the official PubNub Swift SDK. The main supported public SDK surface is `PubNubSDK`.
 
+`PubNubUser/`, `PubNubSpace/`, and `PubNubMembership/` are legacy modules that are no longer advertised and are not part of `PubNubSDK`. Do not change them unless the task is about them.
+
 Prefer guidance in this file over assumptions from source layout alone. If repository structure and this file disagree, update this file as part of the change.
 
 ## Public Surface
@@ -30,32 +32,32 @@ To write, change, or review a unit or integration test, use the `swift-test-writ
 
 ### Unit Tests (`Tests/PubNubUnitTests/`)
 
-- SwiftPM test target `PubNubTests`; also part of `PubNub.xcodeproj`, which is what CI runs.
+- SwiftPM test target `PubNubTests`; run with `swift test --filter <TestClassName>`.
+- CI runs them from `PubNub.xcodeproj` (`PubNub` scheme). Run them there too after adding, moving, or renaming test files, or changing platform-specific code:
+
+  ```bash
+  xcodebuild test -project PubNub.xcodeproj -scheme PubNub -destination 'platform=macOS' -only-testing:PubNubTests/<TestClassName> MACOSX_DEPLOYMENT_TARGET=12.0
+  ```
+
+  `MACOSX_DEPLOYMENT_TARGET=12.0` is required because current Xcode rejects the project's own 10.15 target. If the project target is raised, drop the override here.
+- `test_Constant_PubnubSwiftSDKVersion_MatchesBundleVersion` is skipped under `swift test`; only Xcode builds carry the bundle version.
+- Further CI and Xcode-based validation is defined in `fastlane/Fastfile`.
 - Helpers in `Tests/PubNubUnitTests/Support/`.
 
 ### Integration Tests (`Tests/PubNubIntegrationTests/`)
 
-- Require real PubNub API keys and make actual network requests. Run through Xcode / Fastlane only (not `swift test`).
+- Make real network requests; Xcode only (`PubNubIntegration` scheme), not `swift test`.
+- Keys come from `PubNub.xcodeproj/PubNubTests_Info.plist`; `bundle exec fastlane integration_tests` writes them there from `SDK_PUB_KEY` and `SDK_SUB_KEY`.
+- DataSync keys come from `PubNub.xcodeproj/PubNubDataSyncTests_Info.plist`; the same lane writes them there from `SDK_DS_PUB_KEY`, `SDK_DS_SUB_KEY`, and `SDK_DS_SECRET_KEY`.
+- Never commit real keys.
+- The DataSync healthcare suites need the classes created by `Scripts/DataSync/create-classes.sh` on the keyset.
 - Helpers in `Tests/PubNubIntegrationTests/Support/`.
 
 ### Contract Tests (`Tests/PubNubContractTests/`)
 
-- CI-managed BDD tests using Cucumberish; do not modify without coordination.
-
-### Validation
-
-Use the smallest relevant validation step first. For unit tests that is `swift test`; use `xcodebuild` when test files were added, moved, or renamed, when the Xcode project changed, or for platform-specific changes. `MACOSX_DEPLOYMENT_TARGET=12.0` is required because the project's own 10.15 target is rejected by current Xcode. If the project target is raised, drop the override here.
-
-```bash
-swift build
-swift test --filter <TestClassName>
-xcodebuild test -project PubNub.xcodeproj -scheme PubNub -destination 'platform=macOS' -only-testing:PubNubTests/<TestClassName> MACOSX_DEPLOYMENT_TARGET=12.0
-swiftlint
-```
-
-`test_Constant_PubnubSwiftSDKVersion_MatchesBundleVersion` is skipped under `swift test`; only Xcode builds carry the bundle version.
-
-Additional CI and Xcode-based validation is defined in `fastlane/Fastfile`.
+- Run the shared cross-SDK spec with Cucumberish against a mock server, in CI only.
+- `Features/` is downloaded from that spec at CI time and is not committed; never edit it.
+- `Steps/` and `Support/` are SDK code: update them when an API change breaks them, but never change what a step asserts to make a scenario pass. A failing scenario means the SDK or the spec is wrong, so raise it with the user.
 
 ## Documentation Comments
 
@@ -82,15 +84,21 @@ To write a PR title or PR description, or to open or edit a PR, use the `swift-p
 ## Editing Rules
 
 - Preserve existing PubNub copyright headers.
-- Swift files must pass `swiftlint --fix` followed by `swiftlint --strict` before a change is complete.
+- Changes to Swift sources, tests, or fixtures must pass `Scripts/check-swift-changes.sh`: SwiftLint (`--fix`, then `--strict`; `--no-fix` skips the rewrite) and a check that each file is in the right build phase and target of `PubNub.xcodeproj`, which CI misses (a missing test never runs).
+- Run `Scripts/check-swift-changes.sh` yourself unless a hook does (see Tooling).
+- Do not change the version fields listed in `.github/workflows/release/versions.json`; the release bot sets them.
 - Prefer updating tests when changing public behavior.
 - Do not expose unreleased, internal, or not-yet-announced features in documentation, snippets, comments intended for users, or user-facing output.
-- If you change repository structure, test targets, or validation commands, update this file in the same change.
+- If you change repository structure, test targets, or how tests are run, update this file in the same change.
 
 ## Tooling
 
-Hooks in `.claude/hooks/` (registered in `.claude/settings.json`) are silent on success; they write to stderr and exit 2 only when Claude must act, and never block on their own failures.
+Claude Code runs the checks above automatically through hooks in `.claude/hooks/` (registered in `.claude/settings.json`). Other tools do not run these hooks, so run the commands yourself. The hooks are silent on success; they write to stderr and exit 2 only when Claude must act, and never block on their own failures.
 
-- `run-swiftlint.sh`: after every Swift edit, runs `swiftlint --fix` then `--strict`. The edit is already applied; fix remaining violations and re-read the file after a reformat.
-- `check-test-registered.sh`: after a unit or integration test edit, reports if the file is missing from `project.pbxproj`.
-- `run-swift-build.sh` (`Stop`): runs `swift build --build-tests` when `Sources/` changed and reports errors only. Passing does not guarantee the Xcode build compiles.
+- `check-hook-tools.sh` (`SessionStart`): warns when `jq`, `swiftlint`, or `python3` is missing, since the other hooks skip their checks without them.
+- `mark-turn-start.sh` (`UserPromptSubmit`): records when each turn starts, so the `Stop` hooks consider only files changed during the turn and not the user's earlier uncommitted work. Files the user edits by hand while a turn runs still count.
+- `check-swift-changes.sh`: runs the script with `--fix` on the edited file after each Edit or Write. At `Stop`, runs it with `--no-fix` on the files changed during the turn, to catch shell edits without rewriting anything. Fix what it reports and re-read files SwiftLint reformatted.
+- `guard-protected-files.py` (`PreToolUse`): blocks Edit and Write on `Tests/PubNubContractTests/Features/` and edits that change or remove a release-bot version field. Shell edits are not covered.
+- `run-swift-build.sh` (`Stop`): runs `swift build --build-tests` when Swift files in `Sources/`, `Snippets/`, or `Tests/PubNubUnitTests/` changed during the turn, and reports errors only. Passing does not guarantee the Xcode build compiles.
+
+The force-push deny rules in `.claude/settings.json` are a speed bump, not a guarantee: they match common spellings only.

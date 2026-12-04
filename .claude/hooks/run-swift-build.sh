@@ -5,7 +5,8 @@
 # control is handed back.
 #
 # Stays silent unless Claude has to act:
-#   - No-op unless .swift files under Sources/ have changed (per git status).
+#   - No-op unless SwiftPM-built .swift files (Sources/, Snippets/, Tests/PubNubUnitTests/) were changed, added, or deleted
+#     during the turn (see turn-changes.sh), so changes the user made before the turn do not trigger a build.
 #   - On failure the full log is saved to /tmp; only deduplicated, capped `error:` lines and the log path are printed on stderr with exit 2.
 #
 # Never blocks on its own failures:
@@ -31,7 +32,13 @@ fi
 cd "${CLAUDE_PROJECT_DIR:-$PWD}" || exit 0
 ROOT=$PWD
 
-[[ -n "$(git status --porcelain -- 'Sources/*.swift' 2>/dev/null)" ]] || exit 0
+# shellcheck source=turn-changes.sh
+source "$(dirname "$0")/turn-changes.sh" || exit 0
+SESSION=$(jq -r '.session_id // empty' <<<"$INPUT")
+{
+  turn_changed_files "$SESSION"
+  turn_deleted_files "$SESSION"
+} | grep -qE '^(Sources|Snippets|Tests/PubNubUnitTests)/.*\.swift$' || exit 0
 
 LOG=$(mktemp /tmp/swift-build.XXXXXX) || exit 0
 

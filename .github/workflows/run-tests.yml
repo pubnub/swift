@@ -115,7 +115,7 @@ jobs:
       - name: Pre-load simulators list
         run: xcrun simctl list -j
       - name: Run integration tests
-        run: bundle exec fastlane integration_test
+        run: bundle exec fastlane integration_tests
       - name: Cancel workflow runs for commit on error
         if: failure()
         uses: ./.github/.release/actions/actions/utils/fast-jobs-failure

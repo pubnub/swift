@@ -21,12 +21,13 @@ final class DataSyncEntityEventIntegrationTests: XCTestCase {
   private let patientClass = HealthcareClass.patient
   private let attendingPhysicianClass = HealthcareClass.attendingPhysician
   private let eventTimeout: TimeInterval = 30.0
+  private let testsBundle = Bundle(for: DataSyncEntityEventIntegrationTests.self)
 
   // MARK: - Entity events
 
   func testListenForEntityCreatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration(from: testsBundle))
 
     removeEntities(client: adminClient, ids: [patientId])
 
@@ -89,8 +90,8 @@ final class DataSyncEntityEventIntegrationTests: XCTestCase {
   }
 
   func testListenForEntityUpdateEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration(from: testsBundle))
 
     removeEntities(client: adminClient, ids: [patientId])
     createEntities(client: adminClient, [.patient(id: patientId)])
@@ -150,8 +151,8 @@ final class DataSyncEntityEventIntegrationTests: XCTestCase {
   }
 
   func testListenForEntityDeletedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration(from: testsBundle))
 
     removeEntities(client: adminClient, ids: [patientId])
     createEntities(client: adminClient, [.patient(id: patientId)])
@@ -206,8 +207,8 @@ final class DataSyncEntityEventIntegrationTests: XCTestCase {
   // MARK: - Relationship events
 
   func testListenForRelationshipCreatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration(from: testsBundle))
 
     removeRelationships(client: adminClient, ids: [relationshipId])
     removeEntities(client: adminClient, ids: [practitionerId, patientId])
@@ -275,8 +276,8 @@ final class DataSyncEntityEventIntegrationTests: XCTestCase {
   }
 
   func testListenForRelationshipUpdatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration(from: testsBundle))
 
     removeRelationships(
       client: adminClient,
@@ -353,8 +354,8 @@ final class DataSyncEntityEventIntegrationTests: XCTestCase {
   }
 
   func testListenForRelationshipDeletedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncHealthcareConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncHealthcareSubscribeConfiguration(from: testsBundle))
 
     removeRelationships(
       client: adminClient,

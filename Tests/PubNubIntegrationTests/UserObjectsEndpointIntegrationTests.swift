@@ -12,9 +12,11 @@ import PubNubSDK
 import XCTest
 
 class UserObjectsEndpointIntegrationTests: XCTestCase {
-  func testFetchAllEndpoint() throws {
+  let config = PubNubConfiguration(bundle: Bundle(for: UserObjectsEndpointIntegrationTests.self))
+
+  func testFetchAllEndpoint() {
     let fetchAllExpect = expectation(description: "Fetch All Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let expectedUsers = createTestUsers(client: client)
 
     client.allUserMetadata(filter: "id LIKE 'swift-*'") { result in
@@ -42,9 +44,9 @@ class UserObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchAllExpect], timeout: 10.0)
   }
 
-  func testFetchAllEndpointWithSortParameter() throws {
+  func testFetchAllEndpointWithSortParameter() {
     let fetchAllExpect = expectation(description: "Fetch All Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let expectedUsers = createTestUsers(client: client)
 
     client.allUserMetadata(
@@ -77,9 +79,9 @@ class UserObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchAllExpect], timeout: 10.0)
   }
 
-  func testFetchAllEndpointWithPaginationParameters() throws {
+  func testFetchAllEndpointWithPaginationParameters() {
     let fetchAllExpect = expectation(description: "Fetch All with Limit Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let expectedUsers = createTestUsers(client: client)
     let limit = 3
 
@@ -124,9 +126,9 @@ class UserObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchAllExpect], timeout: 15.0)
   }
 
-  func testUserCreateAndFetchEndpoint() throws {
+  func testUserCreateAndFetchEndpoint() {
     let fetchExpect = expectation(description: "Fetch User Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let testUser = PubNubUserMetadataBase(metadataId: randomString(), name: "Swift ITest")
 
     client.setUserMetadata(testUser) { [unowned client] _ in
@@ -154,9 +156,9 @@ class UserObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchExpect], timeout: 10.0)
   }
 
-  func testUserCreateAndDeleteEndpoint() throws {
+  func testUserCreateAndDeleteEndpoint() {
     let fetchExpect = expectation(description: "Fetch User Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let testUser = PubNubUserMetadataBase(metadataId: randomString(), name: "Swift ITest")
 
     client.setUserMetadata(testUser) { [unowned client] _ in
@@ -183,9 +185,9 @@ class UserObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchExpect], timeout: 10.0)
   }
 
-  func testFetchNotExistingUser() throws {
+  func testFetchNotExistingUser() {
     let fetchExpect = expectation(description: "Fetch User Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let testUser = PubNubUserMetadataBase(metadataId: randomString(), name: "Swift ITest")
 
     client.fetchUserMetadata(testUser.metadataId) { result in
@@ -211,9 +213,9 @@ class UserObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchExpect], timeout: 10.0)
   }
 
-  func testSetUserWithEntityTag() throws {
+  func testSetUserWithEntityTag() {
     let setExpect = expectation(description: "Delete User Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
 
     var testUser = PubNubUserMetadataBase(
       metadataId: randomString(),

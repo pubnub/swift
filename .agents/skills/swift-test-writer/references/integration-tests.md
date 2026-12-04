@@ -18,7 +18,8 @@ Define the externally observable service behavior before writing the test. Keep 
 ```swift
 func test_CreateChannel_WithValidPayload_ReturnsCreatedChannel() throws {
   let createChannelExpect = XCTestExpectation(description: "Channel created")
-  let client = PubNub(configuration: try dataSyncConfiguration())
+  let bundle = Bundle(for: DataSyncChannelEndpointIntegrationTests.self)
+  let client = PubNub(configuration: try dataSyncConfiguration(from: bundle))
   let channelId = randomString()
 
   defer {
@@ -57,8 +58,9 @@ Do not use fixed delays to wait for propagation. Prefer an observable service re
 
 ## Credentials and shared fixtures
 
-- Keys come only from the test process environment. Standard suites get a configuration from `integrationConfiguration()`; DataSync suites use the helpers in `Support/DataSyncConfiguration.swift`. Both read `Support/IntegrationTestCredentials.swift`.
-- Never read keys from a plist or other repository file, and never commit real keys or tokens.
+- Standard integration keys come from `PubNubTests_Info.plist`.
+- DataSync suites read `PubNubDataSyncTests_Info.plist` through `DataSyncTestCredentials`.
+- Never commit real keys or tokens.
 - DataSync healthcare classes must exist on the keyset. If they are missing, create them with `Scripts/DataSync/`.
 - Keep `Scripts/DataSync/` in step with `Support/DataSyncHealthcareFixtures.swift`.
 

@@ -18,10 +18,11 @@ final class DataSyncMembershipEventIntegrationTests: XCTestCase {
   private let channelClassVersion = 1
   private let membershipClassVersion = 1
   private let eventTimeout: TimeInterval = 30.0
+  private let testsBundle = Bundle(for: DataSyncMembershipEventIntegrationTests.self)
 
   func testListenForMembershipCreatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
     let userId = randomString()
     let channelId = randomString()
     let membershipId = randomString()
@@ -97,8 +98,8 @@ final class DataSyncMembershipEventIntegrationTests: XCTestCase {
   }
 
   func testListenForMembershipUpdatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
     let userId = randomString()
     let channelId = randomString()
     let membershipId = randomString()
@@ -170,8 +171,8 @@ final class DataSyncMembershipEventIntegrationTests: XCTestCase {
   }
 
   func testListenForMembershipDeletedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
     let userId = randomString()
     let channelId = randomString()
     let membershipId = randomString()

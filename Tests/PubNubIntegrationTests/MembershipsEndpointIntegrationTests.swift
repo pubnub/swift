@@ -13,9 +13,11 @@ import PubNubSDK
 import XCTest
 
 class MembershipsEndpointIntegrationTests: XCTestCase {
-  func testFetchMemberships() throws {
+  let config = PubNubConfiguration(bundle: Bundle(for: MembershipsEndpointIntegrationTests.self))
+
+  func testFetchMemberships() {
     let fetchMembershipsExpect = expectation(description: "Fetch Membership Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let userId = randomString()
     let channels = [randomString(), randomString()]
     let memberships = setUpMembershipTestData(client: client, userId: userId, channelIds: channels)
@@ -62,9 +64,9 @@ class MembershipsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchMembershipsExpect], timeout: 10.0)
   }
 
-  func testFetchMembershipsWithPaginationParameters() throws {
+  func testFetchMembershipsWithPaginationParameters() {
     let fetchMembershipsExpect = expectation(description: "Fetch Membership Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let userId = randomString()
     let channels = [randomString(), randomString()]
     let expectedMemberships = setUpMembershipTestData(client: client, userId: userId, channelIds: channels)
@@ -136,9 +138,9 @@ class MembershipsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchMembershipsExpect], timeout: 10.0)
   }
 
-  func testFetchMembershipsWithFilterParameter() throws {
+  func testFetchMembershipsWithFilterParameter() {
     let fetchMembershipsExpect = expectation(description: "Fetch Membership Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let userId = randomString()
     let memberships = setUpMembershipTestData(client: client, userId: userId, channelIds: [randomString(), randomString()])
 
@@ -185,9 +187,9 @@ class MembershipsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchMembershipsExpect], timeout: 10.0)
   }
 
-  func testRemoveMembership() throws {
+  func testRemoveMembership() {
     let removeMembershipExpect = expectation(description: "Remove Membership Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let userId = randomString()
     let channelId = randomString()
     let memberships = setUpMembershipTestData(client: client, userId: userId, channelIds: [channelId])
@@ -233,9 +235,9 @@ class MembershipsEndpointIntegrationTests: XCTestCase {
     wait(for: [removeMembershipExpect], timeout: 10.0)
   }
 
-  func testManageMemberships() throws {
+  func testManageMemberships() {
     let manageMembershipExpect = expectation(description: "Manage Membership Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
 
     let testUser = PubNubUserMetadataBase(
       metadataId: "testManageMemberships",

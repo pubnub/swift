@@ -16,10 +16,11 @@ import XCTest
 final class DataSyncUserEventIntegrationTests: XCTestCase {
   private let userClassVersion = 1
   private let eventTimeout: TimeInterval = 30.0
+  private let testsBundle = Bundle(for: DataSyncUserEventIntegrationTests.self)
 
   func testListenForUserCreatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
     let userId = randomString()
     let payload = TestDataSyncUserPayload(fullName: "Swift ITest User", email: "swift.itest@example.com")
 
@@ -85,8 +86,8 @@ final class DataSyncUserEventIntegrationTests: XCTestCase {
   }
 
   func testListenForUserUpdatedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
     let userId = randomString()
 
     createDataSyncUsers(client: adminClient, ids: [userId], classVersion: userClassVersion)
@@ -150,8 +151,8 @@ final class DataSyncUserEventIntegrationTests: XCTestCase {
   }
 
   func testListenForUserDeletedEvent() throws {
-    let adminClient = PubNub(configuration: try dataSyncConfiguration())
-    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration())
+    let adminClient = PubNub(configuration: try dataSyncConfiguration(from: testsBundle))
+    let pubnub = PubNub(configuration: try dataSyncSubscribeConfiguration(from: testsBundle))
     let userId = randomString()
 
     createDataSyncUsers(client: adminClient, ids: [userId], classVersion: userClassVersion)

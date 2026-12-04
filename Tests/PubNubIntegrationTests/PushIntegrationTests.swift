@@ -12,6 +12,7 @@ import XCTest
 import PubNubSDK
 
 class PushIntegrationTests: XCTestCase {
+  let testsBundle = Bundle(for: PushIntegrationTests.self)
   // Equivalent to hex string "7a043aa0085d31422cab58101d9237ad8ce6d77283d68639c6e71924c39fc5f8"
   let pushToken = Data([
     0x7a, 0x04, 0x3a, 0xa0, 0x08, 0x5d, 0x31, 0x42,
@@ -23,9 +24,9 @@ class PushIntegrationTests: XCTestCase {
   let channel = "SwiftPushITest"
   let pushTopic = "SwiftPushITest"
 
-  func testModifyChannels() throws {
+  func testModifyChannels() {
     let addExpect = expectation(description: "Adding Channel")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     client.managePushChannelRegistrations(
       byRemoving: [],
@@ -53,10 +54,10 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [addExpect], timeout: 10.0)
   }
 
-  func testListAPNSChannels() throws {
+  func testListAPNSChannels() {
     let addExpect = expectation(description: "Adding Channel")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // Add a channel
     client.manageAPNSDevicesOnChannels(
@@ -91,10 +92,10 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [addExpect, listExpect], timeout: 10.0)
   }
 
-  func testAddAPNSDevicesOnChannels() throws {
+  func testAddAPNSDevicesOnChannels() {
     let addExpect = expectation(description: "Adding Channel")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // Add a channel
     client.addAPNSDevicesOnChannels(
@@ -128,11 +129,11 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [addExpect, listExpect], timeout: 10.0)
   }
 
-  func testRemoveAllAPNSChannels() throws {
+  func testRemoveAllAPNSChannels() {
     let addExpect = expectation(description: "Adding Channel")
     let removeAll = expectation(description: "Remove All Channel")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // Add a channel
     client.manageAPNSDevicesOnChannels(
@@ -159,10 +160,10 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [addExpect, removeAll, listExpect], timeout: 10.0)
   }
 
-  func testListPushChannelRegistrations() throws {
+  func testListPushChannelRegistrations() {
     let addExpect = expectation(description: "Adding Channel")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // Add a channel
     client.managePushChannelRegistrations(
@@ -195,11 +196,11 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [addExpect, listExpect], timeout: 10.0)
   }
 
-  func testManageMultiplePushChannels() throws {
+  func testManageMultiplePushChannels() {
     let initialAddExpect = expectation(description: "Initial Channel Addition")
     let manageExpect = expectation(description: "Managing Channels")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // First add initial channels
     client.managePushChannelRegistrations(
@@ -240,11 +241,11 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [initialAddExpect, manageExpect, listExpect], timeout: 10.0)
   }
 
-  func testManageMultipleAPNSChannels() throws {
+  func testManageMultipleAPNSChannels() {
     let initialAddExpect = expectation(description: "Initial Channel Addition")
     let manageExpect = expectation(description: "Managing Channels")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // First add initial channels
     client.manageAPNSDevicesOnChannels(
@@ -288,11 +289,11 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [initialAddExpect, manageExpect, listExpect], timeout: 10.0)
   }
 
-  func testRemovePushChannelRegistrations() throws {
+  func testRemovePushChannelRegistrations() {
     let addExpect = expectation(description: "Adding Channels")
     let removeExpect = expectation(description: "Removing Channels")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // First add channels
     client.managePushChannelRegistrations(
@@ -329,10 +330,10 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [addExpect, removeExpect, listExpect], timeout: 10.0)
   }
 
-  func testAddPushChannelRegistrations() throws {
+  func testAddPushChannelRegistrations() {
     let addExpect = expectation(description: "Adding Channels")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // Add multiple channels at once
     client.addPushChannelRegistrations(["c1", "c2", "c3"], for: pushToken) { [unowned self, unowned client] result in
@@ -361,11 +362,11 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [addExpect, listExpect], timeout: 10.0)
   }
 
-  func testRemoveAllPushChannelRegistrations() throws {
+  func testRemoveAllPushChannelRegistrations() {
     let addExpect = expectation(description: "Adding Channels")
     let removeAllExpect = expectation(description: "Removing All Channels")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // First add some channels
     client.managePushChannelRegistrations(
@@ -393,11 +394,11 @@ class PushIntegrationTests: XCTestCase {
     wait(for: [addExpect, removeAllExpect, listExpect], timeout: 10.0)
   }
 
-  func testRemoveAPNSDevicesOnChannels() throws {
+  func testRemoveAPNSDevicesOnChannels() {
     let addExpect = expectation(description: "Adding Channels")
     let removeExpect = expectation(description: "Removing Channels")
     let listExpect = expectation(description: "Listing Channels")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: PubNubConfiguration(bundle: testsBundle))
 
     // First add some channels
     client.manageAPNSDevicesOnChannels(

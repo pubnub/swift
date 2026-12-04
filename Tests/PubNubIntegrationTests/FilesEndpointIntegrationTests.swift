@@ -13,10 +13,12 @@ import XCTest
 import PubNubSDK
 
 class FilesEndpointIntegrationTests: XCTestCase {
+  let config = PubNubConfiguration(bundle: Bundle(for: FilesEndpointIntegrationTests.self))
+
   func testUploadFile() throws {
     let data = Data("Lorem ipsum dolor sit amet".utf8)
     let fileSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
-    let client = PubNub(configuration: try integrationConfiguration(), fileSession: fileSession)
+    let client = PubNub(configuration: config, fileSession: fileSession)
     let remoteFileId = "remoteFileId"
     let testChannel = randomString()
 
@@ -60,7 +62,7 @@ class FilesEndpointIntegrationTests: XCTestCase {
   func testListFiles() throws {
     let data = Data("Lorem ipsum dolor sit amet".utf8)
     let fileSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
-    let client = PubNub(configuration: try integrationConfiguration(), fileSession: fileSession)
+    let client = PubNub(configuration: config, fileSession: fileSession)
     let remoteFileId = "remoteFileId"
     let testChannel = randomString()
     let removeFileExpect = expectation(description: "Remove File Response")
@@ -109,7 +111,7 @@ class FilesEndpointIntegrationTests: XCTestCase {
   func testUploadFileAsStream() throws {
     let data = Data("Lorem ipsum dolor sit amet".utf8)
     let fileSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
-    let client = PubNub(configuration: try integrationConfiguration(), fileSession: fileSession)
+    let client = PubNub(configuration: config, fileSession: fileSession)
     let remoteFileId = "remoteFileId"
     let testChannel = randomString()
 
@@ -156,7 +158,7 @@ class FilesEndpointIntegrationTests: XCTestCase {
     let cryptoModule = CryptoModule.aesCbcCryptoModule(with: "someKey")
 
     let fileSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
-    let client = PubNub(configuration: try integrationConfiguration(), fileSession: fileSession)
+    let client = PubNub(configuration: config, fileSession: fileSession)
     let encryptedStreamResult = try cryptoModule.encrypt(stream: InputStream(data: data), contentLength: data.count).get()
 
     let downloadFileExpect = expectation(description: "Download Encrypted File Expect")
@@ -219,7 +221,7 @@ class FilesEndpointIntegrationTests: XCTestCase {
     let fileSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
 
     // Reuse the same config
-    var configuration = try integrationConfiguration()
+    var configuration = config
     // Set the system wide crypto module
     configuration.cryptoModule = CryptoModule.aesCbcCryptoModule(with: "bVw5yU2DAiMLOJjJn33s8UDmuFsCP0lf")
 
@@ -280,7 +282,7 @@ class FilesEndpointIntegrationTests: XCTestCase {
   func testGetFileDownloadURL() throws {
     let data = Data("Lorem ipsum dolor sit amet".utf8)
     let fileSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
-    let client = PubNub(configuration: try integrationConfiguration(), fileSession: fileSession)
+    let client = PubNub(configuration: config, fileSession: fileSession)
     let remoteFileId = "remoteFileId"
     let testChannel = randomString()
 
@@ -338,7 +340,7 @@ class FilesEndpointIntegrationTests: XCTestCase {
 
   func testListFilesWithLimitParameter() throws {
     let fileSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
-    let client = PubNub(configuration: try integrationConfiguration(), fileSession: fileSession)
+    let client = PubNub(configuration: config, fileSession: fileSession)
     let testChannel = randomString()
     let listFilesExpect = expectation(description: "List Files Response")
 
@@ -401,7 +403,7 @@ class FilesEndpointIntegrationTests: XCTestCase {
 
   func testListFilesWithNextParameter() throws {
     let fileSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
-    let client = PubNub(configuration: try integrationConfiguration(), fileSession: fileSession)
+    let client = PubNub(configuration: config, fileSession: fileSession)
     let testChannel = randomString()
     let listFilesExpect = expectation(description: "List Files Response")
 

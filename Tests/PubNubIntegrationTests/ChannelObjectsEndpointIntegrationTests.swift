@@ -12,9 +12,11 @@ import PubNubSDK
 import XCTest
 
 class ChannelObjectsEndpointIntegrationTests: XCTestCase {
-  func testFetchAllEndpoint() throws {
+  let config: PubNubConfiguration = PubNubConfiguration(bundle: Bundle(for: ChannelObjectsEndpointIntegrationTests.self))
+
+  func testFetchAllEndpoint() {
     let fetchAllExpect = expectation(description: "Fetch All Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let expectedChannels = createTestChannels(client: client)
 
     client.allChannelMetadata(filter: "id LIKE 'swift-*'") { result in
@@ -42,9 +44,9 @@ class ChannelObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchAllExpect], timeout: 10.0)
   }
 
-  func testFetchAllEndpointWithSortParameter() throws {
+  func testFetchAllEndpointWithSortParameter() {
     let fetchAllExpect = expectation(description: "Fetch All Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let expectedChannels = createTestChannels(client: client)
 
     client.allChannelMetadata(
@@ -77,9 +79,9 @@ class ChannelObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchAllExpect], timeout: 10.0)
   }
 
-  func testFetchAllEndpointWithLimitAndPagination() throws {
+  func testFetchAllEndpointWithLimitAndPagination() {
     let fetchAllExpect = expectation(description: "Fetch All with Limit Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let expectedChannels = createTestChannels(client: client)
     let limit = 3
 
@@ -124,9 +126,9 @@ class ChannelObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchAllExpect], timeout: 15.0)
   }
 
-  func testCreateAndFetchEndpoint() throws {
+  func testCreateAndFetchEndpoint() {
     let fetchExpect = expectation(description: "Fetch Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let testChannel = PubNubChannelMetadataBase(metadataId: randomString(), name: "Swift ITest")
 
     client.setChannelMetadata(testChannel) { [unowned client] _ in
@@ -153,9 +155,9 @@ class ChannelObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchExpect], timeout: 10.0)
   }
 
-  func testDeleteAndCreateEndpoint() throws {
+  func testDeleteAndCreateEndpoint() {
     let fetchExpect = expectation(description: "Create User Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let testChannel = PubNubChannelMetadataBase(metadataId: randomString(), name: "Swift ITest")
 
     client.setChannelMetadata(testChannel) { [unowned client] _ in
@@ -182,9 +184,9 @@ class ChannelObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchExpect], timeout: 10.0)
   }
 
-  func testFetchNotExistingChannel() throws {
+  func testFetchNotExistingChannel() {
     let fetchExpect = expectation(description: "Fetch Channel Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
     let testChannel = PubNubChannelMetadataBase(metadataId: randomString(), name: "Swift ITest")
 
     client.fetchChannelMetadata(testChannel.metadataId) { result in
@@ -210,9 +212,9 @@ class ChannelObjectsEndpointIntegrationTests: XCTestCase {
     wait(for: [fetchExpect], timeout: 10.0)
   }
 
-  func testSetChannelWithEntityTag() throws {
+  func testSetChannelWithEntityTag() {
     let setExpect = expectation(description: "Set Channel Expectation")
-    let client = PubNub(configuration: try integrationConfiguration())
+    let client = PubNub(configuration: config)
 
     var testChannel = PubNubChannelMetadataBase(
       metadataId: randomString(),

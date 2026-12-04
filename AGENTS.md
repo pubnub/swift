@@ -39,7 +39,7 @@ To write, change, or review a unit or integration test, use the `swift-test-writ
 ### Integration Tests (`Tests/PubNubIntegrationTests/`)
 
 - Make real network requests; Xcode only (`PubNubIntegration` scheme), not `swift test`.
-- Keys come from `SDK_PUB_KEY` and `SDK_SUB_KEY`, and for DataSync from `SDK_DS_PUB_KEY`, `SDK_DS_SUB_KEY`, and `SDK_DS_SECRET_KEY`. Pass each one to `xcodebuild` as `TEST_RUNNER_<NAME>`.
+- Keys come from `PubNub.xcodeproj/PubNubTests_Info.plist`, and for DataSync from `PubNub.xcodeproj/PubNubDataSyncTests_Info.plist`. `bundle exec fastlane integration_tests` writes them there from `SDK_PUB_KEY` and `SDK_SUB_KEY`, and from `SDK_DS_PUB_KEY`, `SDK_DS_SUB_KEY`, and `SDK_DS_SECRET_KEY`. Never commit real keys.
 - The DataSync healthcare suites need the classes created by `Scripts/DataSync/create-classes.sh` on the keyset.
 - Helpers in `Tests/PubNubIntegrationTests/Support/`.
 

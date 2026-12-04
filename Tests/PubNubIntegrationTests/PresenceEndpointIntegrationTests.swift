@@ -12,10 +12,12 @@ import PubNubSDK
 import XCTest
 
 class PresenceEndpointIntegrationTests: XCTestCase {
-  func testHereNow_SingleChannel_Stateless() throws {
+  let testsBundle = Bundle(for: PresenceEndpointIntegrationTests.self)
+
+  func testHereNow_SingleChannel_Stateless() {
     let hereNowExpect = expectation(description: "Here Now Response")
     let testChannel = "testHereNow_SingleChannel_Statelesssss"
-    let client = PubNub(configuration: try presenceConfiguration())
+    let client = PubNub(configuration: presenceConfiguration())
 
     let performHereNow = {
       client.hereNow(on: [testChannel], includeState: true) { result in
@@ -45,11 +47,11 @@ class PresenceEndpointIntegrationTests: XCTestCase {
     wait(for: [hereNowExpect], timeout: 10.0)
   }
 
-  func testHereNow_SingleChannel_State() throws {
+  func testHereNow_SingleChannel_State() {
     let hereNowExpect = expectation(description: "Here Now Response")
     let setStateExpect = expectation(description: "Set State Response")
     let testChannel = "testHereNow_SingleChannel_State"
-    let client = PubNub(configuration: try presenceConfiguration())
+    let client = PubNub(configuration: presenceConfiguration())
 
     let performHereNow = { [unowned client] in
       client.hereNow(on: [testChannel], includeState: true) { result in
@@ -93,10 +95,10 @@ class PresenceEndpointIntegrationTests: XCTestCase {
     wait(for: [setStateExpect, hereNowExpect], timeout: 10.0)
   }
 
-  func testHereNow_SingleChannel_EmptyPresence() throws {
+  func testHereNow_SingleChannel_EmptyPresence() {
     let hereNowExpect = expectation(description: "Here Now Response")
     let testChannel = "testHereNow_SingleChannel_EmptyPresence"
-    let client = PubNub(configuration: try presenceConfiguration())
+    let client = PubNub(configuration: presenceConfiguration())
 
     client.hereNow(on: [testChannel], includeState: true) { result in
       switch result {
@@ -112,11 +114,11 @@ class PresenceEndpointIntegrationTests: XCTestCase {
     wait(for: [hereNowExpect], timeout: 10.0)
   }
 
-  func testHereNow_MultiChannel_Stateless() throws {
+  func testHereNow_MultiChannel_Stateless() {
     let hereNowExpect = expectation(description: "Here Now Response")
     let testChannel = "testHereNow_MultiChannel_Stateless"
     let otherChannel = "testHereNow_MultiChannel_Stateless_Other"
-    let client = PubNub(configuration: try presenceConfiguration())
+    let client = PubNub(configuration: presenceConfiguration())
 
     let performHereNow = {
       client.hereNow(on: [testChannel, otherChannel]) { result in
@@ -144,12 +146,12 @@ class PresenceEndpointIntegrationTests: XCTestCase {
     wait(for: [hereNowExpect], timeout: 10.0)
   }
 
-  func testHereNow_MultiChannel_State() throws {
+  func testHereNow_MultiChannel_State() {
     let hereNowExpect = expectation(description: "Here Now Response")
     let setStateExpect = expectation(description: "Set State Response")
     let testChannel = "testHereNow_MultiChannel_State"
     let otherChannel = "testHereNow_MultiChannel_State_Other"
-    let client = PubNub(configuration: try presenceConfiguration())
+    let client = PubNub(configuration: presenceConfiguration())
 
     let performHereNow = {
       client.hereNow(on: [testChannel, otherChannel], includeState: true) { result in
@@ -198,11 +200,11 @@ class PresenceEndpointIntegrationTests: XCTestCase {
     wait(for: [setStateExpect, hereNowExpect], timeout: 10.0)
   }
 
-  func testHereNow_MultiChannel_EmptyPresence() throws {
+  func testHereNow_MultiChannel_EmptyPresence() {
     let hereNowExpect = expectation(description: "Here Now Response")
     let testChannel = "testHereNow_MultiChannel_EmptyPresence"
     let otherChannel = "testHereNow_MultiChannel_EmptyPresence_Other"
-    let client = PubNub(configuration: try presenceConfiguration())
+    let client = PubNub(configuration: presenceConfiguration())
 
     client.hereNow(on: [testChannel, otherChannel], includeState: true) { result in
       switch result {
@@ -217,15 +219,15 @@ class PresenceEndpointIntegrationTests: XCTestCase {
     wait(for: [hereNowExpect], timeout: 10.0)
   }
 
-  func testHereNow_MultiChannel_Limit() throws {
+  func testHereNow_MultiChannel_Limit() {
     let hereNowExpect = expectation(description: "Here Now Limit Response")
     let testChannel = "testHereNow_Limit"
 
     // Create 4 clients
-    let clientA = PubNub(configuration: try presenceConfiguration())
-    let clientB = PubNub(configuration: try presenceConfiguration())
-    let clientC = PubNub(configuration: try presenceConfiguration())
-    let clientD = PubNub(configuration: try presenceConfiguration())
+    let clientA = PubNub(configuration: presenceConfiguration())
+    let clientB = PubNub(configuration: presenceConfiguration())
+    let clientC = PubNub(configuration: presenceConfiguration())
+    let clientD = PubNub(configuration: presenceConfiguration())
 
     // Expected users to join the channel
     let expectedUsers = Set([
@@ -263,11 +265,11 @@ class PresenceEndpointIntegrationTests: XCTestCase {
     wait(for: [hereNowExpect], timeout: 30.0)
   }
 
-  func testWhereNow() throws {
+  func testWhereNow() {
     let whereNowExpect = expectation(description: "Where Now Response")
     let testChannel1 = "testWhereNowChannel1"
     let testChannel2 = "testWhereNowChannel2"
-    let client = PubNub(configuration: try presenceConfiguration())
+    let client = PubNub(configuration: presenceConfiguration())
 
     let performWhereNow = {
       client.whereNow(for: client.configuration.userId) { result in
@@ -301,13 +303,11 @@ class PresenceEndpointIntegrationTests: XCTestCase {
 // MARK: - Presence Helper Methods
 
 private extension PresenceEndpointIntegrationTests {
-  func presenceConfiguration(userId: String = randomString()) throws -> PubNubConfiguration {
-    let credentials = try IntegrationTestCredentials()
-
-    return PubNubConfiguration(
-      publishKey: credentials.publishKey,
-      subscribeKey: credentials.subscribeKey,
-      userId: userId,
+  func presenceConfiguration(userId: String = randomString()) -> PubNubConfiguration {
+    PubNubConfiguration(
+      publishKey: PubNubConfiguration(bundle: testsBundle).publishKey,
+      subscribeKey: PubNubConfiguration(bundle: testsBundle).subscribeKey,
+      userId: randomString(),
       durationUntilTimeout: 11
     )
   }

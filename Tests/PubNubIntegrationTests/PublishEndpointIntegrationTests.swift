@@ -12,9 +12,11 @@ import PubNubSDK
 import XCTest
 
 class PublishEndpointIntegrationTests: XCTestCase {
-  func testPublishEndpoint() throws {
+  let testsBundle = Bundle(for: PublishEndpointIntegrationTests.self)
+
+  func testPublishEndpoint() {
     let publishExpect = expectation(description: "Publish Response")
-    let configuration = try integrationConfiguration()
+    let configuration = PubNubConfiguration(bundle: testsBundle)
     let client = PubNub(configuration: configuration)
     let channelName = randomString()
 
@@ -40,9 +42,9 @@ class PublishEndpointIntegrationTests: XCTestCase {
     wait(for: [publishExpect], timeout: 10.0)
   }
 
-  func testSignalTooLong() throws {
+  func testSignalTooLong() {
     let publishExpect = expectation(description: "Publish Response")
-    let configuration = try integrationConfiguration()
+    let configuration = PubNubConfiguration(bundle: testsBundle)
     let client = PubNub(configuration: configuration)
     let testChannel = randomString()
 
@@ -62,9 +64,9 @@ class PublishEndpointIntegrationTests: XCTestCase {
     wait(for: [publishExpect], timeout: 10.0)
   }
 
-  func testCompressedPublishEndpoint() throws {
+  func testCompressedPublishEndpoint() {
     let compressedPublishExpect = expectation(description: "Compressed Publish Response")
-    let configuration = try integrationConfiguration()
+    let configuration = PubNubConfiguration(bundle: testsBundle)
     let client = PubNub(configuration: configuration)
     let channelName = randomString()
 
@@ -94,9 +96,9 @@ class PublishEndpointIntegrationTests: XCTestCase {
     wait(for: [compressedPublishExpect], timeout: 10.0)
   }
 
-  func testFireEndpoint() throws {
+  func testFireEndpoint() {
     let fireExpect = expectation(description: "Fire Response")
-    let configuration = try integrationConfiguration()
+    let configuration = PubNubConfiguration(bundle: testsBundle)
     let client = PubNub(configuration: configuration)
     let channelName = randomString()
 
@@ -113,9 +115,9 @@ class PublishEndpointIntegrationTests: XCTestCase {
     wait(for: [fireExpect], timeout: 10.0)
   }
 
-  func testSignalEndpoint() throws {
+  func testSignalEndpoint() {
     let signalExpect = expectation(description: "Signal Response")
-    let configuration = try integrationConfiguration()
+    let configuration = PubNubConfiguration(bundle: testsBundle)
     let client = PubNub(configuration: configuration)
     let channelName = randomString()
 
@@ -132,10 +134,10 @@ class PublishEndpointIntegrationTests: XCTestCase {
     wait(for: [signalExpect], timeout: 10.0)
   }
 
-  func testPublishEscapedString() throws {
+  func testPublishEscapedString() {
     let message = "{\"text\": \"bob\", \"duckName\": \"swiftduck\"}"
     let publishExpect = expectation(description: "Publish Response")
-    let configuration = try integrationConfiguration()
+    let configuration = PubNubConfiguration(bundle: testsBundle)
     let client = PubNub(configuration: configuration)
     let channelName = randomString()
 
@@ -161,9 +163,9 @@ class PublishEndpointIntegrationTests: XCTestCase {
     wait(for: [publishExpect], timeout: 10.0)
   }
 
-  func testPublishPushPayload() throws {
+  func testPublishPushPayload() {
     let publishExpect = expectation(description: "Publish Response")
-    let configuration = try integrationConfiguration()
+    let configuration = PubNubConfiguration(bundle: testsBundle)
     let client = PubNub(configuration: configuration)
     let channelName = randomString()
 
@@ -204,18 +206,17 @@ class PublishEndpointIntegrationTests: XCTestCase {
     wait(for: [publishExpect], timeout: 10.0)
   }
 
-  func testPublishWithCryptoModulesFromDifferentClients() throws {
-    let configuration = try integrationConfiguration()
+  func testPublishWithCryptoModulesFromDifferentClients() {
     let firstClient = PubNub(configuration: PubNubConfiguration(
-      publishKey: configuration.publishKey,
-      subscribeKey: configuration.subscribeKey,
-      userId: configuration.userId,
+      publishKey: PubNubConfiguration(bundle: testsBundle).publishKey,
+      subscribeKey: PubNubConfiguration(bundle: testsBundle).subscribeKey,
+      userId: PubNubConfiguration(bundle: testsBundle).userId,
       cryptoModule: CryptoModule.aesCbcCryptoModule(with: "bVw5yU2DAiMLOJjJn33s8UDmuFsCP0lf")
     ))
     let secondClient = PubNub(configuration: PubNubConfiguration(
-      publishKey: configuration.publishKey,
-      subscribeKey: configuration.subscribeKey,
-      userId: configuration.userId,
+      publishKey: PubNubConfiguration(bundle: testsBundle).publishKey,
+      subscribeKey: PubNubConfiguration(bundle: testsBundle).subscribeKey,
+      userId: PubNubConfiguration(bundle: testsBundle).userId,
       cryptoModule: CryptoModule.aesCbcCryptoModule(with: "qVgwzFS3G5aCN6lvp3hV6GSqZYfKa")
     ))
 

@@ -19,7 +19,7 @@ if ! command -v swiftlint >/dev/null 2>&1; then
 fi
 if ! command -v python3 >/dev/null 2>&1; then
   MISSING+=("python3")
-  ACTIONS+=("do not edit Tests/PubNubContractTests/Features/ or the release-bot version fields in .github/workflows/release/versions.json")
+  ACTIONS+=("do not edit Tests/PubNubContractTests/Features/ or the release-bot version fields in .github/workflows/release/versions.json, and check by hand that new files are in PubNub.xcodeproj")
 fi
 
 [[ ${#MISSING[@]} -eq 0 ]] && exit 0

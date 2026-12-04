@@ -3,7 +3,7 @@
 # PreToolUse hook (Edit|Write): blocks edits that AGENTS.md reserves for others.
 #
 #   - Tests/PubNubContractTests/Features/ is downloaded from the shared cross-SDK spec at CI time.
-#   - Version fields listed in .github/workflows/release/versions.json are set by the release bot. Only an edit that changes a matched value is blocked; the rest of those files stays editable.
+#   - Version fields listed in .github/workflows/release/versions.json are set by the release bot. Blocks only changing or removing a matched value.
 #
 # Blocks with the reason on stderr and exit 2. Never blocks on its own failures (bad input, unreadable files, an invalid pattern). Edits made through the shell are not covered.
 
@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 
 CONTRACT_FEATURES = "Tests/PubNubContractTests/Features/"
 VERSIONS_FILE = ".github/workflows/release/versions.json"
@@ -56,7 +57,10 @@ def main():
     after = edited_text(tool_name, tool_input, before)
 
     for pattern in patterns:
-        if re.findall(pattern, before, re.MULTILINE) != re.findall(pattern, after, re.MULTILINE):
+        # Block only when an existing value changes or disappears; adding a value (such as a new target in
+        # project.pbxproj) leaves the release bot's values intact
+        removed = Counter(re.findall(pattern, before, re.MULTILINE)) - Counter(re.findall(pattern, after, re.MULTILINE))
+        if removed:
             block(
                 f"{relative}: the value matching `{pattern}` is set by the release bot ({VERSIONS_FILE}); "
                 "leave it unchanged."

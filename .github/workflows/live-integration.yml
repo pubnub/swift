@@ -1,0 +1,203 @@
+name: Live tests
+
+# Live docs snippet tier (Tests/PubNubIntegrationTests/DocsSnippets/): every code sample that the public Swift SDK docs
+# embed from this repository, run against the real PubNub service through xcodebuild (fastlane lanes docs_snippets_*).
+# Runs on non-draft pull requests into master, and on demand. No scheduled runs. Draft pull requests run nothing. Fork
+# pull requests never get the live jobs (no secrets for fork code). Not a required check.
+#
+# One live job per API group. The groups and their test classes are in groups.json next to the tier. The offline job turns that
+# file into the job matrix, so a new group needs no change here except the `group` input options below (the offline tools
+# check that they match). The matrix runs one group at a time (max-parallel: 1, the keysets are shared by the groups) and
+# does not stop at a failed group (fail-fast: false), so every group reports its own result and the run is red when any
+# group failed. The groups do not depend on each other: each one checks out, builds, cleans the keysets before and after
+# its tests (the janitor of the tier), and can be re-run alone ("Re-run job" on that group).
+#
+# Secrets: the live jobs take the docs keys only from the repository secrets (SDK_DOCS_* names), passed as environment
+# variables to the steps that need them. They never come from a file: LIVE_ENV_FILE is /dev/null, so an env file left in
+# a checkout is not read. The repository is public, but only PubNub people have push access. Push access is the trust
+# boundary: a pull request from a branch of this repository runs its own code with these secrets, so it is only as
+# trusted as its author.
+
+on:
+  # Every pull request into master, whatever files it changes, so SDK changes are tested too. A new push to the pull
+  # request starts a new run. Marking a draft as ready for review also starts a run.
+  pull_request:
+    branches:
+      - master
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      group:
+        description: 'Run only this group (groups.json of the docs tier). "all" runs every group, one after another.'
+        required: false
+        default: 'all'
+        type: choice
+        # Must list 'all' and then every group name of groups.json, in file order (checked by the offline tools,
+        # DocsSnippetToolsTests.test_LiveWorkflow_GroupOptions_MatchGroupsFile).
+        options:
+          - all
+          - messaging
+          - getting-started
+          - access-manager
+          - app-context
+          - datasync
+      only_testing:
+        description: 'Run only these test classes or methods (Class[/method],...). Overrides group. Empty runs the selected group.'
+        required: false
+        default: ''
+        type: string
+
+# One live run at a time for the whole workflow: the tier uses fixed resource names on shared keysets, so the jobs of two runs
+# must never interleave. This group never cancels in progress, because that would also cancel the run of another pull
+# request. A new push to a pull request cancels the older live runs of the same pull request through
+# cancel-superseded-live-runs.yml (a run that waits for this group cannot cancel itself). Runs that get no live jobs (draft
+# or fork pull requests) take one group per pull request, so they never wait for or replace a pending live run. A new push
+# cancels the older run of that group, so repeated pushes keep at most one such run per pull request.
+concurrency:
+  group: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.pull_request.head.repo.full_name != github.repository)) && format('swift-live-tests-no-live-{0}', github.ref) || 'swift-docs-snippets-live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.pull_request.head.repo.full_name != github.repository) }}
+
+defaults:
+  run:
+    shell: bash
+
+# The lanes run xcodebuild on the macos-gh runner, like the unit and integration tests of run-tests.yml. The LANG block
+# matches run-tests.yml: the Fastfile sets UTF-8 for xcpretty.
+env:
+  LANG: en_US.UTF-8
+  LANGUAGE: en_US.UTF-8
+  LC_ALL: en_US.UTF-8
+  LC_CTYPE: en_US.UTF-8
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline checks (compile, lint, plan)
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on:
+      group: macos-gh
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Ruby 3.2.2
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.2.2
+          bundler-cache: true
+      - name: Cache Swift Package Manager
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build
+            ~/Library/Developer/Xcode/DerivedData/**/SourcePackages/checkouts
+          key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+      # No keys: the offline lane (extractor, marker lint, manifest, groups, equivalence) needs no network.
+      - name: Run the offline docs snippet checks
+        run: bundle exec fastlane docs_snippets_offline
+      - name: Plan the group jobs
+        id: plan
+        env:
+          # Empty on pull requests: every group. Reaches the script only through the environment.
+          GROUP: ${{ inputs.group }}
+          ONLY_TESTING: ${{ inputs.only_testing }}
+        run: |
+          matrix="$(python3 -I -c '
+          import json, os, sys
+          groups = json.load(open(sys.argv[1]))["groups"]
+          selected = os.environ.get("GROUP") or "all"
+          if selected != "all" and selected not in groups:
+              sys.exit("unknown group " + selected)
+          if os.environ.get("ONLY_TESTING", "").strip():
+              names = ["only_testing"]
+          else:
+              # A group with no test classes (datasync for now) is left out of the matrix: the lane fails on an empty
+              # selection. An explicitly chosen empty group stops here with a message instead of an empty matrix.
+              names = [name for name in groups if groups[name] and selected in ("all", name)]
+              if not names:
+                  sys.exit("group " + selected + " has no test classes in groups.json, nothing to run")
+          print(json.dumps({"group": names}))
+          ' Tests/PubNubIntegrationTests/DocsSnippets/groups.json)"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix"
+
+  live:
+    name: ${{ matrix.group }}
+    env:
+      # Never read an env file: the keys come only from the repository secrets of the steps below.
+      LIVE_ENV_FILE: /dev/null
+    needs: [offline]
+    # Pull requests: only non-draft ones from a branch of this repository (never a fork: no secrets for fork code).
+    if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on:
+      group: macos-gh
+    timeout-minutes: 60
+    strategy:
+      # One group at a time (the keysets are shared by the groups), and every group runs even after a failed one.
+      max-parallel: 1
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.offline.outputs.matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Ruby 3.2.2
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.2.2
+          bundler-cache: true
+      - name: Cache Swift Package Manager
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build
+            ~/Library/Developer/Xcode/DerivedData/**/SourcePackages/checkouts
+          key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+      # Secrets are set per step below, never on the job, so the build never sees them. The lane runs the janitor before
+      # the group's tests and again after them.
+      - name: Docs samples (janitor on)
+        env:
+          PUBLISH_KEY: ${{ secrets.SDK_DOCS_OPEN_PUBLISH_KEY }}
+          SUBSCRIBE_KEY: ${{ secrets.SDK_DOCS_OPEN_SUBSCRIBE_KEY }}
+          PAM_PUBLISH_KEY: ${{ secrets.SDK_DOCS_PAM_PUBLISH_KEY }}
+          PAM_SUBSCRIBE_KEY: ${{ secrets.SDK_DOCS_PAM_SUBSCRIBE_KEY }}
+          PAM_SECRET_KEY: ${{ secrets.SDK_DOCS_PAM_SECRET_KEY }}
+          DS_PUBLISH_KEY: ${{ secrets.SDK_DOCS_DS_PUBLISH_KEY }}
+          DS_SUBSCRIBE_KEY: ${{ secrets.SDK_DOCS_DS_SUBSCRIBE_KEY }}
+          DS_SECRET_KEY: ${{ secrets.SDK_DOCS_DS_SECRET_KEY }}
+          LIVE_GROUP: ${{ matrix.group }}
+          # Untrusted input: reaches the command only through the environment.
+          ONLY_TESTING: ${{ inputs.only_testing }}
+        run: |
+          if [ -n "$ONLY_TESTING" ]; then
+            bundle exec fastlane docs_snippets_test only_testing:"$ONLY_TESTING"
+          else
+            bundle exec fastlane docs_snippets_test group:"$LIVE_GROUP"
+          fi
+      # After a failure or a cancel the lane's own teardown may not have run (killed process): remove the leftover
+      # live resources, so a keyset is never left with them.
+      - name: Clean up live resources
+        if: ${{ cancelled() || failure() }}
+        env:
+          PUBLISH_KEY: ${{ secrets.SDK_DOCS_OPEN_PUBLISH_KEY }}
+          SUBSCRIBE_KEY: ${{ secrets.SDK_DOCS_OPEN_SUBSCRIBE_KEY }}
+          PAM_PUBLISH_KEY: ${{ secrets.SDK_DOCS_PAM_PUBLISH_KEY }}
+          PAM_SUBSCRIBE_KEY: ${{ secrets.SDK_DOCS_PAM_SUBSCRIBE_KEY }}
+          PAM_SECRET_KEY: ${{ secrets.SDK_DOCS_PAM_SECRET_KEY }}
+          DS_PUBLISH_KEY: ${{ secrets.SDK_DOCS_DS_PUBLISH_KEY }}
+          DS_SUBSCRIBE_KEY: ${{ secrets.SDK_DOCS_DS_SUBSCRIBE_KEY }}
+          DS_SECRET_KEY: ${{ secrets.SDK_DOCS_DS_SECRET_KEY }}
+        run: bundle exec fastlane docs_snippets_janitor
+
+  # No failure alerts (Slack or similar): the run logs in GitHub are the only signal. No artifact upload.

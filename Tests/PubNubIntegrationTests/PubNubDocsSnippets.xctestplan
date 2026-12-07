@@ -1,0 +1,22 @@
+{
+  "configurations": [
+    {
+      "id": "7EF639A5-E67B-4034-A5B4-89A20E6E3379",
+      "name": "Test Scheme Action",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "performanceAntipatternCheckerEnabled": true
+  },
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:PubNub.xcodeproj",
+        "identifier": "3558069D23145749005CDD92",
+        "name": "PubNubIntegration"
+      }
+    }
+  ],
+  "version": 1
+}

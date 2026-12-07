@@ -37,6 +37,46 @@ Executes Acceptance Tests
 
 Executes Integration Tests
 
+### docs_snippets_offline
+
+```sh
+[bundle exec] fastlane docs_snippets_offline
+```
+
+Runs the offline docs snippet checks (no keys, no network)
+
+### docs_snippets_docs_check
+
+```sh
+[bundle exec] fastlane docs_snippets_docs_check
+```
+
+Checks the docs embeds against the tier (no keys, no network). Options: docs_repo:<path> (default ENV['DOCS_REPO'])
+
+### docs_snippets_test
+
+```sh
+[bundle exec] fastlane docs_snippets_test
+```
+
+Runs docs snippet tests live. Options: group:<name or all>, or only_testing:<Class[/method],...> (overrides group). LIVE_JANITOR=off skips the janitor
+
+### docs_snippets_janitor
+
+```sh
+[bundle exec] fastlane docs_snippets_janitor
+```
+
+Runs the docs snippet janitor class live (removes the live test resources)
+
+### docs_snippets_preflight
+
+```sh
+[bundle exec] fastlane docs_snippets_preflight
+```
+
+Runs the docs snippet preflight class live (checks the keysets before a run)
+
 ### lint_cocoapods
 
 ```sh

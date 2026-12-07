@@ -1,0 +1,30 @@
+{
+  "Snippets/AccessManager/access-manager.swift": [],
+  "Snippets/AppContext/app-context.swift": [],
+  "Snippets/ChannelGroup/channel-group.swift": [],
+  "Snippets/Configuration/configuration.swift": [],
+  "Snippets/DataSync/data-sync-channels.swift": [],
+  "Snippets/DataSync/data-sync-entities.swift": [],
+  "Snippets/DataSync/data-sync-memberships.swift": [],
+  "Snippets/DataSync/data-sync-relationships.swift": [],
+  "Snippets/DataSync/data-sync-users.swift": [],
+  "Snippets/Entities/entities.swift": [],
+  "Snippets/Files/files.swift": [],
+  "Snippets/History/history.swift": [],
+  "Snippets/ListenersOld/listeners-old.swift": [],
+  "Snippets/Logging/logging.swift": [],
+  "Snippets/MessageActions/message-actions.swift": [],
+  "Snippets/Misc/misc.swift": [],
+  "Snippets/Presence/presence.swift": [],
+  "Snippets/PubNub/pubnub.swift": [],
+  "Snippets/Publish/publish.swift": [
+    "Tests/PubNubIntegrationTests/DocsSnippets/Publish/PublishDocsSnippetDeclarations.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/Publish/PublishDocsSnippetTests.swift"
+  ],
+  "Snippets/Push/push-notifications.swift": [],
+  "Snippets/SubscribeNew/subscriptions.swift": [
+    "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetDeclarations.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift"
+  ],
+  "Snippets/SubscribeOld/subscribe-unsubscribe-old.swift": []
+}

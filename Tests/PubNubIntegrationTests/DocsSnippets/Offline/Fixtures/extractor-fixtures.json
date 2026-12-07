@@ -1,0 +1,1087 @@
+{
+ "source": "docs repo src/helper/codeSnippetFetcher.ts at 94baa335a",
+ "cases": [
+  {
+   "name": "simple",
+   "text": "// snippet.a\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "indented",
+   "text": "fun f() {\n    // snippet.a\n    val x = 1\n    if (x > 0) {\n        println(x)\n    }\n    // snippet.end\n}\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "if (x > 0) {",
+    "    println(x)",
+    "}"
+   ],
+   "resolved": "val x = 1\nif (x > 0) {\n    println(x)\n}",
+   "missingIds": []
+  },
+  {
+   "name": "nested start ends the outer",
+   "text": "// snippet.a\nval x = 1\n// snippet.b\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "nested start, inner id",
+   "text": "// snippet.a\nval x = 1\n// snippet.b\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "b"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val y = 2"
+   ],
+   "resolved": "val y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "missing space is no marker with default prefixes",
+   "text": "//snippet.a\nval x = 1\n//snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [],
+   "resolved": "",
+   "missingIds": [
+    "a"
+   ]
+  },
+  {
+   "name": "missing space with the prefixes option",
+   "text": "//snippet.a\nval x = 1\n//snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "//"
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "prefixes option also reads the spaced form",
+   "text": "// snippet.a\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "//"
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "prefixes option with an empty region guard",
+   "text": "//snippet.a\n//snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "//"
+   ],
+   "expected": [],
+   "resolved": "",
+   "missingIds": [
+    "a"
+   ]
+  },
+  {
+   "name": "two spaces after slashes",
+   "text": "//  snippet.a\nval x = 1\n//  snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "id with a slash",
+   "text": "// snippet.a/b\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a/b"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "id with a slash is no boundary",
+   "text": "// snippet.a\nval x = 1\n// snippet.a/b\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "// snippet.a/b",
+    "val y = 2"
+   ],
+   "resolved": "val x = 1\n// snippet.a/b\nval y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "id with a regex metacharacter matches loosely",
+   "text": "// snippet.axb\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a.b"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "hide and show",
+   "text": "// snippet.a\nval x = 1\n// snippet.hide\nval secret = 2\n// snippet.show\nval y = 3\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "val y = 3"
+   ],
+   "resolved": "val x = 1\nval y = 3",
+   "missingIds": []
+  },
+  {
+   "name": "hide without show",
+   "text": "// snippet.a\nval x = 1\n// snippet.hide\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "hide and show do not end the region",
+   "text": "// snippet.a\n// snippet.hide\nhidden()\n// snippet.show\nshown()\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "shown()"
+   ],
+   "resolved": "shown()",
+   "missingIds": []
+  },
+  {
+   "name": "blank lines with whitespace",
+   "text": "    // snippet.a\n    val x = 1\n   \n\n    val y = 2\n    // snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "   ",
+    "",
+    "val y = 2"
+   ],
+   "resolved": "val x = 1\n   \n\nval y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "tabs",
+   "text": "\t// snippet.a\n\tval x = 1\n\t\tval y = 2\n\t// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "\tval y = 2"
+   ],
+   "resolved": "val x = 1\n\tval y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "blueprint line",
+   "text": "// snippet.a\nval x = 1\n// blueprint._o945md2\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "val y = 2"
+   ],
+   "resolved": "val x = 1\nval y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "blueprint line with the prefixes option",
+   "text": "// snippet.a\nval x = 1\n//blueprint.abc\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "//"
+   ],
+   "expected": [
+    "val x = 1",
+    "val y = 2"
+   ],
+   "resolved": "val x = 1\nval y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "empty region",
+   "text": "// snippet.a\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [],
+   "resolved": "",
+   "missingIds": [
+    "a"
+   ]
+  },
+  {
+   "name": "region with only hidden lines",
+   "text": "// snippet.a\n// snippet.hide\nx()\n// snippet.show\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [],
+   "resolved": "",
+   "missingIds": [
+    "a"
+   ]
+  },
+  {
+   "name": "id not found",
+   "text": "// snippet.a\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "zzz"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [],
+   "resolved": "",
+   "missingIds": [
+    "zzz"
+   ]
+  },
+  {
+   "name": "region runs to the end of the file",
+   "text": "val z = 0\n// snippet.a\nval x = 1\nval y = 2\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "val y = 2",
+    ""
+   ],
+   "resolved": "val x = 1\nval y = 2\n",
+   "missingIds": []
+  },
+  {
+   "name": "first start marker wins",
+   "text": "// snippet.a\nval x = 1\n// snippet.end\n// snippet.a\nval x = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "two ids in one call",
+   "text": "// snippet.a\nval x = 1\n// snippet.end\n// snippet.b\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a",
+    "b"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "val y = 2"
+   ],
+   "resolved": "val x = 1\nval y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "one found, one missing",
+   "text": "// snippet.a\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a",
+    "zzz"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "",
+   "missingIds": [
+    "zzz"
+   ]
+  },
+  {
+   "name": "no ids returns the content",
+   "text": "val x = 1\n",
+   "ids": [],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1\n"
+   ],
+   "resolved": "val x = 1\n",
+   "missingIds": []
+  },
+  {
+   "name": "trailing spaces on markers",
+   "text": "// snippet.a   \nval x = 1\n// snippet.end  \n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "carriage returns",
+   "text": "// snippet.a\r\nval x = 1\r\n// snippet.end\r\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1\r"
+   ],
+   "resolved": "val x = 1\r",
+   "missingIds": []
+  },
+  {
+   "name": "no-break space before the marker",
+   "text": " // snippet.a\nval x = 1\n // snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "byte order mark before the marker",
+   "text": "﻿// snippet.a\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "hash prefix ends a slash region as a boundary",
+   "text": "// snippet.a\nval x = 1\n# snippet.b\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "same id with another prefix is no boundary",
+   "text": "// snippet.a\nval x = 1\n# snippet.a\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "# snippet.a",
+    "val y = 2"
+   ],
+   "resolved": "val x = 1\n# snippet.a\nval y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "end marker of another prefix is no end",
+   "text": "// snippet.a\nval x = 1\n# snippet.end\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "hash prefix",
+   "text": "# snippet.a\nx = 1\n# snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "x = 1"
+   ],
+   "resolved": "x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "block comment prefix",
+   "text": "/* snippet.a\nx = 1\n/* snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "x = 1"
+   ],
+   "resolved": "x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "html prefix",
+   "text": "<!-- snippet.a\n<p>x</p>\n<!-- snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "<p>x</p>"
+   ],
+   "resolved": "<p>x</p>",
+   "missingIds": []
+  },
+  {
+   "name": "prefix list without a match falls through to the next",
+   "text": "# snippet.a\nx = 1\n# snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# "
+   ],
+   "expected": [
+    "x = 1"
+   ],
+   "resolved": "x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "empty prefix list uses the default slashes",
+   "text": "// snippet.a\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "unindent keeps the relative indentation",
+   "text": "        // snippet.a\n        if (x) {\n            y()\n        }\n        // snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "if (x) {",
+    "    y()",
+    "}"
+   ],
+   "resolved": "if (x) {\n    y()\n}",
+   "missingIds": []
+  },
+  {
+   "name": "unindent with a flush-left line",
+   "text": "    // snippet.a\n    a()\nb()\n    // snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "    a()",
+    "b()"
+   ],
+   "resolved": "    a()\nb()",
+   "missingIds": []
+  },
+  {
+   "name": "end marker with trailing text is no marker",
+   "text": "// snippet.a\nval x = 1\n// snippet.end now\nval y = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1",
+    "// snippet.end now",
+    "val y = 2"
+   ],
+   "resolved": "val x = 1\n// snippet.end now\nval y = 2",
+   "missingIds": []
+  },
+  {
+   "name": "start marker with trailing text is no marker",
+   "text": "// snippet.a b\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [],
+   "resolved": "",
+   "missingIds": [
+    "a"
+   ]
+  },
+  {
+   "name": "marker inside code line is no marker",
+   "text": "val s = \"// snippet.a\"\n// snippet.a\nval x = 1\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "val x = 1"
+   ],
+   "resolved": "val x = 1",
+   "missingIds": []
+  },
+  {
+   "name": "swift trailing closure",
+   "text": "func f() {\n  // snippet.publish\n  pubnub.publish(channel: \"c\", message: \"m\") { result in\n    switch result {\n    case let .success(tt):\n      print(tt)\n    case let .failure(error):\n      print(error)\n    }\n  }\n  // snippet.end\n}\n",
+   "ids": [
+    "publish"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "pubnub.publish(channel: \"c\", message: \"m\") { result in",
+    "  switch result {",
+    "  case let .success(tt):",
+    "    print(tt)",
+    "  case let .failure(error):",
+    "    print(error)",
+    "  }",
+    "}"
+   ],
+   "resolved": "pubnub.publish(channel: \"c\", message: \"m\") { result in\n  switch result {\n  case let .success(tt):\n    print(tt)\n  case let .failure(error):\n    print(error)\n  }\n}",
+   "missingIds": []
+  },
+  {
+   "name": "swift doc comment lines kept",
+   "text": "// snippet.custom-type\n/// Ensure that your custom type implements `JSONCodable`\nstruct M: JSONCodable {\n  var a: String\n}\n\n// snippet.end\n",
+   "ids": [
+    "custom-type"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "/// Ensure that your custom type implements `JSONCodable`",
+    "struct M: JSONCodable {",
+    "  var a: String",
+    "}",
+    ""
+   ],
+   "resolved": "/// Ensure that your custom type implements `JSONCodable`\nstruct M: JSONCodable {\n  var a: String\n}\n",
+   "missingIds": []
+  },
+  {
+   "name": "id that looks like an end marker",
+   "text": "// snippet.fetch-message-history-end\nlet a = 1\n// snippet.end\n",
+   "ids": [
+    "fetch-message-history-end"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "let a = 1"
+   ],
+   "resolved": "let a = 1",
+   "missingIds": []
+  },
+  {
+   "name": "tab indentation",
+   "text": "\t// snippet.a\n\tlet a = 1\n\t\tlet b = 2\n\t// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "let a = 1",
+    "\tlet b = 2"
+   ],
+   "resolved": "let a = 1\n\tlet b = 2",
+   "missingIds": []
+  },
+  {
+   "name": "mixed tab and spaces",
+   "text": "// snippet.a\n\tlet a = 1\n  let b = 2\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "let a = 1",
+    " let b = 2"
+   ],
+   "resolved": "let a = 1\n let b = 2",
+   "missingIds": []
+  },
+  {
+   "name": "crlf line endings",
+   "text": "// snippet.a\r\nlet a = 1\r\n// snippet.end\r\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "let a = 1\r"
+   ],
+   "resolved": "let a = 1\r",
+   "missingIds": []
+  },
+  {
+   "name": "whitespace-only lines kept",
+   "text": "  // snippet.a\n  let a = 1\n    \n  let b = 2\n  // snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "let a = 1",
+    "    ",
+    "let b = 2"
+   ],
+   "resolved": "let a = 1\n    \nlet b = 2",
+   "missingIds": []
+  },
+  {
+   "name": "unicode in region",
+   "text": "// snippet.a\nprint(\"héllo 👋\")\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "print(\"héllo 👋\")"
+   ],
+   "resolved": "print(\"héllo 👋\")",
+   "missingIds": []
+  },
+  {
+   "name": "only blank lines in region",
+   "text": "// snippet.a\n\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    ""
+   ],
+   "resolved": "",
+   "missingIds": []
+  },
+  {
+   "name": "marker with trailing text is not a marker",
+   "text": "// snippet.a\nlet a = 1 // snippet.b inline\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "let a = 1 // snippet.b inline"
+   ],
+   "resolved": "let a = 1 // snippet.b inline",
+   "missingIds": []
+  },
+  {
+   "name": "two regions same file second requested",
+   "text": "// snippet.a\nlet a = 1\n// snippet.end\n\n// snippet.b\nlet b = 2\n// snippet.end\n",
+   "ids": [
+    "b"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "let b = 2"
+   ],
+   "resolved": "let b = 2",
+   "missingIds": []
+  },
+  {
+   "name": "hide and show around a key line",
+   "text": "// snippet.a\nlet c = PubNubConfiguration(\n  // snippet.hide\n  publishKey: live,\n  // snippet.show\n  subscribeKey: \"demo\"\n)\n// snippet.end\n",
+   "ids": [
+    "a"
+   ],
+   "prefixes": [
+    "// ",
+    "# ",
+    "/* ",
+    "<!-- ",
+    "<%-- "
+   ],
+   "expected": [
+    "let c = PubNubConfiguration(",
+    "  subscribeKey: \"demo\"",
+    ")"
+   ],
+   "resolved": "let c = PubNubConfiguration(\n  subscribeKey: \"demo\"\n)",
+   "missingIds": []
+  }
+ ]
+}

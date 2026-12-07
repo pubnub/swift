@@ -13,6 +13,14 @@
   },
   "testTargets" : [
     {
+      "skippedTests" : [
+        "DocsSnippetToolsTests",
+        "PublishDocsSnippetTests",
+        "SubscribeDocsSnippetTests",
+        "DocsSnippetJanitorTests",
+        "DocsSnippetPreflightTests",
+        "DocsSnippetDocsCheckTests"
+      ],
       "target" : {
         "containerPath" : "container:PubNub.xcodeproj",
         "identifier" : "3558069D23145749005CDD92",

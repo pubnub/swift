@@ -1,0 +1,184 @@
+{
+  "Publish/PublishDocsSnippetDeclarations.swift#import": {
+    "file": "Publish/PublishDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "role": null,
+    "test": null
+  },
+  "Publish/PublishDocsSnippetTests.swift#custom-type-custom-message": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "custom-type-custom-message",
+    "mode": "live",
+    "role": "open",
+    "test": "test_CustomTypeLocationAndCustomTypeCustomMessage_PublishMixed_StoresNestedLocation"
+  },
+  "Publish/PublishDocsSnippetTests.swift#custom-type-location": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "custom-type-location",
+    "mode": "live",
+    "role": "open",
+    "test": "test_CustomTypeLocationAndCustomTypeCustomMessage_PublishMixed_StoresNestedLocation"
+  },
+  "Publish/PublishDocsSnippetTests.swift#custom-type-message": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "custom-type-message",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PublishCustomType_CustomTypeMessage_StoresDecodablePayload"
+  },
+  "Publish/PublishDocsSnippetTests.swift#fire": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "fire",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Fire_TextMessage_ReturnsTimetokenToTheSample"
+  },
+  "Publish/PublishDocsSnippetTests.swift#publish": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "publish",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Publish_TextMessage_StoresTextWithCustomMessageType"
+  },
+  "Publish/PublishDocsSnippetTests.swift#publish-apns-message": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "publish-apns-message",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PublishApnsMessage_PushPayloads_StoresAllThreeKeys"
+  },
+  "Publish/PublishDocsSnippetTests.swift#publish-custom-type": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "publish-custom-type",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PublishCustomType_CustomTypeMessage_StoresDecodablePayload"
+  },
+  "Publish/PublishDocsSnippetTests.swift#publish-dictionary": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "publish-dictionary",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PublishDictionary_DictionaryPayload_StoresGreetingAndLocation"
+  },
+  "Publish/PublishDocsSnippetTests.swift#publish-mixed": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "publish-mixed",
+    "mode": "live",
+    "role": "open",
+    "test": "test_CustomTypeLocationAndCustomTypeCustomMessage_PublishMixed_StoresNestedLocation"
+  },
+  "Publish/PublishDocsSnippetTests.swift#pubnub": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "Publish/PublishDocsSnippetTests.swift#signal": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "signal",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Signal_TextMessage_DeliversSignalToSubscriber"
+  },
+  "Subscribe/SubscribeDocsSnippetDeclarations.swift#import": {
+    "file": "Subscribe/SubscribeDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "role": null,
+    "test": null
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#basic-usage": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "basic-usage",
+    "mode": "live",
+    "role": "open",
+    "test": "test_BasicUsage_ChannelSubscription_SubscribesToChannel"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#clone": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "clone",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Clone_SubscriptionAndSetClones_SubscribeToSameTargets"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#on-app-context": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "on-app-context",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OnAppContext_ChannelMetadataSet_PrintsChangesDetected"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#on-event": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "on-event",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OnEvent_PublishedMessage_PrintsMessageReceivedWithPublisher"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#on-events": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "on-events",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OnEvents_PublishedMessage_PrintsReceivedEvents"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#on-file-event": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "on-file-event",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OnFileEvent_UploadedFile_PrintsUploadedFile"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#on-message": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "on-message",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OnMessage_PersonPayload_PrintsDecodedPerson"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#on-message-action": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "on-message-action",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OnMessageAction_AddedAction_PrintsAddedMessageAction"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#on-presence": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "on-presence",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OnPresence_SecondClientJoins_PrintsOccupantsJoined"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#pubnub": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#subscription": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "subscription",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Subscription_ChannelNameSubscription_SubscribesToChannelName"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#subscription-set-add-remove": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "subscription-set-add-remove",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscriptionSetAddRemove_SetSubscribe_SubscribesToRemainingTargets"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#unsubscribe": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "unsubscribe",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Unsubscribe_SubscriptionAndSet_LeavesNothingSubscribed"
+  }
+}

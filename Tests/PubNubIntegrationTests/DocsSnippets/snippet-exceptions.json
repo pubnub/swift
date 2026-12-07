@@ -39,6 +39,116 @@
       "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
       "id": "set-token",
       "reason": "placeholder token in the published sample, it is not a valid token"
+    },
+    {
+      "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
+      "id": "set-entity",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
+      "id": "update-entity",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
+      "id": "update-entity-multiple-operations",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
+      "id": "remove-entity",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncRelationshipsDocsSnippetTests.swift",
+      "id": "set-relationship",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncRelationshipsDocsSnippetTests.swift",
+      "id": "update-relationship",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncRelationshipsDocsSnippetTests.swift",
+      "id": "remove-relationship",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
+      "id": "get-users-filter-fast",
+      "reason": "filters on a payload field of a built-in class, which the service never indexes (built-in-types.md)"
+    },
+    {
+      "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
+      "id": "get-users-filter",
+      "reason": "filters on a payload field of a built-in class, which the service never indexes (built-in-types.md)"
+    },
+    {
+      "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
+      "id": "get-channels-filter-fast",
+      "reason": "filters on a payload field of a built-in class, which the service never indexes (built-in-types.md)"
+    },
+    {
+      "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
+      "id": "get-channels-filter",
+      "reason": "filters on a payload field of a built-in class, which the service never indexes (built-in-types.md)"
+    },
+    {
+      "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
+      "id": "get-memberships-filter-fast",
+      "reason": "filters on a payload field of a built-in class, which the service never indexes (built-in-types.md)"
+    },
+    {
+      "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
+      "id": "get-memberships-filter",
+      "reason": "filters on a payload field of a built-in class, which the service never indexes (built-in-types.md)"
+    },
+    {
+      "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
+      "id": "set-user",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
+      "id": "update-user",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
+      "id": "remove-user",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
+      "id": "set-channel",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
+      "id": "update-channel",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
+      "id": "remove-channel",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
+      "id": "set-membership",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
+      "id": "update-membership",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
+    },
+    {
+      "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
+      "id": "remove-membership",
+      "reason": "uses a placeholder eTag literal, so the service answers 412 If-Match precondition failed"
     }
   ]
 }

@@ -87,6 +87,8 @@ enum DocsResources {
     DocsArea(area: "messagePersistence", role: .open, resources: messagePersistence),
     DocsArea(area: "messageActions", role: .open, resources: messageActions),
     DocsArea(area: "fileSharing", role: .open, resources: fileSharing),
-    DocsArea(area: "mobilePush", role: .open, resources: mobilePush)
+    DocsArea(area: "mobilePush", role: .open, resources: mobilePush),
+    DocsArea(area: "dataSyncEntities", role: .datasync, resources: dataSyncEntities),
+    DocsArea(area: "dataSyncUsers", role: .datasync, resources: dataSyncUsers)
   ]
 }

@@ -15,11 +15,26 @@
     "Tests/PubNubIntegrationTests/DocsSnippets/Configuration/ConfigurationDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/Configuration/ConfigurationDocsSnippetTests.swift"
   ],
-  "Snippets/DataSync/data-sync-channels.swift": [],
-  "Snippets/DataSync/data-sync-entities.swift": [],
-  "Snippets/DataSync/data-sync-memberships.swift": [],
-  "Snippets/DataSync/data-sync-relationships.swift": [],
-  "Snippets/DataSync/data-sync-users.swift": [],
+  "Snippets/DataSync/data-sync-channels.swift": [
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncChannelsDocsSnippetDeclarations.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncChannelsDocsSnippetTests.swift"
+  ],
+  "Snippets/DataSync/data-sync-entities.swift": [
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncEntitiesDocsSnippetDeclarations.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncEntitiesDocsSnippetTests.swift"
+  ],
+  "Snippets/DataSync/data-sync-memberships.swift": [
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncMembershipsDocsSnippetDeclarations.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncMembershipsDocsSnippetTests.swift"
+  ],
+  "Snippets/DataSync/data-sync-relationships.swift": [
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncRelationshipsDocsSnippetDeclarations.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncRelationshipsDocsSnippetTests.swift"
+  ],
+  "Snippets/DataSync/data-sync-users.swift": [
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncUsersDocsSnippetDeclarations.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncUsersDocsSnippetTests.swift"
+  ],
   "Snippets/Entities/entities.swift": [
     "Tests/PubNubIntegrationTests/DocsSnippets/Entities/EntitiesDocsSnippetTests.swift"
   ],
@@ -65,7 +80,8 @@
   ],
   "Snippets/SubscribeNew/subscriptions.swift": [
     "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetDeclarations.swift",
-    "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift"
+    "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncSubscriptionsDocsSnippetTests.swift"
   ],
   "Snippets/SubscribeOld/subscribe-unsubscribe-old.swift": [
     "Tests/PubNubIntegrationTests/DocsSnippets/SubscribeLegacy/SubscribeLegacyDocsSnippetDeclarations.swift",

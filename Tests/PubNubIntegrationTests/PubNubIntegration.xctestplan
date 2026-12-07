@@ -34,7 +34,13 @@
         "ConfigurationDocsSnippetTests",
         "GettingStartedDocsSnippetTests",
         "MiscDocsSnippetTests",
-        "LoggingDocsSnippetTests"
+        "LoggingDocsSnippetTests",
+        "DataSyncEntitiesDocsSnippetTests",
+        "DataSyncRelationshipsDocsSnippetTests",
+        "DataSyncSubscriptionsDocsSnippetTests",
+        "DataSyncUsersDocsSnippetTests",
+        "DataSyncChannelsDocsSnippetTests",
+        "DataSyncMembershipsDocsSnippetTests"
       ],
       "target" : {
         "containerPath" : "container:PubNub.xcodeproj",

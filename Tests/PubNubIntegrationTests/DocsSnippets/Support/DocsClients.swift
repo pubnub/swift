@@ -82,7 +82,7 @@ enum DocsTokens {
 
   static let fullAccess = DataSyncGrant(
     patterns: [
-      "channels": [everything: .all],
+      "channels": [everything: .dataSyncAll],
       "groups": [everything: .all],
       "uuids": [everything: .all],
       "users": [everything: .dataSyncAll],

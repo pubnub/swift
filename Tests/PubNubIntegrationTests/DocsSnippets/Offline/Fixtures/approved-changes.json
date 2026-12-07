@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "path": "Snippets/Presence/presence.swift",
+      "id": "here-now-2",
+      "from": "on: [\"my-channel\"],",
+      "to": "on: [\"my_channel\"],",
+      "date": "2026-12-07",
+      "approvedBy": "user"
+    },
+    {
+      "path": "Snippets/Misc/misc.swift",
+      "id": "pubnub-reconnect",
+      "from": "Reconnets",
+      "to": "Reconnects",
+      "date": "2026-12-07",
+      "approvedBy": "user"
+    },
+    {
+      "path": "Snippets/Configuration/configuration.swift",
+      "id": "config-read-only",
+      "from": "Modyfing",
+      "to": "Modifying",
+      "date": "2026-12-07",
+      "approvedBy": "user"
+    }
+  ]
+}

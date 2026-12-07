@@ -76,6 +76,14 @@ enum LintMarker: Equatable {
     }
     return false
   }
+
+  /// The reason of a `compile-only` marker, if this is one.
+  var compileOnlyReason: String? {
+    if case .compileOnly(let reason) = self {
+      return reason
+    }
+    return nil
+  }
 }
 
 /// A `class`, `struct`, `enum`, `extension`, `protocol` or `actor` line, as the lint sees it.
@@ -306,6 +314,22 @@ struct LintSource {
     return nil
   }
 
+  /// The reason of a `// lint: compile-only <reason>` line directly above the function that holds the line `marker`
+  /// (0-based). `///` doc lines in between are skipped. `nil` when there is no such line or its reason is empty.
+  func compileOnlyReason(aboveFunctionOf marker: Int) -> String? {
+    guard let method = openers(of: marker).first(where: { functionName(atOpener: $0) != nil }) else {
+      return nil
+    }
+    var index = method - 1
+    while index >= 0, line(at: index).trimmingCharacters(in: .whitespaces).hasPrefix("///") {
+      index -= 1
+    }
+    guard let reason = LintMarker(line: line(at: index)).compileOnlyReason, !reason.isEmpty else {
+      return nil
+    }
+    return reason
+  }
+
   func typeDeclaration(atOpener opener: Int) -> LintTypeDeclaration? {
     guard code.indices.contains(opener) else {
       return nil
@@ -373,7 +397,8 @@ struct LintSource {
 /// - L4 no test code in the visible text (R12).
 /// - L5 no `try?` or `catch` unless the id is in ``errorHandlingIds`` (R12).
 /// - L6 no `return` that belongs to the test, so it cannot skip the assertions (H3).
-/// - L7 no `XCTSkip` in a tier file, and no region in a method that XCTest does not run (H4).
+/// - L7 no `XCTSkip` in a tier file, and no region in a method that XCTest does not run (H4). Escape: a
+///   `// lint: compile-only <reason>` line directly above that method (a `///` doc comment may sit in between).
 /// - L8 every literal resource name (R7) is a literal in `Support/DocsResources*.swift`.
 /// - S   the scanner's own marker problems.
 ///
@@ -569,7 +594,9 @@ private struct RegionLinter {
     checkRegionText(region, marker: marker, end: end)
     checkReturns(region, marker: marker, end: end)
     guard name.hasPrefix("test_") else {
-      add(.error, "L7", region.startLine, "snippet.\(region.id) is in \(name), which XCTest does not run (H4)")
+      if source.compileOnlyReason(aboveFunctionOf: marker) == nil {
+        add(.error, "L7", region.startLine, "snippet.\(region.id) is in \(name), which XCTest does not run (H4)")
+      }
       return
     }
     if !chain.contains(where: { source.typeDeclaration(atOpener: $0)?.isXCTestCaseClass == true }) {

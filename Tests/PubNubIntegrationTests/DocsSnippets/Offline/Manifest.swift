@@ -24,6 +24,8 @@ enum DocsManifest {
     let role: String?
     /// `live`, `compile-only` or `exception`.
     let mode: String
+    /// The reason of a `compile-only` entry, or `nil`.
+    let reason: String?
   }
 
   /// One embed that is reviewed and not run, from `snippet-exceptions.json`.
@@ -84,15 +86,19 @@ enum DocsManifest {
       let file = relativePath(url.path)
       for region in SnippetScan.scan(fileURL: url).regions {
         let marker = LintMarker(line: source.line(at: region.endLine))
+        let functionReason = source.compileOnlyReason(aboveFunctionOf: region.startLine - 1)
         let entryKey = key(file: file, id: region.id)
-        let test = marker.usedByTest ?? region.enclosingTest
-        let mode = listed.contains(entryKey) ? "exception" : (marker.isCompileOnly ? "compile-only" : "live")
+        let compileOnly = marker.isCompileOnly || functionReason != nil
+        let mode = listed.contains(entryKey) ? "exception" : (compileOnly ? "compile-only" : "live")
+        // A compile-only region runs no test, so it has no test and no role.
+        let test = mode == "compile-only" ? nil : (marker.usedByTest ?? region.enclosingTest)
         entries[entryKey] = Entry(
           file: file,
           id: region.id,
           test: test,
           role: testBody(named: test, in: source, peers: sources).flatMap(role(in:)),
-          mode: mode
+          mode: mode,
+          reason: mode == "compile-only" ? (marker.compileOnlyReason ?? functionReason) : nil
         )
       }
     }
@@ -126,12 +132,19 @@ enum DocsManifest {
     var lines = ["{"]
     for (position, pair) in sorted.enumerated() {
       let entry = pair.value
+      var fields = [
+        "\"file\": \(quoted(entry.file))",
+        "\"id\": \(quoted(entry.id))",
+        "\"mode\": \(quoted(entry.mode))"
+      ]
+      if let reason = entry.reason {
+        fields.append("\"reason\": \(quoted(reason))")
+      }
+      fields += ["\"role\": \(optional(entry.role))", "\"test\": \(optional(entry.test))"]
       lines.append("  \(quoted(pair.key)): {")
-      lines.append("    \"file\": \(quoted(entry.file)),")
-      lines.append("    \"id\": \(quoted(entry.id)),")
-      lines.append("    \"mode\": \(quoted(entry.mode)),")
-      lines.append("    \"role\": \(optional(entry.role)),")
-      lines.append("    \"test\": \(optional(entry.test))")
+      for (index, field) in fields.enumerated() {
+        lines.append("    \(field)" + (index == fields.count - 1 ? "" : ","))
+      }
       lines.append("  }" + (position == sorted.count - 1 ? "" : ","))
     }
     lines.append("}")

@@ -28,6 +28,8 @@ struct DocsPushDevice {
   let token: String
   let type: String
   let topic: String?
+  /// APNs environment, `development` or `production`. Nil for push types without one.
+  let environment: String?
 }
 
 struct DocsResourceSet {
@@ -69,7 +71,22 @@ enum DocsResources {
 
   /// One entry per area file. Kept as a literal list so a missing area is a compile-time question, not a runtime one.
   static let areas: [DocsArea] = [
+    DocsArea(area: "app-context", role: .open, resources: appContext),
+    DocsArea(area: "access-manager", role: .pam, resources: accessManager),
     DocsArea(area: "publish", role: .open, resources: publish),
-    DocsArea(area: "subscribe", role: .open, resources: subscribe)
+    DocsArea(area: "subscribe", role: .open, resources: subscribe),
+    DocsArea(area: "subscribeLegacy", role: .open, resources: subscribeLegacy),
+    DocsArea(area: "listenersLegacy", role: .open, resources: listenersLegacy),
+    DocsArea(area: "presence", role: .open, resources: presence),
+    DocsArea(area: "channelGroups", role: .open, resources: channelGroups),
+    DocsArea(area: "entities", role: .open, resources: entities),
+    DocsArea(area: "entitiesDataSync", role: .datasync, resources: entitiesDataSync),
+    DocsArea(area: "configuration", role: .open, resources: configuration),
+    DocsArea(area: "gettingStarted", role: .open, resources: gettingStarted),
+    DocsArea(area: "misc", role: .open, resources: misc),
+    DocsArea(area: "messagePersistence", role: .open, resources: messagePersistence),
+    DocsArea(area: "messageActions", role: .open, resources: messageActions),
+    DocsArea(area: "fileSharing", role: .open, resources: fileSharing),
+    DocsArea(area: "mobilePush", role: .open, resources: mobilePush)
   ]
 }

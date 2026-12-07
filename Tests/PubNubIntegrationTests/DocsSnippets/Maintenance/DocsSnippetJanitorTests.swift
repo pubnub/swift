@@ -50,8 +50,16 @@ final class DocsSnippetJanitorTests: XCTestCase {
     removeDataSync(resources, pubnub: pubnub, tally: &tally)
   }
 
+  /// A wildcard is a subscribe pattern, not a channel or group, so nothing is stored under it. Per-name cleanups skip it.
+  private func isWildcardPattern(_ name: String) -> Bool {
+    name.contains("*")
+  }
+
   private func removeMessageHistory(_ resources: DocsResourceSet, pubnub: PubNub, tally: inout JanitorTally) {
-    for channel in resources.channels {
+    for name in resources.channels + resources.channelGroups where isWildcardPattern(name) {
+      print("docs-snippets: janitor skipped pattern \(name)")
+    }
+    for channel in resources.channels where !isWildcardPattern(channel) {
       janitorCall("delete message history of \(channel)", tally: &tally) { done in
         pubnub.deleteMessageHistory(from: channel) { done(janitorOutcome($0)) }
       }
@@ -59,7 +67,7 @@ final class DocsSnippetJanitorTests: XCTestCase {
   }
 
   private func removeFiles(_ resources: DocsResourceSet, pubnub: PubNub, tally: inout JanitorTally) {
-    for channel in resources.channels {
+    for channel in resources.channels where !isWildcardPattern(channel) {
       var cursor: String?
       repeat {
         let page: (files: [PubNubFile], next: String?)? = janitorCall("list files of \(channel)", tally: &tally) { done in
@@ -76,7 +84,7 @@ final class DocsSnippetJanitorTests: XCTestCase {
   }
 
   private func removeChannelGroups(_ resources: DocsResourceSet, pubnub: PubNub, tally: inout JanitorTally) {
-    for group in resources.channelGroups {
+    for group in resources.channelGroups where !isWildcardPattern(group) {
       janitorCall("delete channel group \(group)", tally: &tally) { done in
         pubnub.remove(channelGroup: group) { done(janitorOutcome($0)) }
       }
@@ -117,8 +125,9 @@ final class DocsSnippetJanitorTests: XCTestCase {
           XCTFail("\(label): an apns2 device needs a topic")
           continue
         }
+        let environment: PubNub.PushEnvironment = device.environment == "production" ? .production : .development
         janitorCall(label, tally: &tally) { done in
-          pubnub.removeAllAPNSPushDevice(for: token, on: topic) { done(janitorOutcome($0)) }
+          pubnub.removeAllAPNSPushDevice(for: token, on: topic, environment: environment) { done(janitorOutcome($0)) }
         }
       case "apns", "fcm":
         let service: PubNub.PushService = device.type == "apns" ? .apns : .fcm

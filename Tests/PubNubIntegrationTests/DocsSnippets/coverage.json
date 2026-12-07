@@ -1,8 +1,827 @@
 {
+  "AccessManager/AccessManagerDocsSnippetDeclarations.swift#import": {
+    "file": "AccessManager/AccessManagerDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "AccessManager/AccessManagerDocsSnippetTests.swift#parse-token": {
+    "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
+    "id": "parse-token",
+    "mode": "exception",
+    "role": "pam",
+    "test": "test_ParseToken_PlaceholderToken_DoesNotParse"
+  },
+  "AccessManager/AccessManagerDocsSnippetTests.swift#parse-token-data-sync": {
+    "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
+    "id": "parse-token-data-sync",
+    "mode": "exception",
+    "role": "datasync",
+    "test": "test_ParseTokenDataSync_PlaceholderToken_PrintsNothingAndDoesNotParse"
+  },
+  "AccessManager/AccessManagerDocsSnippetTests.swift#pubnub": {
+    "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "pam",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "AccessManager/AccessManagerDocsSnippetTests.swift#set-token": {
+    "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
+    "id": "set-token",
+    "mode": "exception",
+    "role": null,
+    "test": "test_SetToken_PlaceholderToken_ServerRefusesThePublish"
+  },
+  "AppContext/AppContextDocsSnippetDeclarations.swift#import": {
+    "file": "AppContext/AppContextDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#all-channel-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "all-channel-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_AllChannelMetadata_SeededChannel_ListsTheChannelMetadata"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#all-user-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "all-user-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_AllUserMetadata_SeededUser_ListsTheUserMetadata"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#fetch-channel-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "fetch-channel-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchChannelMetadata_SeededChannel_ReturnsTheMetadata"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#fetch-members": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "fetch-members",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMembers_SeededMember_ListsTheChannelMember"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#fetch-memberships": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "fetch-memberships",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMemberships_SeededMembership_ListsTheChannelMembership"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#fetch-memberships-sort": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "fetch-memberships-sort",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMembershipsSort_SeededMemberships_SortsByChannelName"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#fetch-user-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "fetch-user-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchUserMetadata_SeededUser_ReturnsTheMetadata"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#pubnub": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#remove-channel-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "remove-channel-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveChannelMetadata_SeededChannel_DeletesTheMetadata"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#remove-members": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "remove-members",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveMembers_SeededMember_DeletesTheChannelMember"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#remove-memberships": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "remove-memberships",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveMemberships_SeededMembership_DeletesTheChannelMembership"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#remove-user-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "remove-user-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveUserMetadata_SeededUser_DeletesTheMetadata"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#set-channel-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "set-channel-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SetChannelMetadata_NewChannel_StoresTheName"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#set-members": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "set-members",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SetMembers_NewMember_StoresTheChannelMember"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#set-memberships": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "set-memberships",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SetMemberships_NewMembership_StoresTheChannelMembership"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#set-user-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "set-user-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SetUserMetadata_NewUser_StoresNameAndCustomField"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#update-existing-channel-metadata": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "update-existing-channel-metadata",
+    "mode": "live",
+    "role": "open",
+    "test": "test_UpdateExistingChannelMetadata_ChangedFields_StoresNameAndCustomField"
+  },
+  "ChannelGroups/ChannelGroupsDocsSnippetDeclarations.swift#import": {
+    "file": "ChannelGroups/ChannelGroupsDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#add-channels": {
+    "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
+    "id": "add-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_AddChannels_TwoChannels_AddsThemToGroup"
+  },
+  "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#list-channel-groups": {
+    "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
+    "id": "list-channel-groups",
+    "mode": "exception",
+    "role": "open",
+    "test": "test_ListChannelGroups_GroupExists_PrintsEmptyListAndGroupHoldsChannel"
+  },
+  "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#list-channels": {
+    "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
+    "id": "list-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ListChannels_FamilyGroup_PrintsItsChannels"
+  },
+  "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#pubnub": {
+    "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#remove-channel-group": {
+    "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
+    "id": "remove-channel-group",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveChannelGroup_GroupWithChannel_RemovesTheGroupChannels"
+  },
+  "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#remove-channels": {
+    "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
+    "id": "remove-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveChannels_TwoChannels_RemovesThemFromGroup"
+  },
+  "Configuration/ConfigurationDocsSnippetDeclarations.swift#import": {
+    "file": "Configuration/ConfigurationDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "Configuration/ConfigurationDocsSnippetTests.swift#automatic-retry": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "automatic-retry",
+    "mode": "live",
+    "role": "open",
+    "test": "test_AutomaticRetry_LinearPolicyExcludingMessageSend_ReportsRetryConfiguration"
+  },
+  "Configuration/ConfigurationDocsSnippetTests.swift#config-basic": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "config-basic",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ConfigBasic_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "Configuration/ConfigurationDocsSnippetTests.swift#config-publish-key-nil": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "config-publish-key-nil",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ConfigPublishKeyNil_NilPublishKey_ReportsNoPublishKey"
+  },
+  "Configuration/ConfigurationDocsSnippetTests.swift#config-read-only": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "config-read-only",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ConfigReadOnly_CopiedConfiguration_ChangesUserIdOnlyInNewInstance"
+  },
+  "Configuration/ConfigurationDocsSnippetTests.swift#crypto-module": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "crypto-module",
+    "mode": "live",
+    "role": "open",
+    "test": "test_CryptoModuleAesCbc_EncryptedLiveCopy_ReadsBackDecryptedMessage"
+  },
+  "Configuration/ConfigurationDocsSnippetTests.swift#filter-expression": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "filter-expression",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FilterExpression_SetExpression_ReportsFilterExpression"
+  },
+  "Configuration/ConfigurationDocsSnippetTests.swift#legacy-crypto-module": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "legacy-crypto-module",
+    "mode": "live",
+    "role": "open",
+    "test": "test_LegacyCryptoModule_EncryptedLiveCopy_ReadsBackDecryptedMessage"
+  },
+  "Entities/EntitiesDocsSnippetTests.swift#channel-entity": {
+    "file": "Entities/EntitiesDocsSnippetTests.swift",
+    "id": "channel-entity",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ChannelEntity_ChannelName_ReferencesTheChannel"
+  },
+  "Entities/EntitiesDocsSnippetTests.swift#channel-group-entity": {
+    "file": "Entities/EntitiesDocsSnippetTests.swift",
+    "id": "channel-group-entity",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ChannelGroupEntity_ChannelGroupName_ReferencesTheChannelGroup"
+  },
+  "Entities/EntitiesDocsSnippetTests.swift#channel-metadata-entity": {
+    "file": "Entities/EntitiesDocsSnippetTests.swift",
+    "id": "channel-metadata-entity",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ChannelMetadataEntity_ChannelMetadataId_ReferencesTheMetadata"
+  },
+  "Entities/EntitiesDocsSnippetTests.swift#data-sync-channel-entity": {
+    "file": "Entities/EntitiesDocsSnippetTests.swift",
+    "id": "data-sync-channel-entity",
+    "mode": "live",
+    "role": "datasync",
+    "test": "test_DataSyncChannelEntity_TeamId_ReferencesTheDataSyncChannel"
+  },
+  "Entities/EntitiesDocsSnippetTests.swift#data-sync-entity": {
+    "file": "Entities/EntitiesDocsSnippetTests.swift",
+    "id": "data-sync-entity",
+    "mode": "live",
+    "role": "datasync",
+    "test": "test_DataSyncEntity_MatchId_ReferencesTheDataSyncEntity"
+  },
+  "Entities/EntitiesDocsSnippetTests.swift#data-sync-projection-subscription": {
+    "file": "Entities/EntitiesDocsSnippetTests.swift",
+    "id": "data-sync-projection-subscription",
+    "mode": "live",
+    "role": "datasync",
+    "test": "test_DataSyncProjectionSubscription_StatsProjection_SubscribesToProjectionChannel"
+  },
+  "Entities/EntitiesDocsSnippetTests.swift#data-sync-user-entity": {
+    "file": "Entities/EntitiesDocsSnippetTests.swift",
+    "id": "data-sync-user-entity",
+    "mode": "live",
+    "role": "datasync",
+    "test": "test_DataSyncUserEntity_PlayerId_ReferencesTheDataSyncUser"
+  },
+  "Entities/EntitiesDocsSnippetTests.swift#user-metadata-entity": {
+    "file": "Entities/EntitiesDocsSnippetTests.swift",
+    "id": "user-metadata-entity",
+    "mode": "live",
+    "role": "open",
+    "test": "test_UserMetadataEntity_UserMetadataId_ReferencesTheMetadata"
+  },
+  "FileSharing/FileSharingDocsSnippetDeclarations.swift#import": {
+    "file": "FileSharing/FileSharingDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#download-file": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "download-file",
+    "mode": "exception",
+    "role": "open",
+    "test": "test_DownloadFile_PlaceholderFileId_WritesFileToDestination"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#download-file-custom-url-session": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "download-file-custom-url-session",
+    "mode": "compile-only",
+    "reason": "builds its own demo client that makes a network call. A live run would hit the public demo keyset",
+    "role": null,
+    "test": null
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#download-file-resume": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "download-file-resume",
+    "mode": "exception",
+    "role": "open",
+    "test": "test_DownloadFileResume_PlaceholderFileId_WritesFileToDestination"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#generate-file-download-url": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "generate-file-download-url",
+    "mode": "live",
+    "role": "open",
+    "test": "test_GenerateFileDownloadURL_NamedFile_ReturnsDownloadPath"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#list-files": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "list-files",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ListFiles_OneUploadedFile_PrintsFileCount"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#publish-file-request": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "publish-file-request",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PublishFile_PlaceholderFileId_PrintsTimetoken"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#pubnub": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#remove-file": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "remove-file",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveFile_PlaceholderFileId_RemovesFileFromChannel"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#send-file": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "send-file",
+    "mode": "exception",
+    "role": "open",
+    "test": "test_SendFile_PlaceholderLocalPath_UploadsEmptyFileNamedCatPicture"
+  },
+  "GettingStarted/GettingStartedDocsSnippetDeclarations.swift#import": {
+    "file": "GettingStarted/GettingStartedDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "GettingStarted/GettingStartedDocsSnippetTests.swift#connection-status": {
+    "file": "GettingStarted/GettingStartedDocsSnippetTests.swift",
+    "id": "connection-status",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ConnectionStatus_Subscription_PrintsConnectedStatus"
+  },
+  "GettingStarted/GettingStartedDocsSnippetTests.swift#pubnub": {
+    "file": "GettingStarted/GettingStartedDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "GettingStarted/GettingStartedDocsSnippetTests.swift#unsubscribe-all": {
+    "file": "GettingStarted/GettingStartedDocsSnippetTests.swift",
+    "id": "unsubscribe-all",
+    "mode": "live",
+    "role": "open",
+    "test": "test_UnsubscribeAll_ChannelAndGroupSubscribed_LeavesNothingSubscribed"
+  },
+  "Logging/LoggingDocsSnippetDeclarations.swift#custom-log-writer": {
+    "file": "Logging/LoggingDocsSnippetDeclarations.swift",
+    "id": "custom-log-writer",
+    "mode": "live",
+    "role": "open",
+    "test": "test_CustomLogWriterUsage_CustomWriter_ReceivesSDKLogLines"
+  },
+  "Logging/LoggingDocsSnippetDeclarations.swift#import": {
+    "file": "Logging/LoggingDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "Logging/LoggingDocsSnippetTests.swift#combined-log-writers": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "combined-log-writers",
+    "mode": "live",
+    "role": "open",
+    "test": "test_CombinedLogWriters_OsLogAndCustomWriter_ReportsLogLevelAll"
+  },
+  "Logging/LoggingDocsSnippetTests.swift#configure-logging": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "configure-logging",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ConfigureLogging_AllLevels_ReportsLogLevelAll"
+  },
+  "Logging/LoggingDocsSnippetTests.swift#custom-log-writer-usage": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "custom-log-writer-usage",
+    "mode": "live",
+    "role": "open",
+    "test": "test_CustomLogWriterUsage_CustomWriter_ReceivesSDKLogLines"
+  },
+  "Logging/LoggingDocsSnippetTests.swift#disable-logging": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "disable-logging",
+    "mode": "live",
+    "role": "open",
+    "test": "test_DisableLogging_LogLevelSetToEmpty_ReportsNoLogLevel"
+  },
+  "Logging/LoggingDocsSnippetTests.swift#log-levels-all": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "log-levels-all",
+    "mode": "live",
+    "role": null,
+    "test": "test_LogLevelsAll_LoggerExpression_KeepsAllLevels"
+  },
+  "Logging/LoggingDocsSnippetTests.swift#log-levels-error": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "log-levels-error",
+    "mode": "live",
+    "role": null,
+    "test": "test_LogLevelsError_LoggerExpression_KeepsErrorLevel"
+  },
+  "Logging/LoggingDocsSnippetTests.swift#log-levels-non-debug": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "log-levels-non-debug",
+    "mode": "live",
+    "role": null,
+    "test": "test_LogLevelsNonDebug_LoggerExpression_KeepsNonDebugLevels"
+  },
+  "Logging/LoggingDocsSnippetTests.swift#os-log-writer": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "os-log-writer",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OsLogWriter_AllLevelsWithOSLogWriter_ReportsLogLevelAll"
+  },
+  "MessageActions/MessageActionsDocsSnippetDeclarations.swift#import": {
+    "file": "MessageActions/MessageActionsDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "MessageActions/MessageActionsDocsSnippetTests.swift#add-message-action": {
+    "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
+    "id": "add-message-action",
+    "mode": "live",
+    "role": "open",
+    "test": "test_AddMessageAction_ReactionOnMessage_StoresReaction"
+  },
+  "MessageActions/MessageActionsDocsSnippetTests.swift#fetch-message-actions": {
+    "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
+    "id": "fetch-message-actions",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMessageActions_ReactionOnMessage_PrintsActions"
+  },
+  "MessageActions/MessageActionsDocsSnippetTests.swift#pubnub": {
+    "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "MessageActions/MessageActionsDocsSnippetTests.swift#remove-message-action": {
+    "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
+    "id": "remove-message-action",
+    "mode": "exception",
+    "role": "open",
+    "test": "test_RemoveMessageAction_FixedTimetokens_RemovesAction"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetDeclarations.swift#import": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#delete-message-history": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "delete-message-history",
+    "mode": "live",
+    "role": "open",
+    "test": "test_DeleteMessageHistory_StoredMessage_RemovesHistory"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#delete-specific-message-from-history": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "delete-specific-message-from-history",
+    "mode": "live",
+    "role": "open",
+    "test": "test_DeleteMessageHistoryRange_MessageOutsideRange_KeepsMessage"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#fetch-message-history": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "fetch-message-history",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMessageHistory_StoredMessage_PrintsPayload"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#fetch-message-history-end": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "fetch-message-history-end",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMessageHistoryEnd_NewerThanEnd_PrintsStoredPayload"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#fetch-message-history-include-actions": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "fetch-message-history-include-actions",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMessageHistoryIncludeActions_ReactionOnMessage_PrintsAction"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#fetch-message-history-include-meta": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "fetch-message-history-include-meta",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMessageHistoryIncludeMeta_StoredMessage_PrintsPayloadAndMetadata"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#fetch-message-history-limit": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "fetch-message-history-limit",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMessageHistoryLimit_ThreeChannels_PrintsChannelWithMessage"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#fetch-message-history-start": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "fetch-message-history-start",
+    "mode": "live",
+    "role": "open",
+    "test": "test_FetchMessageHistoryStart_OlderThanStart_ExcludesNewerMessage"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#message-counts": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "message-counts",
+    "mode": "live",
+    "role": "open",
+    "test": "test_MessageCounts_OneMessage_PrintsCount"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#message-counts-multiple-channels": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "message-counts-multiple-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_MessageCountsMultipleChannels_MixedCounts_PrintsEachCount"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#message-counts-multiple-channels-different-timetokens": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "message-counts-multiple-channels-different-timetokens",
+    "mode": "live",
+    "role": "open",
+    "test": "test_MessageCountsDifferentTimetokens_MixedCounts_PrintsEachCount"
+  },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#pubnub": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "Misc/MiscDocsSnippetDeclarations.swift#decrypt-data": {
+    "file": "Misc/MiscDocsSnippetDeclarations.swift",
+    "id": "decrypt-data",
+    "mode": "live",
+    "role": null,
+    "test": "test_DecryptData_SampleFunction_RoundTripsMessage"
+  },
+  "Misc/MiscDocsSnippetDeclarations.swift#encrypt-data": {
+    "file": "Misc/MiscDocsSnippetDeclarations.swift",
+    "id": "encrypt-data",
+    "mode": "live",
+    "role": null,
+    "test": "test_EncryptData_SampleFunction_RoundTripsMessage"
+  },
+  "Misc/MiscDocsSnippetDeclarations.swift#import": {
+    "file": "Misc/MiscDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "Misc/MiscDocsSnippetTests.swift#pubnub": {
+    "file": "Misc/MiscDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "Misc/MiscDocsSnippetTests.swift#pubnub-disconnect": {
+    "file": "Misc/MiscDocsSnippetTests.swift",
+    "id": "pubnub-disconnect",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubDisconnect_SubscribedClient_StopsConnectionAndKeepsChannels"
+  },
+  "Misc/MiscDocsSnippetTests.swift#pubnub-reconnect": {
+    "file": "Misc/MiscDocsSnippetTests.swift",
+    "id": "pubnub-reconnect",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubReconnect_DisconnectedClient_ResumesSubscribedChannels"
+  },
+  "Misc/MiscDocsSnippetTests.swift#time": {
+    "file": "Misc/MiscDocsSnippetTests.swift",
+    "id": "time",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Time_SampleCallback_PrintsServerTime"
+  },
+  "MobilePush/MobilePushDocsSnippetDeclarations.swift#import": {
+    "file": "MobilePush/MobilePushDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#add-apns-devices-on-channels": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "add-apns-devices-on-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_AddAPNSDevicesOnChannels_ChannelSwift_EnablesPushOnChannel"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#add-push-channels-registrations": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "add-push-channels-registrations",
+    "mode": "live",
+    "role": "open",
+    "test": "test_AddPushChannelRegistrations_ChannelSwift_EnablesPushOnChannel"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#list-apns-push-channel-registrations": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "list-apns-push-channel-registrations",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ListAPNSPushChannelRegistrations_EnabledChannel_PrintsChannel"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#list-push-channels-registrations": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "list-push-channels-registrations",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ListPushChannelRegistrations_EnabledChannel_PrintsChannel"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#pubnub": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#remove-all-apns-push-device": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "remove-all-apns-push-device",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveAllAPNSPushDevice_EnabledChannel_RemovesDevice"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#remove-all-push-channel-registrations": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "remove-all-push-channel-registrations",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveAllPushChannelRegistrations_EnabledChannel_RemovesDevice"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#remove-apns-devices-on-channels": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "remove-apns-devices-on-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveAPNSDevicesOnChannels_EnabledChannel_DisablesPushOnChannel"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#remove-push-channel-registrations": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "remove-push-channel-registrations",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemovePushChannelRegistrations_EnabledChannel_DisablesPushOnChannel"
+  },
+  "Presence/PresenceDocsSnippetDeclarations.swift#import": {
+    "file": "Presence/PresenceDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "Presence/PresenceDocsSnippetTests.swift#get-presence-state": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "get-presence-state",
+    "mode": "live",
+    "role": "open",
+    "test": "test_GetPresenceState_StoredState_PrintsStateOfTheUser"
+  },
+  "Presence/PresenceDocsSnippetTests.swift#get-presence-state-decode": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "get-presence-state-decode",
+    "mode": "live",
+    "role": "open",
+    "test": "test_GetPresenceStateDecode_StoredStringState_PrintsStringValue"
+  },
+  "Presence/PresenceDocsSnippetTests.swift#get-presence-state-decode-2": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "get-presence-state-decode-2",
+    "mode": "live",
+    "role": "open",
+    "test": "test_GetPresenceStateDecodeCustomType_StoredState_PrintsDecodedObject"
+  },
+  "Presence/PresenceDocsSnippetTests.swift#here-now": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "here-now",
+    "mode": "live",
+    "role": "open",
+    "test": "test_HereNow_SubscriberOnChannel_PrintsOccupancyAndOccupant"
+  },
+  "Presence/PresenceDocsSnippetTests.swift#here-now-2": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "here-now-2",
+    "mode": "live",
+    "role": "open",
+    "test": "test_HereNowWithoutUUIDs_SubscriberOnChannel_PrintsOccupancyForMyChannel"
+  },
+  "Presence/PresenceDocsSnippetTests.swift#here-now-channel-groups": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "here-now-channel-groups",
+    "mode": "live",
+    "role": "open",
+    "test": "test_HereNowChannelGroups_GroupWithSubscriber_PrintsChannelsOfTheGroup"
+  },
+  "Presence/PresenceDocsSnippetTests.swift#pubnub": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "Presence/PresenceDocsSnippetTests.swift#set-presence-state": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "set-presence-state",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SetPresenceState_ChannelAndGroup_StoresStateForUser"
+  },
+  "Presence/PresenceDocsSnippetTests.swift#where-now": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "where-now",
+    "mode": "live",
+    "role": "open",
+    "test": "test_WhereNow_SubscriberOnChannel_PrintsChannelsOfTheUser"
+  },
   "Publish/PublishDocsSnippetDeclarations.swift#import": {
     "file": "Publish/PublishDocsSnippetDeclarations.swift",
     "id": "import",
     "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
     "role": null,
     "test": null
   },
@@ -87,6 +906,7 @@
     "file": "Subscribe/SubscribeDocsSnippetDeclarations.swift",
     "id": "import",
     "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
     "role": null,
     "test": null
   },
@@ -180,5 +1000,161 @@
     "mode": "live",
     "role": "open",
     "test": "test_Unsubscribe_SubscriptionAndSet_LeavesNothingSubscribed"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetDeclarations.swift#import": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#add-listener": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "add-listener",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscriptionListener_MessageAndStatus_PrintsStatusMessageAndBatch"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#did-receive-batch-subscription": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "did-receive-batch-subscription",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscriptionListener_MessageAndStatus_PrintsStatusMessageAndBatch"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#did-receive-status": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "did-receive-status",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscriptionListener_MessageAndStatus_PrintsStatusMessageAndBatch"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#did-receive-subscription": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "did-receive-subscription",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscriptionListener_MessageAndStatus_PrintsStatusMessageAndBatch"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#did-receive-subscription-2": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "did-receive-subscription-2",
+    "mode": "live",
+    "role": "open",
+    "test": "test_DidReceiveSubscription_ReplacedHandler_ReceivesPublishedMessage"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#pubnub": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#subscription-listener": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "subscription-listener",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscriptionListener_MessageAndStatus_PrintsStatusMessageAndBatch"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#unsubscribe": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "unsubscribe",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Unsubscribe_OneChannel_RemovesTheChannel"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#unsubscribe-all": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "unsubscribe-all",
+    "mode": "live",
+    "role": "open",
+    "test": "test_UnsubscribeAll_ChannelsAndGroups_LeavesNothingSubscribed"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#unsubscribe-multiple-channel-groups": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "unsubscribe-multiple-channel-groups",
+    "mode": "live",
+    "role": "open",
+    "test": "test_UnsubscribeChannelGroups_ThreeGroups_RemovesEachGroup"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#unsubscribe-multiple-channels": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "unsubscribe-multiple-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Unsubscribe_ThreeChannels_RemovesEachChannel"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetDeclarations.swift#import": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetDeclarations.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#pubnub": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "pubnub",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#subscribe": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "subscribe",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Subscribe_OneChannel_SubscribesToChannel"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#subscribe-channel-group": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "subscribe-channel-group",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscribeChannelGroup_OneGroup_SubscribesToChannelGroup"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#subscribe-channel-group-and-channel": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "subscribe-channel-group-and-channel",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscribeChannelAndChannelGroup_OneEachKind_SubscribesToBoth"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#subscribe-channel-group-presence": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "subscribe-channel-group-presence",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscribeChannelGroupWithPresence_OneGroup_SubscribesToGroupAndPresence"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#subscribe-multiple-channel-groups": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "subscribe-multiple-channel-groups",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscribeChannelGroup_ThreeGroups_SubscribesToEachGroup"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#subscribe-multiple-channels": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "subscribe-multiple-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_Subscribe_ThreeChannels_SubscribesToEachChannel"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#subscribe-wildcard": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "subscribe-wildcard",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscribeWildcard_WildcardChannel_SubscribesToPattern"
+  },
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#subscribe-with-presence": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
+    "id": "subscribe-with-presence",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscribeWithPresence_OneChannel_SubscribesToChannelAndPresence"
   }
 }

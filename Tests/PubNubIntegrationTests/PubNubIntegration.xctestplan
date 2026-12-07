@@ -14,12 +14,27 @@
   "testTargets" : [
     {
       "skippedTests" : [
+        "AppContextDocsSnippetTests",
+        "AccessManagerDocsSnippetTests",
         "DocsSnippetToolsTests",
         "PublishDocsSnippetTests",
         "SubscribeDocsSnippetTests",
+        "SubscribeLegacyDocsSnippetTests",
+        "ListenersLegacyDocsSnippetTests",
+        "PresenceDocsSnippetTests",
+        "ChannelGroupsDocsSnippetTests",
+        "EntitiesDocsSnippetTests",
+        "MessagePersistenceDocsSnippetTests",
+        "MessageActionsDocsSnippetTests",
+        "FileSharingDocsSnippetTests",
+        "MobilePushDocsSnippetTests",
         "DocsSnippetJanitorTests",
         "DocsSnippetPreflightTests",
-        "DocsSnippetDocsCheckTests"
+        "DocsSnippetDocsCheckTests",
+        "ConfigurationDocsSnippetTests",
+        "GettingStartedDocsSnippetTests",
+        "MiscDocsSnippetTests",
+        "LoggingDocsSnippetTests"
       ],
       "target" : {
         "containerPath" : "container:PubNub.xcodeproj",

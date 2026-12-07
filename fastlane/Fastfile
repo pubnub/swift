@@ -237,6 +237,7 @@ end
 def docs_snippets_with_keys
   lock = docs_snippets_acquire_lock
   begin
+    docs_snippets_blank_leftover_keys
     original = File.read(docs_snippets_plist_path)
     begin
       docs_snippets_write_keys(docs_snippets_load_keys)
@@ -250,13 +251,42 @@ def docs_snippets_with_keys
   end
 end
 
+# A killed run can leave keys in the plist. Blank them before any new keys are written. Values are never printed.
+def docs_snippets_blank_leftover_keys
+  text = File.read(docs_snippets_plist_path)
+  leftover = docs_snippets_key_map.values.any? do |key|
+    text.match?(%r{<key>#{Regexp.escape(key)}</key>\s*<string>[^<]+</string>})
+  end
+  return unless leftover
+
+  File.write(docs_snippets_plist_path, docs_snippets_blank_text(text))
+  UI.message("docs-snippets: blanked a leftover key plist")
+end
+
+# Waits for the live lock. Retries a non-blocking flock every 15 seconds, prints a line when it first waits and then
+# once per minute, and fails after LIVE_LOCK_TIMEOUT_MIN minutes (default 45).
 def docs_snippets_acquire_lock
   path = '/tmp/pubnub-swift-docs-snippets-live.lock'
-  file = File.open(path, File::CREAT | File::RDWR)
-  return file if file.flock(File::LOCK_EX | File::LOCK_NB)
+  timeout_minutes = Integer(ENV.fetch('LIVE_LOCK_TIMEOUT_MIN', '45'), exception: false)
+  UI.user_error!("docs-snippets: LIVE_LOCK_TIMEOUT_MIN must be a whole number of minutes") if timeout_minutes.nil? || timeout_minutes < 1
 
-  file.close
-  UI.user_error!("another docs snippet live run holds #{path}")
+  file = File.open(path, File::CREAT | File::RDWR)
+  started = Time.now
+  next_report = 0
+  loop do
+    return file if file.flock(File::LOCK_EX | File::LOCK_NB)
+
+    waited = Time.now - started
+    if waited >= next_report
+      UI.message("docs-snippets: waiting for the live lock")
+      next_report += 60
+    end
+    if waited >= timeout_minutes * 60
+      file.close
+      UI.user_error!("docs-snippets: gave up after #{timeout_minutes} minutes waiting for the live lock #{path}")
+    end
+    sleep 15
+  end
 end
 
 # The test classes of the lane's selection. only_testing wins over group. group "all" is every group in file order.

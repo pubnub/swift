@@ -179,11 +179,21 @@ final class DocsSnippetToolsTests: XCTestCase {
       NewSnippetApprovals.self,
       from: Data(contentsOf: docsSnippetsURL.appendingPathComponent("Offline/Fixtures/new-snippets.json"))
     )
+    let approvedChanges = try JSONDecoder().decode(
+      ApprovedTextChanges.self,
+      from: Data(contentsOf: docsSnippetsURL.appendingPathComponent("Offline/Fixtures/approved-changes.json"))
+    ).changes
     let strict = ProcessInfo.processInfo.environment["LIVE_EQUIVALENCE_STRICT"] == "1"
 
     // Act
     let missingEntries = goldens.keys.sorted().filter { repoint[$0] == nil }
-    let ported = try portedFailures(goldens: goldens, repoint: repoint, repoRoot: repoRoot, strict: strict)
+    let ported = try portedFailures(
+      goldens: goldens,
+      repoint: repoint,
+      changes: approvedChanges,
+      repoRoot: repoRoot,
+      strict: strict
+    )
     let unexplained = unexplainedRegionFailures(goldens: goldens, repoint: repoint, approvals: approvals, repoRoot: repoRoot)
     let failures = missingEntries.map { "repoint.json has no entry for \($0)" } + ported.failures + unexplained
 
@@ -192,6 +202,41 @@ final class DocsSnippetToolsTests: XCTestCase {
     print("Golden ids checked against ported text: \(ported.checked) of \(totalGoldens)")
     print("Golden ids not ported yet: \(ported.notPorted)")
     XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+  }
+
+  /// An approved change is applied to the golden when its `from` text occurs exactly once. A `from` that is not in
+  /// the golden must fail with a message that names the change.
+  func test_ApprovedChanges_ApplyToGolden_OnlyWhenFromOccursOnce() throws {
+    // Arrange
+    let golden = "// Reconnets to a stopped subscription\npubnub.reconnect()"
+    let applied = ApprovedTextChange(
+      path: "Snippets/Misc/misc.swift",
+      id: "pubnub-reconnect",
+      from: "Reconnets",
+      to: "Reconnects",
+      date: "2026-12-07",
+      approvedBy: "user"
+    )
+    let missing = ApprovedTextChange(
+      path: "Snippets/Misc/misc.swift",
+      id: "pubnub-reconnect",
+      from: "Modyfing",
+      to: "Modifying",
+      date: "2026-12-07",
+      approvedBy: "user"
+    )
+
+    // Act
+    let result = try applyApprovedChanges([applied], path: applied.path, id: applied.id, to: golden)
+
+    // Assert
+    XCTAssertEqual(result, "// Reconnects to a stopped subscription\npubnub.reconnect()")
+    XCTAssertThrowsError(try applyApprovedChanges([missing], path: missing.path, id: missing.id, to: golden)) { error in
+      XCTAssertTrue(
+        "\(error)".contains("Modyfing") && "\(error)".contains("occurs 0 times"),
+        "a missing from text must name the change, got \(error)"
+      )
+    }
   }
 
   /// The marker lint must pass on every tier file. Warnings and notes are printed, errors fail the test.
@@ -327,6 +372,45 @@ final class DocsSnippetToolsTests: XCTestCase {
     // Assert
     XCTAssertTrue(problems.isEmpty, "group and plan problems:\n" + problems.joined(separator: "\n"))
   }
+
+  /// The `group` input of the live workflow must list `all` and then every group of `groups.json`, in file order.
+  func test_LiveWorkflow_GroupOptions_MatchGroupsFile() throws {
+    // Arrange
+    let repositoryRoot = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+    let workflow = try String(
+      contentsOf: repositoryRoot.appendingPathComponent(".github/workflows/live-integration.yml"),
+      encoding: .utf8
+    )
+    let groupsJSON = try String(
+      contentsOf: DocsManifest.root.appendingPathComponent("groups.json"),
+      encoding: .utf8
+    )
+    let lines = workflow.components(separatedBy: "\n")
+    let groupInput = try XCTUnwrap(lines.firstIndex { $0 == "      group:" })
+    let optionsKey = try XCTUnwrap(lines[groupInput...].firstIndex {
+      $0.trimmingCharacters(in: .whitespaces) == "options:"
+    })
+
+    // Act
+    let options = lines[(optionsKey + 1)...]
+      .prefix { $0.trimmingCharacters(in: .whitespaces).hasPrefix("- ") }
+      .map { String($0.trimmingCharacters(in: .whitespaces).dropFirst(2)) }
+    let groupsStart = try XCTUnwrap(groupsJSON.range(of: "\"groups\": {"))
+    let groupsEnd = try XCTUnwrap(groupsJSON.range(of: "\"offline\""))
+    let groupsSection = String(groupsJSON[groupsStart.upperBound..<groupsEnd.lowerBound])
+    let expression = try NSRegularExpression(pattern: #""([^"]+)"\s*:\s*\["#)
+    let names = expression.matches(in: groupsSection, range: NSRange(groupsSection.startIndex..., in: groupsSection))
+      .compactMap { match in Range(match.range(at: 1), in: groupsSection).map { String(groupsSection[$0]) } }
+
+    // Assert
+    XCTAssertFalse(names.isEmpty, "no group names found in groups.json")
+    XCTAssertEqual(options, ["all"] + names)
+  }
 }
 
 /// One fixture of ``DocsSnippetToolsTests/test_LintMarkers_BrokenFixtures_ReportEveryRule()``. `rule` is the rule
@@ -442,6 +526,47 @@ private struct LintFixture {
       }
     }
     """),
+    LintFixture(name: "CompileOnlyMarked.swift", rule: nil, text: """
+    import XCTest
+
+    final class CompileOnlyMarked: XCTestCase {
+      // lint: compile-only builds its own client and makes a network call
+      /// Compile-only: nothing runs this helper.
+      private func compileOnlyHelper() {
+        // snippet.compile-only-helper
+        let value = 1
+        print(value)
+        // snippet.end
+      }
+    }
+    """),
+    LintFixture(name: "CompileOnlyUnmarked.swift", rule: "L7", text: """
+    import XCTest
+
+    final class CompileOnlyUnmarked: XCTestCase {
+      /// Compile-only: nothing runs this helper.
+      private func compileOnlyHelper() {
+        // snippet.compile-only-helper
+        let value = 1
+        print(value)
+        // snippet.end
+      }
+    }
+    """),
+    LintFixture(name: "CompileOnlyEmptyReason.swift", rule: "L7", text: """
+    import XCTest
+
+    final class CompileOnlyEmptyReason: XCTestCase {
+      // lint: compile-only
+      /// Compile-only: nothing runs this helper.
+      private func compileOnlyHelper() {
+        // snippet.compile-only-helper
+        let value = 1
+        print(value)
+        // snippet.end
+      }
+    }
+    """),
     LintFixture(name: "CleanDocsSnippetTests.swift", rule: nil, text: """
     import XCTest
 
@@ -524,6 +649,7 @@ private struct PortedResult {
 private func portedFailures(
   goldens: [String: [String: String]],
   repoint: [String: [String]],
+  changes: [ApprovedTextChange],
   repoRoot: URL,
   strict: Bool
 ) throws -> PortedResult {
@@ -531,7 +657,7 @@ private func portedFailures(
   var notPorted = 0
   var checked = 0
   for oldPath in goldens.keys.sorted() {
-    for (id, golden) in (goldens[oldPath] ?? [:]).sorted(by: { $0.key < $1.key }) {
+    for (id, storedGolden) in (goldens[oldPath] ?? [:]).sorted(by: { $0.key < $1.key }) {
       let matches = try extractions(id: id, targets: repoint[oldPath] ?? [], repoRoot: repoRoot)
       guard !matches.isEmpty else {
         notPorted += 1
@@ -545,6 +671,13 @@ private func portedFailures(
         continue
       }
       checked += 1
+      let golden: String
+      do {
+        golden = try applyApprovedChanges(changes, path: oldPath, id: id, to: storedGolden)
+      } catch {
+        failures.append("\(error)")
+        continue
+      }
       let actual = matches[0].text
       if !actual.utf8.elementsEqual(golden.utf8) {
         let diff = unifiedDifference(golden: golden, actual: actual)
@@ -554,6 +687,34 @@ private func portedFailures(
     }
   }
   return PortedResult(failures: failures, notPorted: notPorted, checked: checked)
+}
+
+/// Applies the approved changes for one golden to its text. Each `from` must occur exactly once in the golden.
+private func applyApprovedChanges(
+  _ changes: [ApprovedTextChange],
+  path: String,
+  id: String,
+  to golden: String
+) throws -> String {
+  var text = golden
+  for change in changes where change.path == path && change.id == id {
+    let occurrences = text.components(separatedBy: change.from).count - 1
+    guard occurrences == 1 else {
+      throw ApprovedChangeError(
+        message: "approved change for \(path) snippet.\(id) (approved \(change.date) by \(change.approvedBy)): "
+          + "the from text \"\(change.from)\" occurs \(occurrences) times in the golden, expected exactly once"
+      )
+    }
+    text = text.replacingOccurrences(of: change.from, with: change.to)
+  }
+  return text
+}
+
+/// A failure to apply an approved change. Its description is the message.
+private struct ApprovedChangeError: Error, CustomStringConvertible {
+  let message: String
+
+  var description: String { message }
 }
 
 /// The listed files in which the docs extractor finds `id`, with the extracted text.
@@ -625,6 +786,21 @@ private struct NewSnippetApproval: Decodable {
   let file: String
   let id: String
   let approvedOn: String
+}
+
+/// The decoded `Offline/Fixtures/approved-changes.json`: text changes the user approved for the published samples.
+private struct ApprovedTextChanges: Decodable {
+  let changes: [ApprovedTextChange]
+}
+
+/// One approved change: in the golden of `path` and `id`, `from` becomes `to`. Nothing else may differ.
+private struct ApprovedTextChange: Decodable {
+  let path: String
+  let id: String
+  let from: String
+  let to: String
+  let date: String
+  let approvedBy: String
 }
 
 /// A short unified-style diff at the first line that differs. Tabs show as `\t`, trailing spaces as `·`.

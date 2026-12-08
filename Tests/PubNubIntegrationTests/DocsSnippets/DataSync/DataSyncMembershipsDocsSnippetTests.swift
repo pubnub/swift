@@ -629,7 +629,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
 
     // Assert
     docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
-    let gone = docsEventually<Bool>(
+    let gone: Bool? = docsEventually(
       "DataSync: general-alice is removed",
       read: { done in
         arranger.pubnub.dataSync.getMembership(id: "general-alice") { result in

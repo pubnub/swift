@@ -641,7 +641,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
 
     // Assert
     docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
-    let gone = docsEventually<Bool>(
+    let gone: Bool? = docsEventually(
       "DataSync: alice-course-swift-basics is removed",
       read: { done in
         arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in

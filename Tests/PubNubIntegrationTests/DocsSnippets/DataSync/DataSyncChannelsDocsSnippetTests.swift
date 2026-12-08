@@ -556,7 +556,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
 
     // Assert
     docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
-    let gone = docsEventually<Bool>(
+    let gone: Bool? = docsEventually(
       "DataSync: general is removed",
       read: { done in
         arranger.pubnub.dataSync.getChannel(id: "general") { result in

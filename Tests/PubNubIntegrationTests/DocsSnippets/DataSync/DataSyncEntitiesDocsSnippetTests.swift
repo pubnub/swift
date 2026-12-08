@@ -615,7 +615,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
 
     // Assert
     docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
-    let gone = docsEventually<Bool>(
+    let gone: Bool? = docsEventually(
       "DataSync: course-swift-basics is removed",
       read: { done in
         arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { result in

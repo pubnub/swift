@@ -349,7 +349,6 @@ final class FileSharingDocsSnippetTests: XCTestCase {
         print("An error occurred while downloading the file: \(error.localizedDescription)")
       }
     }
-
     // snippet.end
 
     // Assert

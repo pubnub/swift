@@ -537,7 +537,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
 
     // Assert
     docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
-    let gone = docsEventually<Bool>(
+    let gone: Bool? = docsEventually(
       "DataSync: alice is removed",
       read: { done in
         arranger.pubnub.dataSync.getUser(id: "alice") { result in

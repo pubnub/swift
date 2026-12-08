@@ -1,26 +1,6 @@
 {
   "exceptions": [
     {
-      "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
-      "id": "remove-message-action",
-      "reason": "placeholder timetokens in the published sample, the request cannot succeed"
-    },
-    {
-      "file": "FileSharing/FileSharingDocsSnippetTests.swift",
-      "id": "send-file",
-      "reason": "placeholder local path, the SDK uploads an empty file"
-    },
-    {
-      "file": "FileSharing/FileSharingDocsSnippetTests.swift",
-      "id": "download-file",
-      "reason": "placeholder file id in the published sample, the request cannot succeed"
-    },
-    {
-      "file": "FileSharing/FileSharingDocsSnippetTests.swift",
-      "id": "download-file-resume",
-      "reason": "placeholder file id and empty resume data in the published sample, the request cannot succeed"
-    },
-    {
       "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
       "id": "list-channel-groups",
       "reason": "the service lists no channel groups on this keyset, even right after a successful add (60 s observed)"

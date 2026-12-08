@@ -46,12 +46,12 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     docsAssertRecorded("Time", in: live.recorder)
   }
 
-  func test_SendFile_PlaceholderLocalPath_UploadsEmptyFileNamedCatPicture() throws {
+  func test_SendFile_LocalTextFile_UploadsFileWithContentLength() throws {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
     var uploaded: PubNubFile?
-    docsCleanUpAfterTest("FileSharing: the file sent from the placeholder path") { done in
+    docsCleanUpAfterTest("FileSharing: the file sent from a local text file") { done in
       guard let file = uploaded else {
         done(.success(()))
         return
@@ -62,23 +62,32 @@ final class FileSharingDocsSnippetTests: XCTestCase {
 
     // Act
     // snippet.send-file
-    // Sends a File to a channel
-    pubnub.send(
-      .file(url: URL(fileURLWithPath: "/path/to/your/file.jpg")),
-      channel: "my_channel",
-      remoteFilename: "cat_picture.jpg",
-      publishRequest: .init(additionalMessage: ["text": "Look at this photo!"], customMessageType: "yourCustomMessageType")
-    ) { (fileTask: HTTPFileUploadTask) in
-      print("The task \(fileTask.urlSessionTask.taskIdentifier) has started uploading; no need to call `resume()`")
-      print("If needed, the `URLSessionUploadTask` can be accessed with `fileTask.urlSessionTask`")
-      print("You can use `fileTask.progress` to populate a `UIProgressView`/`ProgressView`")
-    } completion: { result in
-      switch result {
-      case let .success((task, file, publishedAt)):
-        print("The file with an ID of \(file.fileId) was uploaded at \(publishedAt) timetoken)")
-      case let .failure(error):
-        print("An error occurred while uploading the file: \(error.localizedDescription)")
-      }
+    // Create a local file to send
+    let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("example.txt")
+
+    do {
+      try Data("Hello from PubNub".utf8).write(to: fileURL)
+
+      // Sends a File to a channel
+      pubnub.send(
+        .file(url: fileURL),
+        channel: "my_channel",
+        remoteFilename: "example.txt",
+        publishRequest: .init(additionalMessage: ["text": "Look at this file!"], customMessageType: "yourCustomMessageType"),
+        uploadTask: { (fileTask: HTTPFileUploadTask) in
+          print("The task \(fileTask.urlSessionTask.taskIdentifier) has started uploading; no need to call `resume()`")
+        },
+        completion: { result in
+          switch result {
+          case let .success((_, file, publishedAt)):
+            print("The file with an ID of \(file.fileId) was uploaded at \(publishedAt)")
+          case let .failure(error):
+            print("An error occurred while uploading the file: \(error.localizedDescription)")
+          }
+        }
+      )
+    } catch {
+      print("The file could not be created, so nothing was sent: \(error.localizedDescription)")
     }
     // snippet.end
 
@@ -88,14 +97,13 @@ final class FileSharingDocsSnippetTests: XCTestCase {
 
     XCTAssertTrue(sent, "FileSharing: the send sample printed no uploaded file ID. Captured: \(DocsRedact.redact(text))")
     let listed = docsSettled(
-      "FileSharing: my_channel lists one cat_picture.jpg",
+      "FileSharing: my_channel lists example.txt with 17 bytes",
       read: { done in pubnub.listFiles(channel: "my_channel") { done($0) } },
-      accept: { response in response.files.filter { $0.filename == "cat_picture.jpg" }.count == 1 }
+      accept: { response in response.files.contains { $0.filename == "example.txt" && $0.size == 17 } }
     )
-    let matching = (listed?.files ?? []).filter { $0.filename == "cat_picture.jpg" }
-    uploaded = matching.first
-    XCTAssertEqual(matching.count, 1)
-    XCTAssertEqual(matching.first?.size, 0, "FileSharing: the file sent from the placeholder path is not empty")
+    uploaded = (listed?.files ?? []).first { $0.filename == "example.txt" && $0.size == 17 }
+    XCTAssertNotNil(uploaded)
+    XCTAssertEqual(uploaded?.size, 17)
   }
 
   func test_ListFiles_OneUploadedFile_PrintsFileCount() throws {
@@ -168,113 +176,190 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     XCTAssertEqual(downloadURL?.path.hasSuffix("/channels/some-channel/files/some-file-id/filename"), true)
   }
 
-  func test_DownloadFile_PlaceholderFileId_WritesFileToDestination() throws {
+  func test_DownloadFile_UploadedTextFile_WritesStoredCopy() throws {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    let scratch = try scratchDirectory()
-    try FileManager.default.createDirectory(
-      at: scratch.appendingPathComponent("your/download"), withIntermediateDirectories: true
-    )
-    let previousDirectory = FileManager.default.currentDirectoryPath
-    _ = FileManager.default.changeCurrentDirectoryPath(scratch.path)
+    var uploaded: PubNubFile?
+    docsCleanUpAfterTest("FileSharing: the file uploaded for the download") { done in
+      guard let file = uploaded else {
+        done(.success(()))
+        return
+      }
+      pubnub.remove(fileId: file.fileId, filename: file.filename, channel: "my_channel") { done($0.map { _ in () }) }
+    }
+    let downloadedCopy = FileManager.default.temporaryDirectory.appendingPathComponent("downloaded-example.txt")
+    if FileManager.default.fileExists(atPath: downloadedCopy.path) {
+      try FileManager.default.removeItem(at: downloadedCopy)
+    }
     addTeardownBlock {
-      _ = FileManager.default.changeCurrentDirectoryPath(previousDirectory)
+      try? FileManager.default.removeItem(at: downloadedCopy)
     }
     let capture = docsCaptureStdout()
 
     // Act
     // snippet.download-file
-    // Replace `fileURL:` with your destination URL
-    let requestFile = PubNubLocalFileBase(
-      channel: "my_channel",
-      fileId: "fileId-from-PubNub",
-      fileURL: URL(fileURLWithPath: "your/download/url.png")
-    )
+    // Create a local file, send it, then download the copy the service stored
+    let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("example.txt")
+    let downloadURL = FileManager.default.temporaryDirectory.appendingPathComponent("downloaded-example.txt")
 
-    // Download the File to the specified URL
-    pubnub.download(
-      file: requestFile,
-      toFileURL: requestFile.fileURL
-    ) { (fileTask: HTTPFileDownloadTask) in
-      print("The task \(fileTask.taskIdentifier) has started downloading; no need to call `resume()`")
-      print("If needed, the `URLSessionUploadTask` can be accessed with `fileTask.urlSessionTask`")
-      print("You can use `fileTask.progress` to populate a `UIProgressView`/`ProgressView`")
-    } completion: { result in
-      switch result {
-      case let .success((task, newFile)):
-        print("The file task \(task.taskIdentifier) downloaded successfully to \(newFile.fileURL), which might be different than \(requestFile.fileURL)")
-        print("This also might mean that \(newFile.filename) could be different from \(newFile.remoteFilename)")
-      case let .failure(error):
-        print("An error occurred while downloading the file: \(error.localizedDescription)")
-      }
+    do {
+      try Data("Hello from PubNub".utf8).write(to: fileURL)
+
+      pubnub.send(
+        .file(url: fileURL),
+        channel: "my_channel",
+        remoteFilename: "example.txt",
+        completion: { result in
+          switch result {
+          case let .success((_, file, _)):
+            // Download the file using the file ID the service returned
+            pubnub.download(
+              file: file,
+              toFileURL: downloadURL,
+              completion: { result in
+                switch result {
+                case let .success((_, newFile)):
+                  print("The file downloaded successfully to \(newFile.fileURL)")
+                case let .failure(error):
+                  print("An error occurred while downloading the file: \(error.localizedDescription)")
+                }
+              }
+            )
+          case let .failure(error):
+            print("An error occurred while uploading the file: \(error.localizedDescription)")
+          }
+        }
+      )
+    } catch {
+      print("The file could not be created, so nothing was sent: \(error.localizedDescription)")
     }
     // snippet.end
 
     // Assert
-    let failed = docsWaitForPrint(containing: "An error occurred while downloading the file", in: capture)
+    let downloaded = docsWaitForPrint(containing: "The file downloaded successfully to", in: capture, timeout: 60)
     let text = capture.stop()
 
-    XCTAssertTrue(failed, "FileSharing: the download printed no answer. Captured: \(DocsRedact.redact(text))")
-    XCTAssertTrue(text.contains("NoSuchKey"), "FileSharing: the download did not fail with NoSuchKey. Captured: \(DocsRedact.redact(text))")
-    XCTAssertFalse(FileManager.default.fileExists(atPath: scratch.appendingPathComponent("your/download/url.png").path))
+    XCTAssertTrue(downloaded, "FileSharing: the download printed no success. Captured: \(DocsRedact.redact(text))")
+    XCTAssertEqual(try Data(contentsOf: downloadedCopy), Data("Hello from PubNub".utf8))
+    let listed = docsSettled(
+      "FileSharing: my_channel lists example.txt with 17 bytes",
+      read: { done in pubnub.listFiles(channel: "my_channel") { done($0) } },
+      accept: { response in response.files.contains { $0.filename == "example.txt" && $0.size == 17 } }
+    )
+    uploaded = (listed?.files ?? []).first { $0.filename == "example.txt" && $0.size == 17 }
+    XCTAssertNotNil(uploaded)
   }
 
-  func test_DownloadFileResume_PlaceholderFileId_WritesFileToDestination() throws {
+  func test_DownloadFileResume_LargeUpload_WritesResumedCopy() throws {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    let scratch = try scratchDirectory()
-    try FileManager.default.createDirectory(
-      at: scratch.appendingPathComponent("your/download"), withIntermediateDirectories: true
-    )
-    let previousDirectory = FileManager.default.currentDirectoryPath
-    _ = FileManager.default.changeCurrentDirectoryPath(scratch.path)
+    var uploaded: PubNubFile?
+    docsCleanUpAfterTest("FileSharing: the 5 MB file uploaded for the resumed download") { done in
+      guard let file = uploaded else {
+        done(.success(()))
+        return
+      }
+      pubnub.remove(fileId: file.fileId, filename: file.filename, channel: "my_channel") { done($0.map { _ in () }) }
+    }
+    let expectedSize = 5 * 1024 * 1024
+    let resumedCopy = FileManager.default.temporaryDirectory.appendingPathComponent("downloaded-example.bin")
+    if FileManager.default.fileExists(atPath: resumedCopy.path) {
+      try FileManager.default.removeItem(at: resumedCopy)
+    }
     addTeardownBlock {
-      _ = FileManager.default.changeCurrentDirectoryPath(previousDirectory)
+      try? FileManager.default.removeItem(at: resumedCopy)
     }
     let capture = docsCaptureStdout()
 
     // Act
     // snippet.download-file-resume
-    // Assumes this is the portion of the File that was downloaded prior to the interruption.
-    // See above documentation on how to obtain this data
-    let resumeData = Data()
+    // Upload a 5 MB payload, so the download is large enough to cancel while it runs
+    let payload = Data(count: 5 * 1024 * 1024)
+    let downloadURL = FileManager.default.temporaryDirectory.appendingPathComponent("downloaded-example.bin")
 
-    // Replace `fileURL:` with your destination URL
-    let fileToResume = PubNubLocalFileBase(
+    pubnub.send(
+      .data(payload, contentType: "application/octet-stream"),
       channel: "my_channel",
-      fileId: "fileId-from-PubNub",
-      fileURL: URL(fileURLWithPath: "your/download/url.png")
-    )
+      remoteFilename: "large-example.bin",
+      completion: { result in
+        switch result {
+        case let .success((_, file, _)):
+          // Start the download, and keep its task so it can be cancelled
+          var downloadInProgress: HTTPFileDownloadTask?
+          pubnub.download(
+            file: file,
+            toFileURL: downloadURL,
+            downloadTask: { task in
+              downloadInProgress = task
+            },
+            completion: { result in
+              switch result {
+              case let .success((_, newFile)):
+                print("The file downloaded successfully to \(newFile.fileURL)")
+              case let .failure(error):
+                print("An error occurred while downloading the file: \(error.localizedDescription)")
+              }
+            }
+          )
 
-    // Resume the download of the File
-    pubnub.download(
-      file: fileToResume,
-      toFileURL: fileToResume.fileURL,
-      resumeData: resumeData
-    ) { (fileTask: HTTPFileDownloadTask) in
-      print("The task \(fileTask.urlSessionTask.taskIdentifier) has started downloading; no need to call `resume()`")
-      print("If needed, the `URLSessionUploadTask` can be accessed with `fileTask.urlSessionTask`")
-      print("You can use `fileTask.progress` to populate a `UIProgressView`/`ProgressView`")
-    } completion: { result in
-      switch result {
-      case let .success((task, newFile)):
-        print("The file task \(task.taskIdentifier) downloaded successfully to \(newFile.fileURL), which might be different than \(fileToResume.fileURL)")
-        print("This also might mean that \(newFile.filename) could be different from \(newFile.remoteFilename)")
-      case let .failure(error):
-        print("An error occurred while downloading the file: \(error.localizedDescription)")
+          // Cancel the download and keep the data needed to resume it
+          downloadInProgress?.cancel(byProducingResumeData: { resumeData in
+            guard let resumeData else {
+              print("This download cannot be resumed, so start it again")
+              return
+            }
+
+            // Resume the download from the data the cancelled download produced
+            pubnub.download(
+              file: file,
+              toFileURL: downloadURL,
+              resumeData: resumeData,
+              completion: { result in
+                switch result {
+                case let .success((_, newFile)):
+                  print("The file resumed and downloaded to \(newFile.fileURL)")
+                case let .failure(error):
+                  print("An error occurred while resuming the download: \(error.localizedDescription)")
+                }
+              }
+            )
+          })
+        case let .failure(error):
+          print("An error occurred while uploading the file: \(error.localizedDescription)")
+        }
       }
-    }
+    )
     // snippet.end
 
     // Assert
-    let failed = docsWaitForPrint(containing: "An error occurred while downloading the file", in: capture)
+    docsWaitUntil("download-file-resume printed its final outcome") {
+      let captured = capture.text
+      return captured.contains("The file resumed and downloaded to")
+        || captured.contains("This download cannot be resumed, so start it again")
+        || captured.contains("An error occurred while resuming the download")
+    }
     let text = capture.stop()
 
-    XCTAssertTrue(failed, "FileSharing: the resumed download printed no answer. Captured: \(DocsRedact.redact(text))")
-    XCTAssertTrue(text.contains("unsupported URL"), "FileSharing: the resumed download did not fail with unsupported URL. Captured: \(DocsRedact.redact(text))")
-    XCTAssertFalse(FileManager.default.fileExists(atPath: scratch.appendingPathComponent("your/download/url.png").path))
+    let listed = docsSettled(
+      "FileSharing: my_channel lists large-example.bin at 5 MB",
+      read: { done in pubnub.listFiles(channel: "my_channel") { done($0) } },
+      accept: { response in response.files.contains { $0.filename == "large-example.bin" && $0.size == Int64(expectedSize) } }
+    )
+    uploaded = (listed?.files ?? []).first { $0.filename == "large-example.bin" && $0.size == Int64(expectedSize) }
+    XCTAssertNotNil(uploaded)
+    if text.contains("The file resumed and downloaded to") {
+      let bytes = try Data(contentsOf: resumedCopy)
+      XCTAssertEqual(bytes.count, expectedSize, "FileSharing: the resumed copy is not 5 MB. Captured: \(DocsRedact.redact(text))")
+      XCTAssertEqual(bytes, Data(count: expectedSize))
+    } else {
+      // The service gave no resume data, so the sample printed its fallback line
+      XCTAssertTrue(
+        text.contains("This download cannot be resumed, so start it again"),
+        "FileSharing: the resumed download ended with neither a copy nor the fallback line. Captured: \(DocsRedact.redact(text))"
+      )
+    }
   }
 
   func test_RemoveFile_PlaceholderFileId_RemovesFileFromChannel() throws {
@@ -368,6 +453,69 @@ final class FileSharingDocsSnippetTests: XCTestCase {
       .first { $0["id"] as? String == "fileId-from-PubNub" }
     XCTAssertEqual(file?["id"] as? String, "fileId-from-PubNub")
     XCTAssertEqual(file?["name"] as? String, "example.png")
+  }
+
+  func test_SendFilePushNotification_TextFile_UploadsFileWithPushPayload() throws {
+    // Arrange
+    let client = try docsClient(.open)
+    let pubnub = client.pubnub
+    var uploaded: PubNubFile?
+    docsCleanUpAfterTest("FileSharing: the file sent with a push payload") { done in
+      guard let file = uploaded else {
+        done(.success(()))
+        return
+      }
+      pubnub.remove(fileId: file.fileId, filename: file.filename, channel: "my_channel") { done($0.map { _ in () }) }
+    }
+    let capture = docsCaptureStdout()
+
+    // Act
+    // snippet.send-file-push-notification
+    // The push payload, sent to every device registered on the channel.
+    // com.example.chat is the app's bundle identifier, so replace it with your own
+    let pushPayload = PubNubPushMessage(
+      apns: PubNubAPNSPayload(
+        aps: APSPayload(alert: .object(.init(title: "New File", body: "A file was shared"))),
+        pubnub: [.init(targets: [.init(topic: "com.example.chat", environment: .production)])],
+        payload: ["text": "Check out this file!"]
+      ),
+      fcm: PubNubFCMPayload(
+        payload: ["text": "Check out this file!"],
+        target: nil,
+        notification: FCMNotificationPayload(title: "New File", body: "A file was shared")
+      )
+    )
+
+    // Send the file contents, with the push payload as the additional message
+    pubnub.send(
+      .data(Data("Hello from PubNub".utf8), contentType: "text/plain"),
+      channel: "my_channel",
+      remoteFilename: "example.txt",
+      publishRequest: PubNub.PublishFileRequest(additionalMessage: pushPayload),
+      completion: { result in
+        switch result {
+        case let .success((_, file, publishedAt)):
+          print("The file with an ID of \(file.fileId) was uploaded at \(publishedAt)")
+        case let .failure(error):
+          print("An error occurred while uploading the file: \(error.localizedDescription)")
+        }
+      }
+    )
+    // snippet.end
+
+    // Assert
+    let sent = docsWaitForPrint(containing: "was uploaded at", in: capture)
+    let text = capture.stop()
+
+    XCTAssertTrue(sent, "FileSharing: the push send printed no upload. Captured: \(DocsRedact.redact(text))")
+    let listed = docsSettled(
+      "FileSharing: my_channel lists example.txt with 17 bytes",
+      read: { done in pubnub.listFiles(channel: "my_channel") { done($0) } },
+      accept: { response in response.files.contains { $0.filename == "example.txt" && $0.size == 17 } }
+    )
+    uploaded = (listed?.files ?? []).first { $0.filename == "example.txt" && $0.size == 17 }
+    XCTAssertNotNil(uploaded)
+    XCTAssertEqual(uploaded?.size, 17)
   }
 
 // lint: compile-only builds its own demo client that makes a network call

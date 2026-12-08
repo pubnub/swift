@@ -103,44 +103,47 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     XCTAssertEqual(createdAction?.messageTimetoken, 15_610_547_826_969_050)
   }
 
-  func test_RemoveMessageAction_FixedTimetokens_RemovesAction() throws {
+  func test_RemoveMessageAction_PublishedMessageReaction_RemovesAction() throws {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
     docsCleanUpAfterTest("MessageActions: message history of my_channel") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    var createdAction: PubNubMessageAction?
-    docsCleanUpAfterTest("MessageActions: the reaction added to my_channel") { done in
-      guard let action = createdAction else {
-        done(.success(()))
-        return
-      }
-      pubnub.removeMessageActions(
-        channel: "my_channel", message: action.messageTimetoken, action: action.actionTimetoken
-      ) { done($0.map { _ in () }) }
-    }
-    let added = docsSetUp("MessageActions: add a reaction to message 15610547826969050") { done in
-      pubnub.addMessageAction(
-        channel: "my_channel", type: "reaction", value: "smiley_face", messageTimetoken: 15_610_547_826_969_050
-      ) { done($0) }
-    }
-    createdAction = added
-
     let capture = docsCaptureStdout()
     let requests = client.recorder.records(named: "Message Actions").count
 
     // Act
     // snippet.remove-message-action
-    // Remove a message action from a message. Both the message and the action are identified by their timetokens
-    pubnub.removeMessageActions(
-      channel: "my_channel",
-      message: 15_610_547_826_969_050,
-      action: 15_610_547_826_970_050
-    ) { result in
-      switch result {
-      case let .success(response):
-        print("Action published at \(response.action) was removed from message \(response.message) on channel \(response.channel)")
+    // Publish a message, add an action to it, then remove that action
+    pubnub.publish(channel: "my_channel", message: "Hello, PubNub!") { publishResult in
+      switch publishResult {
+      case let .success(messageTimetoken):
+        pubnub.addMessageAction(
+          channel: "my_channel",
+          type: "reaction",
+          value: "smiley_face",
+          messageTimetoken: messageTimetoken
+        ) { addResult in
+          switch addResult {
+          case let .success(messageAction):
+            // Both timetokens come from the add response
+            pubnub.removeMessageActions(
+              channel: "my_channel",
+              message: messageAction.messageTimetoken,
+              action: messageAction.actionTimetoken
+            ) { result in
+              switch result {
+              case let .success(response):
+                print("Action \(response.action) was removed from message \(response.message) on \(response.channel)")
+              case let .failure(error):
+                print("Error from failed response: \(error.localizedDescription)")
+              }
+            }
+          case let .failure(error):
+            print("Error from failed response: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
         print("Error from failed response: \(error.localizedDescription)")
       }
@@ -148,19 +151,18 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's removal request completed") {
-      client.recorder.records(named: "Message Actions").count >= requests + 1
-    }
-    docsWaitForPrint(containing: "Error from failed response: ", in: capture)
+    docsWaitForPrint(containing: "was removed from message", in: capture)
     let text = capture.stop()
 
-    // The fixed action timetoken does not exist, so the service answers 400 and the sample prints its error.
-    let removal = client.recorder.records(named: "Message Actions").last
-    XCTAssertEqual(removal?.statusCode, 400, "MessageActions: the removal did not reach the service as a 400. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(
-      text.contains("There was nothing to delete: No matching message actions to delete"),
-      "MessageActions: unexpected removal answer. Captured: \(DocsRedact.redact(text))"
+    // The sample adds one action and then removes it, so both requests must have succeeded
+    docsAssertRecorded("Message Actions", in: client.recorder, count: requests + 2)
+    XCTAssertTrue(text.contains("was removed from message"), "MessageActions: the removal printed no confirmation. Captured: \(DocsRedact.redact(text))")
+    let remaining = docsSettled(
+      "MessageActions: my_channel holds no smiley_face reaction after the removal",
+      read: { done in pubnub.fetchMessageActions(channel: "my_channel") { done($0) } },
+      accept: { response in !response.actions.contains { $0.actionValue == "smiley_face" } }
     )
+    XCTAssertNotNil(remaining)
   }
 
   func test_FetchMessageActions_ReactionOnMessage_PrintsActions() throws {

@@ -838,9 +838,9 @@
   "FileSharing/FileSharingDocsSnippetTests.swift#download-file": {
     "file": "FileSharing/FileSharingDocsSnippetTests.swift",
     "id": "download-file",
-    "mode": "exception",
+    "mode": "live",
     "role": "open",
-    "test": "test_DownloadFile_PlaceholderFileId_WritesFileToDestination"
+    "test": "test_DownloadFile_UploadedTextFile_WritesStoredCopy"
   },
   "FileSharing/FileSharingDocsSnippetTests.swift#download-file-custom-url-session": {
     "file": "FileSharing/FileSharingDocsSnippetTests.swift",
@@ -853,9 +853,9 @@
   "FileSharing/FileSharingDocsSnippetTests.swift#download-file-resume": {
     "file": "FileSharing/FileSharingDocsSnippetTests.swift",
     "id": "download-file-resume",
-    "mode": "exception",
+    "mode": "live",
     "role": "open",
-    "test": "test_DownloadFileResume_PlaceholderFileId_WritesFileToDestination"
+    "test": "test_DownloadFileResume_LargeUpload_WritesResumedCopy"
   },
   "FileSharing/FileSharingDocsSnippetTests.swift#generate-file-download-url": {
     "file": "FileSharing/FileSharingDocsSnippetTests.swift",
@@ -895,9 +895,16 @@
   "FileSharing/FileSharingDocsSnippetTests.swift#send-file": {
     "file": "FileSharing/FileSharingDocsSnippetTests.swift",
     "id": "send-file",
-    "mode": "exception",
+    "mode": "live",
     "role": "open",
-    "test": "test_SendFile_PlaceholderLocalPath_UploadsEmptyFileNamedCatPicture"
+    "test": "test_SendFile_LocalTextFile_UploadsFileWithContentLength"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#send-file-push-notification": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "send-file-push-notification",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SendFilePushNotification_TextFile_UploadsFileWithPushPayload"
   },
   "GettingStarted/GettingStartedDocsSnippetDeclarations.swift#import": {
     "file": "GettingStarted/GettingStartedDocsSnippetDeclarations.swift",
@@ -1031,9 +1038,9 @@
   "MessageActions/MessageActionsDocsSnippetTests.swift#remove-message-action": {
     "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
     "id": "remove-message-action",
-    "mode": "exception",
+    "mode": "live",
     "role": "open",
-    "test": "test_RemoveMessageAction_FixedTimetokens_RemovesAction"
+    "test": "test_RemoveMessageAction_PublishedMessageReaction_RemovesAction"
   },
   "MessagePersistence/MessagePersistenceDocsSnippetDeclarations.swift#import": {
     "file": "MessagePersistence/MessagePersistenceDocsSnippetDeclarations.swift",
@@ -1226,6 +1233,22 @@
     "mode": "live",
     "role": "open",
     "test": "test_ListPushChannelRegistrations_EnabledChannel_PrintsChannel"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#manage-apns-devices-on-channels": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "manage-apns-devices-on-channels",
+    "mode": "compile-only",
+    "reason": "needs a real device token and the app's bundle identifier, so no lane calls it",
+    "role": null,
+    "test": null
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#manage-push-channel-registrations": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "manage-push-channel-registrations",
+    "mode": "compile-only",
+    "reason": "needs a real device token from the app's push registration, so no lane calls it",
+    "role": null,
+    "test": null
   },
   "MobilePush/MobilePushDocsSnippetTests.swift#pubnub": {
     "file": "MobilePush/MobilePushDocsSnippetTests.swift",
@@ -1470,6 +1493,13 @@
     "role": null,
     "test": null
   },
+  "Subscribe/SubscribeDocsSnippetTests.swift#add-event-listener": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "add-event-listener",
+    "mode": "live",
+    "role": "open",
+    "test": "test_AddEventListener_SubscribedChannel_ReceivesMessage"
+  },
   "Subscribe/SubscribeDocsSnippetTests.swift#basic-usage": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",
     "id": "basic-usage",
@@ -1540,6 +1570,34 @@
     "role": "open",
     "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
   },
+  "Subscribe/SubscribeDocsSnippetTests.swift#remove-all-listeners": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "remove-all-listeners",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveAllListeners_TwoListeners_StopsAllDelivery"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#remove-listener": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "remove-listener",
+    "mode": "live",
+    "role": "open",
+    "test": "test_RemoveListener_RemovedListener_StopsReceivingEvents"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#subscribed-channel-groups": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "subscribed-channel-groups",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscribedChannelGroups_GroupWithChannel_PrintsSubscribedGroup"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#subscribed-channels": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "subscribed-channels",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscribedChannels_ChannelSubscription_PrintsSubscribedChannel"
+  },
   "Subscribe/SubscribeDocsSnippetTests.swift#subscription": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",
     "id": "subscription",
@@ -1553,6 +1611,13 @@
     "mode": "live",
     "role": "open",
     "test": "test_SubscriptionSetAddRemove_SetSubscribe_SubscribesToRemainingTargets"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#subscription-set-from-subscriptions": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "subscription-set-from-subscriptions",
+    "mode": "live",
+    "role": "open",
+    "test": "test_SubscriptionSetFromSubscriptions_ChannelAndGroup_DeliversMessagesToOnMessage"
   },
   "Subscribe/SubscribeDocsSnippetTests.swift#unsubscribe": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",

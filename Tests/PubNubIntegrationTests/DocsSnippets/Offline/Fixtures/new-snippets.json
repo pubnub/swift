@@ -54,6 +54,51 @@
       "file": "Tests/PubNubIntegrationTests/DocsSnippets/AppContext/AppContextDocsSnippetTests.swift",
       "id": "manage-members",
       "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/MobilePush/MobilePushDocsSnippetTests.swift",
+      "id": "manage-push-channel-registrations",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/MobilePush/MobilePushDocsSnippetTests.swift",
+      "id": "manage-apns-devices-on-channels",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift",
+      "id": "subscribed-channels",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift",
+      "id": "subscribed-channel-groups",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift",
+      "id": "subscription-set-from-subscriptions",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift",
+      "id": "add-event-listener",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift",
+      "id": "remove-listener",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift",
+      "id": "remove-all-listeners",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/FileSharing/FileSharingDocsSnippetTests.swift",
+      "id": "send-file-push-notification",
+      "approvedOn": "2026-12-08"
     }
   ]
 }

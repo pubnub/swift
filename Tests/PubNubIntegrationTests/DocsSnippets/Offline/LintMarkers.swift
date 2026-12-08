@@ -407,6 +407,7 @@ struct LintSource {
 enum LintMarkers {
   /// Ids whose published golden text already contains `catch` or `try?`. The published text stays as it is.
   static let errorHandlingIds: Set<String> = [
+    "download-file",
     "generate-file-download-url",
     "get-channel",
     "get-entity",
@@ -414,7 +415,8 @@ enum LintMarkers {
     "get-presence-state-decode-2",
     "get-relationship",
     "get-user",
-    "on-message"
+    "on-message",
+    "send-file"
   ]
 
   static let errorHandlingReason = "published sample handles a decoding or file error on purpose"

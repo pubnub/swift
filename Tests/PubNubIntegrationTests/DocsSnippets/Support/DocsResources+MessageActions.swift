@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the message action samples (`Snippets/MessageActions/message-actions.swift`, now removed).
+  /// Literal names of the message action samples.
   static let messageActions = DocsResourceSet(
     channels: ["my_channel"]
   )

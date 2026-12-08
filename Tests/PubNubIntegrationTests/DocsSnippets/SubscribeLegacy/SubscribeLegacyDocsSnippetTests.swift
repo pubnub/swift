@@ -18,7 +18,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the legacy subscribe samples in `Snippets/SubscribeOld/subscribe-unsubscribe-old.swift`.
+/// Live tests for the legacy subscribe samples of the docs.
 ///
 /// Each sample subscribes and returns. Each test waits until the client reports the subscription, then asserts the
 /// channels and channel groups the client is subscribed to.

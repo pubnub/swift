@@ -43,8 +43,8 @@ To write, change, or review a unit or integration test, use the `swift-test-writ
 
 - Live tests for every code sample the public Swift SDK docs embed. See Documentation Snippets for the rules.
 - Part of the `PubNubIntegration` target, run through the `PubNubDocsSnippets.xctestplan` test plan and the `docs_snippets_*` Fastlane lanes only.
-- One folder per area, plus `Support/` (clients, resource names, waits), `Maintenance/` (janitor, preflight) and `Offline/` (extractor, marker lint, manifest, equivalence and docs checks, fixtures).
-- `groups.json` lists the test classes of each API group. A new class also goes into `groups.json`, `repoint.json` and `skippedTests` of `PubNubIntegration.xctestplan`.
+- One folder per area, plus `Support/` (clients, resource names, waits), `Maintenance/` (janitor, preflight) and `Offline/` (extractor, marker lint, `coverage.json` manifest, docs check). The offline checks need no keys and no network.
+- `groups.json` lists the test classes of each API group. A new class also goes into `skippedTests` of `PubNubIntegration.xctestplan`. After adding, moving or removing a region, regenerate `coverage.json` with `TEST_RUNNER_LIVE_MANIFEST_WRITE=1 bundle exec fastlane docs_snippets_offline`.
 - Keys come from the `PUBLISH_KEY`, `SUBSCRIBE_KEY`, `PAM_*` and `DS_*` environment variables, or from the file named by `LIVE_ENV_FILE`. Never print or commit them.
 - CI: `.github/workflows/live-integration.yml` runs the offline checks, then one job per group, on non-draft pull requests into master and on demand. `.github/workflows/cancel-superseded-live-runs.yml` cancels older live runs of the same pull request.
 
@@ -74,7 +74,7 @@ bundle exec fastlane docs_snippets_test group:<group from groups.json, or all>
 bundle exec fastlane docs_snippets_docs_check docs_repo:<path to a docs checkout>
 ```
 
-`docs_snippets_test` runs the janitor before and after the tests (`LIVE_JANITOR=off` skips it). `docs_snippets_janitor` and `docs_snippets_preflight` run the janitor and the keyset checks alone. Local live runs share the keysets with CI, so do not run them while a CI live run is in progress.
+`docs_snippets_test` runs the janitor before and after the tests (`LIVE_JANITOR=off` skips it). `docs_snippets_janitor` and `docs_snippets_preflight` run the janitor and the keyset checks alone. Local live runs share the keysets with CI, so do not run them while a CI live run is in progress. Live runs on one machine wait for each other through a lock file (`LIVE_LOCK_TIMEOUT_MIN`, default 45). The docs check prints its report; `DOCS_CHECK_STRICT=1` makes it fail on any embed it cannot match to a region.
 
 Additional CI and Xcode-based validation is defined in `fastlane/Fastfile`.
 
@@ -84,12 +84,12 @@ To write, change, or review DocC comments on public API, use the `swift-docc-aut
 
 ## Documentation Snippets
 
-The code samples that the docs embed live in the Docs Snippet Tests tier, `Tests/PubNubIntegrationTests/DocsSnippets/{Area}/`. Each sample is a region of a live test, and the docs extract the region text from the file on `master`.
+The code samples that the docs embed live in the docs snippet tests, `Tests/PubNubIntegrationTests/DocsSnippets/{Area}/`. Each sample is a region of a live test, and the docs extract the region text from the file on `master`.
 
 - Use only released public `PubNubSDK` APIs and follow the closest sample in the same area.
 - A region starts with `// snippet.<id>` and ends with `// snippet.end`. It sits in a `test_` method and is followed by assertions, or it sits at file scope in a `*Declarations.swift` file with a `// lint: used-by <test>` line. The only file-scope region allowed in a `*Tests.swift` file is the compile-only `import` region at the top, so the docs can embed `import`, `pubnub` and the sample from one file. `Offline/LintMarkers.swift` holds the full rule list.
 - Preserve region boundaries and existing ids: the docs embed them by id. Use `// snippet.hide` / `// snippet.show` for scaffolding that must not appear in the extracted text.
-- Do not change the text of an existing region without approval. The offline checks compare each region with `Offline/Fixtures/goldens.json`. An approved text change goes into `Offline/Fixtures/approved-changes.json`, and a new id into `Offline/Fixtures/new-snippets.json`.
+- A region's text is what readers copy from the docs. Change it only on purpose, and check the docs page that embeds it.
 - Add a sample for new public API as a live test in the matching area.
 - Moving a region to another file changes its embed url: tell the docs team, because the docs pages point at the file path.
 

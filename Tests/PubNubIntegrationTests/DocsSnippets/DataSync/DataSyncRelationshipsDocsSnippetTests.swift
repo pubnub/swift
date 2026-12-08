@@ -18,10 +18,11 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the relationship samples in `Snippets/DataSync/data-sync-relationships.swift`.
+/// Live tests for the relationship samples of the docs.
 ///
-/// The `enrollment` class is on the datasync keyset (`tools/datasync-classes.json`): entity A is `student-alice`, a
-/// built-in User entity, and entity B is `course-swift-basics`. Each test seeds those and the relationship it needs
+/// The datasync keyset must define an `enrollment` relationship class: entity A is `student-alice`, a built-in User
+/// entity, and entity B is `course-swift-basics`, a `course` entity. The `enrollment` fields are `role`,
+/// `completedLessons`, `isActive` and `grade`. Each test seeds those and the relationship it needs
 /// through a second client, so the recording client sees only the sample's own requests. DataSync reads lag: a read
 /// that must show a state waits for it, and a one-shot read the sample makes waits until the service answers the same
 /// way three times in a row.
@@ -664,7 +665,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     XCTAssertEqual(gone, true, "DataSync: alice-course-swift-basics is still readable after the sample removed it")
   }
 
-  /// The arrange of every relationship test: the User `student-alice` (entity A) and the `course-swift-basics` entity
+  /// The setup of every relationship test: the User `student-alice` (entity A) and the `course-swift-basics` entity
   /// (entity B), each removed when the test ends. Registered first, so the relationships a test adds are removed before them.
   private func seedPeople(_ arranger: PubNub) {
     docsCleanUpAfterTest("DataSync: remove user student-alice") { done in
@@ -687,7 +688,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     }
   }
 
-  /// The arrange of a relationship: an `enrollment` from `student-alice` to `course-swift-basics`, removed when the test ends.
+  /// The setup of a relationship: an `enrollment` from `student-alice` to `course-swift-basics`, removed when the test ends.
   /// The cleanup is registered before the create, so a failed create still cleans up.
   private func seedEnrollment(_ arranger: PubNub, id: String, details: EnrollmentDetails) {
     docsCleanUpAfterTest("DataSync: remove relationship \(id)") { done in

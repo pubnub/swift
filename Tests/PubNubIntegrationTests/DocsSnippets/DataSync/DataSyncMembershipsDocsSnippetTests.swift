@@ -16,7 +16,7 @@ import Foundation
 
 import XCTest
 
-/// Live tests for the DataSync membership samples in `Snippets/DataSync/data-sync-memberships.swift`.
+/// Live tests for the DataSync membership samples of the docs.
 ///
 /// Each sample reads or writes memberships on the DataSync keyset and prints what it got. Each test seeds the
 /// records it needs, asserts the request the sample made, and checks the printed result or the stored record.

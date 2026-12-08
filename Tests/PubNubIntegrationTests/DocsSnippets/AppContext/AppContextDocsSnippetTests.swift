@@ -18,7 +18,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the App Context samples in `Snippets/AppContext/app-context.swift`.
+/// Live tests for the App Context samples of the docs.
 ///
 /// A sample only prints its result. Each test seeds the metadata its sample reads, changes or removes, asserts the
 /// request the sample made (recorded by the client the test hands it), and reads the stored state back.

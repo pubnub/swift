@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the subscribe samples (`Snippets/SubscribeNew/subscriptions.swift`, now removed).
+  /// Literal names of the subscribe samples.
   static let subscribe = DocsResourceSet(
     channels: ["channel", "channelName", "sports-scores", "weather-updates"],
     channelGroups: ["channelGroup", "my_group", "news-feed"],

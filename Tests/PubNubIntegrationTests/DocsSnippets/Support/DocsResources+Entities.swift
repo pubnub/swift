@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the entity reference samples on the open keyset (`Snippets/Entities/entities.swift`).
+  /// Literal names of the entity reference samples on the open keyset.
   static let entities = DocsResourceSet(
     channels: ["channelName"],
     channelGroups: ["channelGroupName"],
@@ -19,7 +19,7 @@ extension DocsResources {
     channelMetadata: ["channelMetadataId"]
   )
 
-  /// Literal names of the Data Sync entity samples, on the DataSync keyset (`Snippets/Entities/entities.swift`).
+  /// Literal names of the Data Sync entity samples, on the DataSync keyset.
   static let entitiesDataSync = DocsResourceSet(
     dataSyncUsers: ["player-1"],
     dataSyncChannels: ["team-1"],

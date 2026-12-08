@@ -18,11 +18,11 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the Access Manager samples in `Snippets/AccessManager/access-manager.swift`.
+/// Live tests for the Access Manager samples of the docs.
 ///
 /// The parse-token and set-token samples take a token the server grants. Each test mints one with the secret key of its
-/// keyset, outside the sample's region, and runs the sample against it. The parse-token-data-sync sample still takes the
-/// placeholder `#yourAuthToken`, so it is labelled `exception` in `snippet-exceptions.json`.
+/// keyset, outside the sample's region, and runs the sample against it.
+/// The parse-token-data-sync sample reads a DataSync token minted on the datasync keyset.
 final class AccessManagerDocsSnippetTests: XCTestCase {
   func test_PubNubInit_DemoConfiguration_ReportsConfiguredValues() throws {
     // Act

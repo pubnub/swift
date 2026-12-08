@@ -68,8 +68,8 @@ enum SnippetScan {
     return (regions, walker.problems)
   }
 
-  /// The Swift files of the DocsSnippets tier: every `.swift` file under `DocsSnippets/` except `Support/` and `Offline/`.
-  static func tierFiles() -> [URL] {
+  /// The Swift files of the DocsSnippets folder: every `.swift` file under `DocsSnippets/` except `Support/` and `Offline/`.
+  static func snippetFiles() -> [URL] {
     let docsSnippetsRoot = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent()
       .deletingLastPathComponent()

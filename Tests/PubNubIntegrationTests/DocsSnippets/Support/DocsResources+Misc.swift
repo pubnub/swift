@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the misc samples (`Snippets/Misc/misc.swift`, now removed).
+  /// Literal names of the misc samples.
   static let misc = DocsResourceSet(
     channels: ["misc-channel"]
   )

@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the file samples (`Snippets/Files/files.swift`, now removed).
+  /// Literal names of the file samples.
   static let fileSharing = DocsResourceSet(
     channels: ["my_channel", "some-channel"]
   )

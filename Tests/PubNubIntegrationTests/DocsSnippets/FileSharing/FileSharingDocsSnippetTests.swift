@@ -20,7 +20,7 @@ import Foundation
 
 import XCTest
 
-/// Live tests for the file samples in `Snippets/Files/files.swift`.
+/// Live tests for the file samples of the docs.
 ///
 /// Uploads and downloads go through the client's file session, which the request recorder does not see. Those tests
 /// assert the printed result and the file on disk instead.
@@ -466,7 +466,7 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     XCTAssertEqual(file?["name"] as? String, "example.png")
   }
 
-// lint: compile-only builds its own demo client that makes a network call
+  // lint: compile-only builds its own demo client that makes a network call
   /// Compile-only: the region below builds its own `"demo"` client and downloads with it. No lane runs it.
   private func compileOnlyDownloadWithCustomSession() {
     // snippet.download-file-custom-url-session

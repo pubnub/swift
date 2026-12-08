@@ -20,7 +20,7 @@ import Foundation
 
 import XCTest
 
-/// Live tests for the push samples in `Snippets/Push/push-notifications.swift`.
+/// Live tests for the push samples of the docs.
 ///
 /// Each test registers the fixed test device token on `channelSwift`, and removes it when the test ends.
 final class MobilePushDocsSnippetTests: XCTestCase {

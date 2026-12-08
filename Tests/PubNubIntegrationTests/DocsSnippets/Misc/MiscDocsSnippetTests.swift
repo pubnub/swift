@@ -17,7 +17,7 @@ import Foundation
 
 import XCTest
 
-/// Live tests for the misc samples in `Snippets/Misc/misc.swift`.
+/// Live tests for the misc samples of the docs.
 ///
 /// The encryption samples are file-scope functions. Each test calls the sample function, then proves the same crypto
 /// module round-trips a message, because the function keeps its values to itself.

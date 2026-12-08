@@ -51,7 +51,7 @@ Runs the offline docs snippet checks (no keys, no network)
 [bundle exec] fastlane docs_snippets_docs_check
 ```
 
-Checks the docs embeds against the tier (no keys, no network). Options: docs_repo:<path> (default ENV['DOCS_REPO'])
+Checks the docs embeds against the docs snippet tests (no keys, no network). Options: docs_repo:<path> (default ENV['DOCS_REPO'])
 
 ### docs_snippets_test
 

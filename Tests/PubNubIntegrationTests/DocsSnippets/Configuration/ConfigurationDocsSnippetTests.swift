@@ -18,7 +18,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the configuration samples in `Snippets/Configuration/configuration.swift`.
+/// Live tests for the configuration samples of the docs.
 ///
 /// A sample that builds its own client with `"demo"` keys is asserted on its configuration values, and one call goes
 /// through a live copy of that configuration. The encrypting samples publish through the live copy and read the message

@@ -94,11 +94,11 @@ lane :docs_snippets_offline do
   docs_snippets_scan(docs_snippets_config.fetch('offline'))
 end
 
-desc "Checks the docs embeds against the tier (no keys, no network). Options: docs_repo:<path> (default ENV['DOCS_REPO'])"
+desc "Checks the docs embeds against the docs snippet tests (no keys, no network). Options: docs_repo:<path> (default ENV['DOCS_REPO'])"
 lane :docs_snippets_docs_check do |options|
   docs_repo = options[:docs_repo].to_s
   docs_repo = ENV['DOCS_REPO'].to_s if docs_repo.empty?
-  UI.user_error!("docs_snippets_docs_check: DOCS_REPO is not set, pass docs_repo:<path> or set DOCS_REPO to a docs checkout") if docs_repo.empty?
+  UI.user_error!("docs_snippets_docs_check: DOCS_REPO is not set, pass docs_repo:<path> or set DOCS_REPO to a checkout of the docs repository") if docs_repo.empty?
 
   ENV['TEST_RUNNER_DOCS_REPO'] = File.expand_path(docs_repo)
   docs_snippets_scan(['DocsSnippetDocsCheckTests'])

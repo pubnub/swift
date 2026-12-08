@@ -18,7 +18,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the presence samples in `Snippets/Presence/presence.swift`.
+/// Live tests for the presence samples of the docs.
 ///
 /// Read samples print what the service returned, so each test first makes the state it reads (a subscriber, a group
 /// membership or a presence state), then asserts what the sample printed and what the service holds.

@@ -19,10 +19,10 @@ import PubNubSDK
 import XCTest
 
 // swiftlint:disable line_length
-// The listener and unsubscribe samples in `Snippets/ListenersOld/listeners-old.swift` are long print blocks.
+// The listener and unsubscribe samples of the docs are long print blocks.
 // Their visible text stays byte-identical, so the long lines of the samples cannot be wrapped.
 
-/// Live tests for the listener and unsubscribe samples in `Snippets/ListenersOld/listeners-old.swift`.
+/// Live tests for the listener and unsubscribe samples of the docs.
 ///
 /// Listener samples print what the listener receives. Each test publishes or subscribes from outside the markers,
 /// captures what the sample prints, and asserts it. Unsubscribe samples are read back through `subscribedChannels`.

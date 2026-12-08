@@ -12,7 +12,7 @@ import Foundation
 import PubNubSDK
 import XCTest
 
-/// Live tests for the quickstart samples in `docs/getting-started/quickstart.md` (Swift tab).
+/// Live tests for the quickstart samples in the Swift quickstart on the docs site.
 ///
 /// The initialize sample is file scope in `QuickstartDocsSnippetDeclarations.swift`, with `YOUR_*` placeholders. The test
 /// checks the placeholders, then publishes once through a live copy of that configuration.

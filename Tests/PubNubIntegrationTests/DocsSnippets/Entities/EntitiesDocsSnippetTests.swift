@@ -12,7 +12,7 @@ import Foundation
 import PubNubSDK
 import XCTest
 
-/// Live tests for the entity reference samples in `Snippets/Entities/entities.swift`.
+/// Live tests for the entity reference samples of the docs.
 ///
 /// A reference sample only creates a handle, so it has no visible effect. Each test evaluates the same handle after
 /// the sample, asserts the name or id the SDK gives it, and makes one live call with it: a subscription that must

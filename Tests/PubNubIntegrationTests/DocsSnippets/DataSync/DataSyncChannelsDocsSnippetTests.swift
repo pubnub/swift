@@ -17,7 +17,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the DataSync channel samples in `Snippets/DataSync/data-sync-channels.swift`.
+/// Live tests for the DataSync channel samples of the docs.
 ///
 /// Each sample reads or writes channels on the DataSync keyset and prints what it got. Each test seeds the
 /// records it needs, asserts the request the sample made, and checks the printed result or the stored record.

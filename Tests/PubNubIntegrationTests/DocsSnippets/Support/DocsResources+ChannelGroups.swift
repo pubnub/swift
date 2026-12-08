@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the channel group samples (`Snippets/ChannelGroup/channel-group.swift`).
+  /// Literal names of the channel group samples.
   static let channelGroups = DocsResourceSet(
     channels: ["channelSwift", "otherChannel"],
     channelGroups: ["SwiftGroup", "family"]

@@ -18,7 +18,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the publish samples in `Snippets/Publish/publish.swift`.
+/// Live tests for the publish samples of the docs.
 ///
 /// A sample only prints its result. Each test asserts the request the sample made, recorded by the client the test
 /// hands it, and reads the stored message back through message history on the open keyset.

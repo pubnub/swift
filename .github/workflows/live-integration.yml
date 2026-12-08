@@ -1,22 +1,22 @@
 name: Live tests
 
-# Live docs snippet tier (Tests/PubNubIntegrationTests/DocsSnippets/): every code sample that the public Swift SDK docs
+# Live docs snippet tests (Tests/PubNubIntegrationTests/DocsSnippets/): every code sample that the public Swift SDK docs
 # embed from this repository, run against the real PubNub service through xcodebuild (fastlane lanes docs_snippets_*).
 # Runs on non-draft pull requests into master, and on demand. No scheduled runs. Draft pull requests run nothing. Fork
-# pull requests never get the live jobs (no secrets for fork code). Not a required check.
+# pull requests never get the live jobs (no secrets for fork code).
 #
-# One live job per API group. The groups and their test classes are in groups.json next to the tier. The offline job turns that
-# file into the job matrix, so a new group needs no change here except the `group` input options below (the offline tools
-# check that they match). The matrix runs one group at a time (max-parallel: 1, the keysets are shared by the groups) and
-# does not stop at a failed group (fail-fast: false), so every group reports its own result and the run is red when any
-# group failed. The groups do not depend on each other: each one checks out, builds, cleans the keysets before and after
-# its tests (the janitor of the tier), and can be re-run alone ("Re-run job" on that group).
+# One live job per API group. The groups and their test classes are in groups.json next to the docs snippet tests. The
+# offline job turns that file into the job matrix, so a new group needs no change here except the `group` input
+# options below (the offline tools check that they match). The matrix runs one group at a time (max-parallel: 1, the
+# keysets are shared by the groups) and does not stop at a failed group (fail-fast: false), so every group reports its
+# own result and the run is red when any group failed. The groups do not depend on each other: each one checks out,
+# builds, cleans the keysets before and after its tests (the janitor of the docs snippet tests), and can be re-run
+# alone ("Re-run job" on that group).
 #
 # Secrets: the live jobs take the docs keys only from the repository secrets (SDK_DOCS_* names), passed as environment
-# variables to the steps that need them. They never come from a file: LIVE_ENV_FILE is /dev/null, so an env file left in
-# a checkout is not read. The repository is public, but only PubNub people have push access. Push access is the trust
-# boundary: a pull request from a branch of this repository runs its own code with these secrets, so it is only as
-# trusted as its author.
+# variables to the steps that need them. They never come from a file: LIVE_ENV_FILE is /dev/null, so an env file left
+# in a checkout is not read. A pull request from a branch of this repository runs its own code with these secrets, so
+# write access to the repository is the trust boundary: such a pull request is only as trusted as its author.
 
 on:
   # Every pull request into master, whatever files it changes, so SDK changes are tested too. A new push to the pull
@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       group:
-        description: 'Run only this group (groups.json of the docs tier). "all" runs every group, one after another.'
+        description: 'Run only this group (groups.json of the docs snippet tests). "all" runs every group, one after another.'
         required: false
         default: 'all'
         type: choice
@@ -47,12 +47,13 @@ on:
         default: ''
         type: string
 
-# One live run at a time for the whole workflow: the tier uses fixed resource names on shared keysets, so the jobs of two runs
-# must never interleave. This group never cancels in progress, because that would also cancel the run of another pull
-# request. A new push to a pull request cancels the older live runs of the same pull request through
-# cancel-superseded-live-runs.yml (a run that waits for this group cannot cancel itself). Runs that get no live jobs (draft
-# or fork pull requests) take one group per pull request, so they never wait for or replace a pending live run. A new push
-# cancels the older run of that group, so repeated pushes keep at most one such run per pull request.
+# One live run at a time for the whole workflow: the docs snippet tests use fixed resource names on shared keysets, so
+# the jobs of two runs must never interleave. This group never cancels in progress, because that would also cancel the
+# run of another pull request. A new push to a pull request cancels the older live runs of the same pull request
+# through cancel-superseded-live-runs.yml (a run that waits for this group cannot cancel itself). Runs that get no
+# live jobs (draft or fork pull requests) take one group per pull request, so they never wait for or replace a pending
+# live run. A new push cancels the older run of that group, so repeated pushes keep at most one such run per pull
+# request.
 concurrency:
   group: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.pull_request.head.repo.full_name != github.repository)) && format('swift-live-tests-no-live-{0}', github.ref) || 'swift-docs-snippets-live' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.pull_request.head.repo.full_name != github.repository) }}
@@ -119,7 +120,7 @@ jobs:
           if os.environ.get("ONLY_TESTING", "").strip():
               names = ["only_testing"]
           else:
-              # A group with no test classes (datasync for now) is left out of the matrix: the lane fails on an empty
+              # A group with no test classes is left out of the matrix: the lane fails on an empty
               # selection. An explicitly chosen empty group stops here with a message instead of an empty matrix.
               names = [name for name in groups if groups[name] and selected in ("all", name)]
               if not names:
@@ -199,5 +200,3 @@ jobs:
           DS_SUBSCRIBE_KEY: ${{ secrets.SDK_DOCS_DS_SUBSCRIBE_KEY }}
           DS_SECRET_KEY: ${{ secrets.SDK_DOCS_DS_SECRET_KEY }}
         run: bundle exec fastlane docs_snippets_janitor
-
-  # No failure alerts (Slack or similar): the run logs in GitHub are the only signal. No artifact upload.

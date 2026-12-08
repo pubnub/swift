@@ -3,7 +3,7 @@
     {
       "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
       "id": "list-channel-groups",
-      "reason": "the service lists no channel groups on this keyset, even right after a successful add (60 s observed)"
+      "reason": "the service does not list the channel group right after a successful add (still missing after 60 s)"
     },
     {
       "file": "Quickstart/Fixtures/quickstart-main.swift.txt",

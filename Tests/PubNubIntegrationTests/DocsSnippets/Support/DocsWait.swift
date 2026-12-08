@@ -94,7 +94,7 @@ extension XCTestCase {
     )
   }
 
-  /// Repeats a service read until `accept` holds on `passes` consecutive reads (replica lag, F1 and R9).
+  /// Repeats a service read until `accept` holds on `passes` consecutive reads (replica lag).
   /// Use it before a one-shot read that a sample makes and the test asserts exactly.
   func docsSettled<T>(
     _ description: String,
@@ -178,7 +178,7 @@ extension XCTestCase {
 
   /// An expectation fulfilled when `pubnub` reports it is connected and subscribed to every one of `channels` and `groups`.
   ///
-  /// Register it before the sample subscribes (R10, F6). Statuses are not replayed.
+  /// Register it before the sample subscribes. Statuses are not replayed.
   func docsExpectConnected(
     _ pubnub: PubNub,
     channels: [String] = [],

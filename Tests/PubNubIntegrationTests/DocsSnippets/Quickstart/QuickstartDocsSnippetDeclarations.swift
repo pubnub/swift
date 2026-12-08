@@ -20,4 +20,4 @@ let pubnub = PubNub(configuration: PubNubConfiguration(
     userId: "YOUR_USER_ID"
 ))
 // snippet.end
-// lint: compile-only the region imports modules, which only compile. QuickstartDocsSnippetTests runs its `pubnub`
+// lint: compile-only the region imports modules, which only compile. QuickstartDocsSnippetTests runs its `pubnub` sample live, in its own region.

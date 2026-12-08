@@ -10,13 +10,7 @@
 
 import Foundation
 
-/// Every literal resource name the docs snippet tests touch, per role and kind. Data only (R7).
-///
-/// The janitor cleans exactly these names and nothing else. It never lists and deletes by pattern.
-/// The marker lint fails when a region uses a literal channel, group, user or object id that is not listed here.
-/// Add a name in the same change as the test that uses it. Each area adds its names in an extension
-/// in its own file (`DocsResources+<Area>.swift`), so parallel worktrees merge without conflicts.
-/// One App Context area of a role. Each area file contributes its literal resources.
+/// One area of a role. Each area file contributes its literal resources.
 struct DocsArea {
   let area: String
   let role: DocsRole
@@ -63,6 +57,12 @@ struct DocsResourceSet {
   }
 }
 
+/// Every literal resource name the docs snippet tests touch, per role and kind. Data only.
+///
+/// The janitor cleans exactly these names and nothing else. It never lists and deletes by pattern.
+/// The marker lint fails when a region uses a literal channel, group, user or object id that is not listed here.
+/// Add a name in the same change as the test that uses it. Each area adds its names in an extension
+/// in its own file (`DocsResources+<Area>.swift`), so each area can change without merge conflicts.
 enum DocsResources {
   /// The resource sets of every area, by role. An area adds itself to `areas` in `DocsResources+<Area>.swift`.
   static func all(for role: DocsRole) -> DocsResourceSet {

@@ -21,7 +21,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the history samples in `Snippets/History/history.swift`.
+/// Live tests for the history samples of the docs.
 ///
 /// A sample prints what it reads or deletes. Each test publishes or deletes through its own client, waits until the
 /// service shows the state, then asserts what the sample printed and what the service holds.

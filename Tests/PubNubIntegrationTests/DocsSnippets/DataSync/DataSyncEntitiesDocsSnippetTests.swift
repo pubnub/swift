@@ -18,9 +18,10 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the entity samples in `Snippets/DataSync/data-sync-entities.swift`.
+/// Live tests for the entity samples of the docs.
 ///
-/// The `course` class is on the datasync keyset (`tools/datasync-classes.json`). Each test seeds the entities it needs
+/// The datasync keyset must define a `course` entity class with the `title`, `lessonCount`, `isPublished` and `summary`
+/// fields. Each test seeds the entities it needs
 /// through a second client, so the recording client sees only the sample's own requests. DataSync reads lag: a read
 /// that must show a state waits for it, and a one-shot read the sample makes waits until the service answers the same
 /// way three times in a row.
@@ -638,7 +639,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     XCTAssertEqual(gone, true, "DataSync: course-swift-basics is still readable after the sample removed it")
   }
 
-  /// The arrange of every entity test: a `course` entity written through `arranger`, removed when the test ends.
+  /// The setup of every entity test: a `course` entity written through `arranger`, removed when the test ends.
   /// The cleanup is registered before the create, so a failed create still cleans up.
   private func seedCourse(_ arranger: PubNub, id: String, details: CourseDetails) {
     docsCleanUpAfterTest("DataSync: remove entity \(id)") { done in

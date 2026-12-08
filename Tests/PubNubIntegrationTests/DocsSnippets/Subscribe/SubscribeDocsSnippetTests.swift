@@ -18,7 +18,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the subscribe samples in `Snippets/SubscribeNew/subscriptions.swift`, except the Data Sync ones.
+/// Live tests for the subscribe samples of the docs, except the Data Sync ones.
 ///
 /// A subscription sample only sets up a subscription or a listener and prints what it receives. Each test triggers the
 /// event from outside the markers, captures what the sample prints, and asserts it. Subscription state is read from the

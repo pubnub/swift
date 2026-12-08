@@ -12,7 +12,7 @@ import Foundation
 import PubNubSDK
 import XCTest
 
-/// Classifies errors for retries outside the markers (R3). A sample itself is never retried (R2).
+/// Classifies errors for retries outside the sample regions. A sample itself is never retried.
 enum DocsRetry {
   /// 5xx, 429, timeouts and lost connections are transient. 4xx and assertion failures never are.
   static func isTransient(_ error: Error) -> Bool {
@@ -78,7 +78,7 @@ extension XCTestCase {
   }
 
   /// Registers a cleanup that runs when the test ends, whatever the outcome, newest first and before clients stop.
-  /// A 404 is silent. Any other failure prints one line and never fails the test (F4).
+  /// A 404 is silent. Any other failure prints one line and never fails the test.
   func docsCleanUpAfterTest<T>(
     _ label: String,
     operation: @escaping (@escaping (Result<T, Error>) -> Void) -> Void

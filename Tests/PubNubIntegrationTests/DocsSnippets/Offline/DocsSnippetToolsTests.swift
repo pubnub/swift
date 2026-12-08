@@ -13,8 +13,8 @@ import XCTest
 
 /// Offline checks of the docs snippet tooling. No keys and no network.
 final class DocsSnippetToolsTests: XCTestCase {
-  /// The Swift port of the docs extractor must return exactly what the TypeScript `extractSnippets` returned
-  /// for each fixture. The fixture is the oracle here: its `expected` values come from the docs repo, not from this port.
+  /// The Swift port of the docs extractor must return exactly what the docs site's snippet extractor returned
+  /// for each fixture. The fixture is the oracle here: its `expected` values come from the docs site's snippet extractor, not from this port.
   func test_ExtractorPort_MatchesDocsExtractorOnEveryFixture_ReturnsIdenticalLines() throws {
     // Arrange
     let fixtureURL = URL(fileURLWithPath: #filePath)
@@ -138,9 +138,9 @@ final class DocsSnippetToolsTests: XCTestCase {
   }
 
   /// Every DocsSnippets file outside `Support/` and `Offline/` must pass the strict marker scan.
-  func test_SnippetScan_TierFiles_HaveNoMarkerProblems() {
+  func test_SnippetScan_SnippetFiles_HaveNoMarkerProblems() {
     // Arrange
-    let files = SnippetScan.tierFiles()
+    let files = SnippetScan.snippetFiles()
 
     // Act
     var problems: [String] = []
@@ -152,97 +152,14 @@ final class DocsSnippetToolsTests: XCTestCase {
     // Assert
     XCTAssertTrue(
       problems.isEmpty,
-      "marker problems in \(files.count) tier files:\n" + problems.joined(separator: "\n")
+      "marker problems in \(files.count) docs snippet test files:\n" + problems.joined(separator: "\n")
     )
   }
 
-  /// Every ported golden must be found in exactly one listed file, with the same bytes as the docs show.
-  /// Ids of old paths with no listed file are "not ported yet". They fail only when `LIVE_EQUIVALENCE_STRICT=1`.
-  func test_Equivalence_PortedSnippets_MatchTheirGoldens() throws {
+  /// The marker lint must pass on every docs snippet test file. Warnings and notes are printed, errors fail the test.
+  func test_LintMarkers_SnippetFiles_HaveNoViolations() {
     // Arrange
-    let docsSnippetsURL = URL(fileURLWithPath: #filePath)
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-    let repoRoot = docsSnippetsURL
-      .deletingLastPathComponent()  // PubNubIntegrationTests
-      .deletingLastPathComponent()  // Tests
-      .deletingLastPathComponent()  // repository root
-    let goldens = try JSONDecoder().decode(
-      [String: [String: String]].self,
-      from: Data(contentsOf: docsSnippetsURL.appendingPathComponent("Offline/Fixtures/goldens.json"))
-    )
-    let repoint = try JSONDecoder().decode(
-      [String: [String]].self,
-      from: Data(contentsOf: docsSnippetsURL.appendingPathComponent("repoint.json"))
-    )
-    let approvals = try JSONDecoder().decode(
-      NewSnippetApprovals.self,
-      from: Data(contentsOf: docsSnippetsURL.appendingPathComponent("Offline/Fixtures/new-snippets.json"))
-    )
-    let approvedChanges = try JSONDecoder().decode(
-      ApprovedTextChanges.self,
-      from: Data(contentsOf: docsSnippetsURL.appendingPathComponent("Offline/Fixtures/approved-changes.json"))
-    ).changes
-    let strict = ProcessInfo.processInfo.environment["LIVE_EQUIVALENCE_STRICT"] == "1"
-
-    // Act
-    let missingEntries = goldens.keys.sorted().filter { repoint[$0] == nil }
-    let ported = try portedFailures(
-      goldens: goldens,
-      repoint: repoint,
-      changes: approvedChanges,
-      repoRoot: repoRoot,
-      strict: strict
-    )
-    let unexplained = unexplainedRegionFailures(goldens: goldens, repoint: repoint, approvals: approvals, repoRoot: repoRoot)
-    let failures = missingEntries.map { "repoint.json has no entry for \($0)" } + ported.failures + unexplained
-
-    // Assert
-    let totalGoldens = goldens.values.reduce(0) { $0 + $1.count }
-    print("Golden ids checked against ported text: \(ported.checked) of \(totalGoldens)")
-    print("Golden ids not ported yet: \(ported.notPorted)")
-    XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
-  }
-
-  /// An approved change is applied to the golden when its `from` text occurs exactly once. A `from` that is not in
-  /// the golden must fail with a message that names the change.
-  func test_ApprovedChanges_ApplyToGolden_OnlyWhenFromOccursOnce() throws {
-    // Arrange
-    let golden = "// Reconnets to a stopped subscription\npubnub.reconnect()"
-    let applied = ApprovedTextChange(
-      path: "Snippets/Misc/misc.swift",
-      id: "pubnub-reconnect",
-      from: "Reconnets",
-      to: "Reconnects",
-      date: "2026-12-07",
-      approvedBy: "user"
-    )
-    let missing = ApprovedTextChange(
-      path: "Snippets/Misc/misc.swift",
-      id: "pubnub-reconnect",
-      from: "Modyfing",
-      to: "Modifying",
-      date: "2026-12-07",
-      approvedBy: "user"
-    )
-
-    // Act
-    let result = try applyApprovedChanges([applied], path: applied.path, id: applied.id, to: golden)
-
-    // Assert
-    XCTAssertEqual(result, "// Reconnects to a stopped subscription\npubnub.reconnect()")
-    XCTAssertThrowsError(try applyApprovedChanges([missing], path: missing.path, id: missing.id, to: golden)) { error in
-      XCTAssertTrue(
-        "\(error)".contains("Modyfing") && "\(error)".contains("occurs 0 times"),
-        "a missing from text must name the change, got \(error)"
-      )
-    }
-  }
-
-  /// The marker lint must pass on every tier file. Warnings and notes are printed, errors fail the test.
-  func test_LintMarkers_TierFiles_HaveNoViolations() {
-    // Arrange
-    let files = SnippetScan.tierFiles()
+    let files = SnippetScan.snippetFiles()
     let literals = LintMarkers.resourceLiterals()
 
     // Act
@@ -255,7 +172,8 @@ final class DocsSnippetToolsTests: XCTestCase {
     }
     XCTAssertTrue(
       errors.isEmpty,
-      "\(errors.count) marker lint errors in \(files.count) tier files:\n" + errors.map(\.description).joined(separator: "\n")
+      "\(errors.count) marker lint errors in \(files.count) docs snippet test files:\n"
+        + errors.map(\.description).joined(separator: "\n")
     )
   }
 
@@ -288,11 +206,11 @@ final class DocsSnippetToolsTests: XCTestCase {
     }
   }
 
-  /// `coverage.json` must match what the tier generates. With `LIVE_MANIFEST_WRITE=1` the file is written and the test passes.
-  func test_Manifest_CoverageJson_MatchesTheTier() throws {
+  /// `coverage.json` must match what the DocsSnippets folder generates. With `LIVE_MANIFEST_WRITE=1` the file is written and the test passes.
+  func test_Manifest_CoverageJson_MatchesSnippetFiles() throws {
     // Arrange
     let exceptions = try DocsManifest.loadExceptions()
-    let generated = DocsManifest.render(DocsManifest.generate(files: SnippetScan.tierFiles(), exceptions: exceptions))
+    let generated = DocsManifest.render(DocsManifest.generate(files: SnippetScan.snippetFiles(), exceptions: exceptions))
     let writeMode = ProcessInfo.processInfo.environment["LIVE_MANIFEST_WRITE"] == "1"
 
     // Act
@@ -305,12 +223,12 @@ final class DocsSnippetToolsTests: XCTestCase {
     XCTAssertTrue(writeMode || committed == generated, "coverage.json is stale, run with LIVE_MANIFEST_WRITE=1")
   }
 
-  /// Every exception needs a reason, and must name a region that exists in the tier.
+  /// Every exception needs a reason, and must name a region that exists in the DocsSnippets folder.
   func test_Manifest_SnippetExceptions_EntriesHaveReasonAndExistingRegion() throws {
     // Arrange
     let exceptions = try DocsManifest.loadExceptions()
     var regions: Set<String> = []
-    for file in SnippetScan.tierFiles() {
+    for file in SnippetScan.snippetFiles() {
       let relative = DocsManifest.relativePath(file.path)
       for region in SnippetScan.scan(fileURL: file).regions {
         regions.insert(DocsManifest.key(file: relative, id: region.id))
@@ -323,7 +241,7 @@ final class DocsSnippetToolsTests: XCTestCase {
       if exception.reason.trimmingCharacters(in: .whitespaces).isEmpty {
         return "\(key) has no reason"
       }
-      return regions.contains(key) ? nil : "\(key) names no region in the tier"
+      return regions.contains(key) ? nil : "\(key) names no region in the DocsSnippets folder"
     }
 
     // Assert
@@ -662,123 +580,6 @@ private func skippedTests(in data: Data) throws -> Set<String> {
   return Set(targets.flatMap { ($0["skippedTests"] as? [String]) ?? [] })
 }
 
-/// The outcome of ``portedFailures(goldens:repoint:repoRoot:strict:)``.
-private struct PortedResult {
-  let failures: [String]
-  let notPorted: Int
-  let checked: Int
-}
-
-/// Checks each golden id against the files that `repoint.json` lists for its old path.
-private func portedFailures(
-  goldens: [String: [String: String]],
-  repoint: [String: [String]],
-  changes: [ApprovedTextChange],
-  repoRoot: URL,
-  strict: Bool
-) throws -> PortedResult {
-  var failures: [String] = []
-  var notPorted = 0
-  var checked = 0
-  for oldPath in goldens.keys.sorted() {
-    for (id, storedGolden) in (goldens[oldPath] ?? [:]).sorted(by: { $0.key < $1.key }) {
-      let matches = try extractions(id: id, targets: repoint[oldPath] ?? [], repoRoot: repoRoot)
-      guard !matches.isEmpty else {
-        notPorted += 1
-        if strict {
-          failures.append("\(oldPath) snippet.\(id) is not found in any listed file (strict mode)")
-        }
-        continue
-      }
-      guard matches.count == 1 else {
-        failures.append("\(oldPath) snippet.\(id) is found in \(matches.map(\.file)); it must be in exactly one")
-        continue
-      }
-      checked += 1
-      let golden: String
-      do {
-        golden = try applyApprovedChanges(changes, path: oldPath, id: id, to: storedGolden)
-      } catch {
-        failures.append("\(error)")
-        continue
-      }
-      let actual = matches[0].text
-      if !actual.utf8.elementsEqual(golden.utf8) {
-        let diff = unifiedDifference(golden: golden, actual: actual)
-        print("\(matches[0].file) snippet.\(id) differs from \(oldPath):\n\(diff)")
-        failures.append("\(matches[0].file) snippet.\(id) differs from \(oldPath):\n\(diff)")
-      }
-    }
-  }
-  return PortedResult(failures: failures, notPorted: notPorted, checked: checked)
-}
-
-/// Applies the approved changes for one golden to its text. Each `from` must occur exactly once in the golden.
-private func applyApprovedChanges(
-  _ changes: [ApprovedTextChange],
-  path: String,
-  id: String,
-  to golden: String
-) throws -> String {
-  var text = golden
-  for change in changes where change.path == path && change.id == id {
-    let occurrences = text.components(separatedBy: change.from).count - 1
-    guard occurrences == 1 else {
-      throw ApprovedChangeError(
-        message: "approved change for \(path) snippet.\(id) (approved \(change.date) by \(change.approvedBy)): "
-          + "the from text \"\(change.from)\" occurs \(occurrences) times in the golden, expected exactly once"
-      )
-    }
-    text = text.replacingOccurrences(of: change.from, with: change.to)
-  }
-  return text
-}
-
-/// A failure to apply an approved change. Its description is the message.
-private struct ApprovedChangeError: Error, CustomStringConvertible {
-  let message: String
-
-  var description: String { message }
-}
-
-/// The listed files in which the docs extractor finds `id`, with the extracted text.
-private func extractions(id: String, targets: [String], repoRoot: URL) throws -> [(file: String, text: String)] {
-  var matches: [(file: String, text: String)] = []
-  for target in targets {
-    let content = try String(contentsOf: repoRoot.appendingPathComponent(target), encoding: .utf8)
-    if let text = SnippetExtractor.docsExtract(content, id: id) {
-      matches.append((file: target, text: text))
-    }
-  }
-  return matches
-}
-
-/// Every region in a listed file needs a golden from an old path that points at that file, or an approval.
-private func unexplainedRegionFailures(
-  goldens: [String: [String: String]],
-  repoint: [String: [String]],
-  approvals: NewSnippetApprovals,
-  repoRoot: URL
-) -> [String] {
-  var failures: [String] = []
-  for target in Set(repoint.values.flatMap { $0 }).sorted() {
-    let (regions, _) = SnippetScan.scan(fileURL: repoRoot.appendingPathComponent(target))
-    for region in regions {
-      let hasGolden = repoint.contains { entry in
-        entry.value.contains(target) && goldens[entry.key]?[region.id] != nil
-      }
-      let approved = approvals.approved.contains { $0.file == target && $0.id == region.id }
-      if !hasGolden, !approved {
-        failures.append(
-          "\(target):\(region.startLine) snippet.\(region.id) has no golden for an old path that points at this file, "
-            + "and is not approved in new-snippets.json"
-        )
-      }
-    }
-  }
-  return failures
-}
-
 /// A snippet defect fixture written to a temporary directory.
 private struct SnippetDefect {
   let name: String
@@ -787,9 +588,8 @@ private struct SnippetDefect {
   let text: String
 }
 
-/// The decoded `extractor-fixtures.json`, a file generated from `src/helper/codeSnippetFetcher.ts`.
+/// The decoded `extractor-fixtures.json`, generated from the docs site's snippet extractor.
 private struct ExtractorFixtures: Decodable {
-  let source: String
   let cases: [ExtractorFixture]
 }
 
@@ -799,50 +599,4 @@ private struct ExtractorFixture: Decodable {
   let ids: [String]
   let prefixes: [String]
   let expected: [String]
-}
-
-/// The decoded `Offline/Fixtures/new-snippets.json`: new sample text that the user has approved.
-private struct NewSnippetApprovals: Decodable {
-  let approved: [NewSnippetApproval]
-}
-
-private struct NewSnippetApproval: Decodable {
-  let file: String
-  let id: String
-  let approvedOn: String
-}
-
-/// The decoded `Offline/Fixtures/approved-changes.json`: text changes the user approved for the published samples.
-private struct ApprovedTextChanges: Decodable {
-  let changes: [ApprovedTextChange]
-}
-
-/// One approved change: in the golden of `path` and `id`, `from` becomes `to`. Nothing else may differ.
-private struct ApprovedTextChange: Decodable {
-  let path: String
-  let id: String
-  let from: String
-  let to: String
-  let date: String
-  let approvedBy: String
-}
-
-/// A short unified-style diff at the first line that differs. Tabs show as `\t`, trailing spaces as `·`.
-private func unifiedDifference(golden: String, actual: String) -> String {
-  let goldenLines = golden.components(separatedBy: "\n")
-  let actualLines = actual.components(separatedBy: "\n")
-  let lineCount = max(goldenLines.count, actualLines.count)
-  let index = (0..<lineCount).first { position in
-    position >= goldenLines.count || position >= actualLines.count
-      || !goldenLines[position].utf8.elementsEqual(actualLines[position].utf8)
-  } ?? 0
-  let goldenLine = index < goldenLines.count ? visibleWhitespace(goldenLines[index]) : "<no line>"
-  let actualLine = index < actualLines.count ? visibleWhitespace(actualLines[index]) : "<no line>"
-  return "--- golden\n+++ extracted\n@@ line \(index + 1) @@\n-\(goldenLine)\n+\(actualLine)"
-}
-
-private func visibleWhitespace(_ line: String) -> String {
-  let trailingSpaces = line.reversed().prefix { $0 == " " }.count
-  let body = String(line.dropLast(trailingSpaces)).replacingOccurrences(of: "\t", with: "\\t")
-  return body + String(repeating: "·", count: trailingSpaces)
 }

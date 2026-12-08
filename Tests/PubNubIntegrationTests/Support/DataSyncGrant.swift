@@ -103,7 +103,7 @@ extension DataSyncGrant {
       "patterns": patterns.mapValues { $0.mapValues { Int($0.rawValue) } },
       "meta": meta
     ]
-    // The authorized user of a v3 grant goes inside `permissions` as `uuid`, as the JavaScript SDK sends it.
+    // The authorized user of a v3 grant goes inside `permissions` as `uuid`.
     if let authorizedUserId {
       permissions["uuid"] = authorizedUserId
     }

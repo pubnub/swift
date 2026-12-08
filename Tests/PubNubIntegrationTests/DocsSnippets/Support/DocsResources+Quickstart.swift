@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the quickstart samples (`docs/getting-started/quickstart.md`, Swift tab).
+  /// Literal names of the quickstart samples (the Swift quickstart on the docs site).
   static let quickstart = DocsResourceSet(
     channels: ["quickstart-channel"],
     // The `userId` placeholder of the initialize sample, listed so the lint accepts it. The janitor clears its metadata.

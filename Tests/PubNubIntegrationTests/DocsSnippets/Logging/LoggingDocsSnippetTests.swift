@@ -17,7 +17,7 @@ import Foundation
 
 import XCTest
 
-/// Live tests for the logging samples in `Snippets/Logging/logging.swift`.
+/// Live tests for the logging samples of the docs.
 ///
 /// The sample writers (`OSLogWriter`, the empty `CustomLogWriter`) do not expose what they receive. Where a sample sets a
 /// custom writer, the test builds a client with the same levels and a recording subclass of that writer, makes one live

@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the presence samples (`Snippets/Presence/presence.swift`).
+  /// Literal names of the presence samples.
   /// The state samples set state for the `myUniqueUserId` user, listed in `userMetadata` only so the lint accepts it
   /// (the janitor clears any metadata of that user, and writes none). `my-unique-uuid` is the user of the where-now sample.
   static let presence = DocsResourceSet(

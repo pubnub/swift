@@ -18,7 +18,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the channel group samples in `Snippets/ChannelGroup/channel-group.swift`.
+/// Live tests for the channel group samples of the docs.
 ///
 /// Each sample prints the result of its request. The test makes the state the sample reads, triggers the sample,
 /// asserts what it printed, and reads the group back from the service. Every group a test touches is removed in a

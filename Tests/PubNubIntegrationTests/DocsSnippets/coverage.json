@@ -1401,7 +1401,7 @@
     "file": "Quickstart/QuickstartDocsSnippetDeclarations.swift",
     "id": "quickstart-initialize",
     "mode": "compile-only",
-    "reason": "the region imports modules, which only compile. QuickstartDocsSnippetTests runs its `pubnub`",
+    "reason": "the region imports modules, which only compile. QuickstartDocsSnippetTests runs its `pubnub` sample live, in its own region.",
     "role": null,
     "test": null
   },

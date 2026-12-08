@@ -10,7 +10,7 @@
 
 import Foundation
 
-/// The keysets the docs snippet tests run against. Each role is its own keyset (see the tier README).
+/// The keysets the docs snippet tests run against. Each role is its own keyset (see AGENTS.md, Docs Snippet Tests).
 enum DocsRole: String, CaseIterable {
   /// No Access Manager. Persistence, Presence, App Context, Files, Stream Controller, Mobile Push
   case open

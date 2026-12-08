@@ -1499,9 +1499,6 @@
 		D0C54F78B00063A5A975C131 /* DocsSnippetToolsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsSnippetToolsTests.swift; sourceTree = "<group>"; };
 		D0C5B110DC8794ADA4D23C38 /* groups.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = groups.json; sourceTree = "<group>"; };
 		D0C550126988A4C24233F2FB /* PubNubDocsSnippets.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = PubNubDocsSnippets.xctestplan; sourceTree = "<group>"; };
-		D0C523C8E934EFB18A0893FD /* repoint.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = repoint.json; sourceTree = "<group>"; };
-		D0C570163BB6D4E54E3FF414 /* goldens.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = goldens.json; sourceTree = "<group>"; };
-		D0C5EDB23E12BECBC905698F /* new-snippets.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "new-snippets.json"; sourceTree = "<group>"; };
 		D0C5F195C89B7AB8AAE26FAC /* SnippetScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetScan.swift; sourceTree = "<group>"; };
 		D0C57C714456799563993935 /* DocsSnippetJanitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsSnippetJanitorTests.swift; sourceTree = "<group>"; };
 		D0C58AB288AB9BCACC28151F /* DocsSnippetPreflightTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsSnippetPreflightTests.swift; sourceTree = "<group>"; };
@@ -1546,7 +1543,6 @@
 		D0C51FDA9D6613A03A0DF254 /* AccessManagerDocsSnippetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessManagerDocsSnippetTests.swift; sourceTree = "<group>"; };
 		D0C513C9901F428679DB54F7 /* DocsResources+AppContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocsResources+AppContext.swift"; sourceTree = "<group>"; };
 		D0C5DCA7ACF8713181AEFE39 /* DocsResources+AccessManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocsResources+AccessManager.swift"; sourceTree = "<group>"; };
-		D0C52308BBDA0D5760DFF442 /* approved-changes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "approved-changes.json"; sourceTree = "<group>"; };
 		D0C5E0ADEC9639680036C162 /* DataSyncEntitiesDocsSnippetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncEntitiesDocsSnippetTests.swift; sourceTree = "<group>"; };
 		D0C5024996164B0C900F1412 /* DataSyncEntitiesDocsSnippetDeclarations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncEntitiesDocsSnippetDeclarations.swift; sourceTree = "<group>"; };
 		D0C59BAFAC2D1B0F7DCE8310 /* DataSyncRelationshipsDocsSnippetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncRelationshipsDocsSnippetTests.swift; sourceTree = "<group>"; };
@@ -3433,7 +3429,6 @@
 				D0C51F9E97F4EE6FC02453A9 /* PubNubDocsSnippets_Info.plist */,
 				D0C53FF08BF1BC378B8055DE /* Offline */,
 				D0C5B110DC8794ADA4D23C38 /* groups.json */,
-				D0C523C8E934EFB18A0893FD /* repoint.json */,
 				D0C583F02F2B6C4EED42AD70 /* Maintenance */,
 				D0C5AB4031F3D72E29940571 /* snippet-exceptions.json */,
 				D0C5617A07EF7AAA87991BC5 /* coverage.json */,
@@ -3511,9 +3506,6 @@
 			isa = PBXGroup;
 			children = (
 				D0C5DDBB0890763746A2A123 /* extractor-fixtures.json */,
-				D0C570163BB6D4E54E3FF414 /* goldens.json */,
-				D0C5EDB23E12BECBC905698F /* new-snippets.json */,
-				D0C52308BBDA0D5760DFF442 /* approved-changes.json */,
 			);
 			path = Fixtures;
 			sourceTree = "<group>";

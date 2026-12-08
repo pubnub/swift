@@ -10,11 +10,11 @@
 
 import Foundation
 
-/// The coverage manifest, `DocsSnippets/coverage.json`: one generated record per region of the tier.
+/// The coverage manifest, `DocsSnippets/coverage.json`: one generated record per region of the DocsSnippets folder.
 ///
 /// Keys are `<file>#<id>`, with `file` relative to the DocsSnippets folder. The docs check reads the same keys.
 enum DocsManifest {
-  /// One region of the tier.
+  /// One region of the DocsSnippets folder.
   struct Entry: Equatable {
     let file: String
     let id: String

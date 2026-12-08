@@ -239,7 +239,7 @@ enum LiteralSearch {
   }
 }
 
-/// One tier file, read once. `code` is each line with comments removed and string contents blanked.
+/// One docs snippet test file, read once. `code` is each line with comments removed and string contents blanked.
 /// `depth` is the brace depth at the start of each line, so the lint can find the blocks around a line.
 struct LintSource {
   let path: String
@@ -386,27 +386,27 @@ struct LintSource {
   }
 }
 
-/// The marker lint over the DocsSnippets tier. Static checks only: no keys and no network.
+/// The marker lint over the DocsSnippets folder. Static checks only: no keys and no network.
 ///
 /// Errors (fail the test):
 /// - L1 placement: a region sits in a `test_` method of an XCTestCase subclass, or at file scope in a
 ///   `*DocsSnippetDeclarations.swift` file. The one exception is a compile-only `import` region in a
 ///   `*DocsSnippetTests.swift` file.
-/// - L2 an assertion call follows `snippet.end` in the same test (R13). Escape: `// lint: asserted-via <helper>`.
+/// - L2 an assertion call follows `snippet.end` in the same test. Escape: `// lint: asserted-via <helper>`.
 /// - L3 a file-scope region is followed by `// lint: used-by <test>` (a test in the same folder that mentions a
 ///   declared name) or `// lint: compile-only <reason>`. `import` regions are compile-only.
-/// - L4 no test code in the visible text (R12).
-/// - L5 no `try?` or `catch` unless the id is in ``errorHandlingIds`` (R12).
-/// - L6 no `return` that belongs to the test, so it cannot skip the assertions (H3).
-/// - L7 no `XCTSkip` in a tier file, and no region in a method that XCTest does not run (H4). Escape: a
+/// - L4 no test code in the visible text.
+/// - L5 no `try?` or `catch` unless the id is in ``errorHandlingIds``.
+/// - L6 no `return` that belongs to the test, so it cannot skip the assertions.
+/// - L7 no `XCTSkip` in a docs snippet test file, and no region in a method that XCTest does not run. Escape: a
 ///   `// lint: compile-only <reason>` line directly above that method (a `///` doc comment may sit in between).
-/// - L8 every literal resource name (R7) is a literal in `Support/DocsResources*.swift`.
+/// - L8 every literal resource name is a literal in `Support/DocsResources*.swift`.
 /// - S   the scanner's own marker problems.
 ///
 /// Warnings: W1, a test method whose name does not contain the ids it holds.
 /// Notes: an allowed error-handling id, and an `asserted-via` escape.
 enum LintMarkers {
-  /// Ids whose published golden text already contains `catch` or `try?`. The published text stays as it is.
+  /// Ids whose published sample text already contains `catch` or `try?`. The published text stays as it is.
   static let errorHandlingIds: Set<String> = [
     "download-file",
     "generate-file-download-url",
@@ -440,7 +440,7 @@ enum LintMarkers {
     "XCTAssert", "XCTFail", "XCTUnwrap", "docsAssertRecorded", "docsEventually", "docsSettled", "wait(for:"
   ]
 
-  /// Lints `files`, the tier, against `resourceLiterals`, the literal names the resource lists contain.
+  /// Lints `files`, the docs snippet test files, against `resourceLiterals`, the literal names the resource lists contain.
   /// Returns every finding, sorted by file and line.
   static func lint(files: [URL], resourceLiterals: Set<String>) -> [LintFinding] {
     let parsed = files.map { ParsedFile(url: $0) }
@@ -454,7 +454,7 @@ enum LintMarkers {
     return findings.sorted { ($0.file, $0.line) < ($1.file, $1.line) }
   }
 
-  /// The literal names in `Support/DocsResources*.swift`, the lists the janitor cleans (R7).
+  /// The literal names in `Support/DocsResources*.swift`, the lists the janitor cleans.
   static func resourceLiterals() -> Set<String> {
     let support = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent()
@@ -475,7 +475,7 @@ private func regionLines(marker: Int, end: Int) -> Range<Int> {
   (marker + 1)..<max(marker + 1, end)
 }
 
-/// One tier file with its scan result.
+/// One docs snippet test file with its scan result.
 private struct ParsedFile {
   let source: LintSource
   let regions: [SnippetRegion]
@@ -489,7 +489,7 @@ private struct ParsedFile {
   }
 }
 
-/// Checks the regions of one file. `peers` holds every tier file, for `used-by` lookups.
+/// Checks the regions of one file. `peers` holds every docs snippet test file, for `used-by` lookups.
 private struct RegionLinter {
   let source: LintSource
   let peers: [LintSource]
@@ -510,7 +510,7 @@ private struct RegionLinter {
       check(region)
     }
     for (index, line) in source.lines.enumerated() where line.contains("XCTSkip") {
-      add(.error, "L7", index + 1, "XCTSkip in a tier file: a skipped test proves nothing (H4)")
+      add(.error, "L7", index + 1, "XCTSkip in a docs snippet test file: a skipped test proves nothing")
     }
   }
 
@@ -613,7 +613,7 @@ private struct RegionLinter {
     checkReturns(region, marker: marker, end: end)
     guard name.hasPrefix("test_") else {
       if source.compileOnlyReason(aboveFunctionOf: marker) == nil {
-        add(.error, "L7", region.startLine, "snippet.\(region.id) is in \(name), which XCTest does not run (H4)")
+        add(.error, "L7", region.startLine, "snippet.\(region.id) is in \(name), which XCTest does not run")
       }
       return
     }
@@ -638,7 +638,7 @@ private struct RegionLinter {
     guard !asserted else {
       return
     }
-    add(.error, "L2", region.endLine, "no assertion after snippet.\(region.id) in \(name) (R13)")
+    add(.error, "L2", region.endLine, "no assertion after snippet.\(region.id) in \(name)")
   }
 
   /// W1: the test name should carry the ids it holds, so `--filter` finds them.
@@ -658,7 +658,7 @@ private struct RegionLinter {
       guard isInsideClosure(index, marker: marker) == false else {
         continue
       }
-      add(.error, "L6", index + 1, "return in snippet.\(region.id) belongs to the test and can skip its assertions (H3)")
+      add(.error, "L6", index + 1, "return in snippet.\(region.id) belongs to the test and can skip its assertions")
     }
   }
 
@@ -689,7 +689,7 @@ private struct RegionLinter {
       guard let token = LintMarkers.testOnlyTokens.first(where: { source.lines[index].contains($0) }) else {
         continue
       }
-      add(.error, "L4", index + 1, "test code `\(token)` in the visible text of snippet.\(region.id) (R12)")
+      add(.error, "L4", index + 1, "test code `\(token)` in the visible text of snippet.\(region.id)")
     }
   }
 
@@ -703,7 +703,7 @@ private struct RegionLinter {
       if LintMarkers.errorHandlingIds.contains(region.id) {
         add(.note, "L5", index + 1, "snippet.\(region.id) handles an error: \(LintMarkers.errorHandlingReason)")
       } else {
-        add(.error, "L5", index + 1, "snippet.\(region.id) swallows an error (try? or catch) in visible text (R12)")
+        add(.error, "L5", index + 1, "snippet.\(region.id) swallows an error (try? or catch) in visible text")
       }
     }
   }
@@ -720,7 +720,7 @@ private struct RegionLinter {
     }
     for (literal, offset) in LiteralSearch.labelledLiterals(in: joined) where !literals.contains(literal) {
       let index = lines.lowerBound + (starts.lastIndex { $0 <= offset } ?? 0)
-      add(.error, "L8", index + 1, "literal \"\(literal)\" is not listed in Support/DocsResources*.swift (R7)")
+      add(.error, "L8", index + 1, "literal \"\(literal)\" is not listed in Support/DocsResources*.swift")
     }
   }
 }

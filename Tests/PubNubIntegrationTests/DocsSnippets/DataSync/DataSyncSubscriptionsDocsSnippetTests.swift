@@ -12,10 +12,10 @@ import Foundation
 import PubNubSDK
 import XCTest
 
-/// Live tests for the Data Sync subscription samples in `Snippets/SubscribeNew/subscriptions.swift`.
+/// Live tests for the Data Sync subscription samples of the docs.
 ///
 /// An entity's base channel is its id. A projection channel is `__<projection>__<id>`, derived in
-/// `Sources/PubNub/Subscribe/API/EntityHandles.swift` (`makeProjectionSubscription`, line 165). The samples only
+/// `Sources/PubNub/Subscribe/API/EntityHandles.swift` (`makeProjectionSubscription`). The samples only
 /// subscribe and print, so each test checks the derived channel names it subscribed to and, where the sample prints
 /// an event, triggers one from outside the markers and asserts the printed line.
 final class DataSyncSubscriptionsDocsSnippetTests: XCTestCase {

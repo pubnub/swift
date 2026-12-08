@@ -11,11 +11,11 @@
 import Foundation
 import XCTest
 
-/// The docs side of the tier. Needs a docs checkout (`DOCS_REPO`), so it is not in the offline group.
+/// The docs side of the DocsSnippets folder. Needs a docs checkout (`DOCS_REPO`), so it is not in the offline group.
 final class DocsSnippetDocsCheckTests: XCTestCase {
-  /// Every Swift embed in the docs must map to a covered tier region. The table is printed on every run.
-  /// An old `Snippets/` path is resolved through `repoint.json`. A NOT COVERED or ambiguous embed, or a non-master ref,
-  /// fails the test only when `DOCS_CHECK_STRICT=1`.
+  /// Every Swift embed in the docs must map to a covered region of the DocsSnippets folder. The table is printed on
+  /// every run. An embed outside that folder, a NOT COVERED embed, or a non-master ref fails the test only when
+  /// `DOCS_CHECK_STRICT=1`.
   func test_DocsCheck_EveryEmbed_IsCovered() throws {
     // Arrange
     let environment = ProcessInfo.processInfo.environment
@@ -30,10 +30,9 @@ final class DocsSnippetDocsCheckTests: XCTestCase {
       return
     }
     let coverage = try DocsManifest.loadCoverage()
-    let repoint = try DocsCheck.loadRepoint()
 
     // Act
-    let report = try DocsCheck.run(docsRoot: docsRoot, coverage: coverage, repoint: repoint)
+    let report = try DocsCheck.run(docsRoot: docsRoot, coverage: coverage)
 
     // Assert
     print(report.summary)
@@ -44,9 +43,9 @@ final class DocsSnippetDocsCheckTests: XCTestCase {
           + report.notCovered.keys.map(\.label).sorted().joined(separator: ", ")
       )
       XCTAssertTrue(
-        report.ambiguous.isEmpty,
-        "\(report.ambiguous.count) docs embeds are ambiguous: "
-          + report.ambiguous.keys.map(\.label).sorted().joined(separator: ", ")
+        report.outside.isEmpty,
+        "\(report.outside.count) docs embeds are outside the docs snippet tests: "
+          + report.outside.keys.map(\.label).sorted().joined(separator: ", ")
       )
       XCTAssertTrue(report.wrongRefs.isEmpty, "\(report.wrongRefs.count) docs embeds do not point at refs/heads/master")
     }

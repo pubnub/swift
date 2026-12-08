@@ -20,7 +20,7 @@ import Foundation
 
 import XCTest
 
-/// Live tests for the message action samples in `Snippets/MessageActions/message-actions.swift`.
+/// Live tests for the message action samples of the docs.
 ///
 /// Each test adds or reads reactions on `my_channel` and asserts what the sample printed and what the service holds.
 final class MessageActionsDocsSnippetTests: XCTestCase {

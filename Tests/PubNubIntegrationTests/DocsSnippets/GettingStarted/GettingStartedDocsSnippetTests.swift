@@ -18,7 +18,7 @@ import PubNubSDK
 
 import XCTest
 
-/// Live tests for the getting started samples in `Snippets/PubNub/pubnub.swift`.
+/// Live tests for the getting started samples of the docs.
 ///
 /// The connection status sample only prints the state it receives, so the test subscribes on the open keyset and asserts
 /// the printed status. The unsubscribe sample is asserted on the empty subscription state it leaves.

@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the DataSync user, channel and membership samples (`Snippets/DataSync/data-sync-*.swift`).
+  /// Literal names of the DataSync user, channel and membership samples.
   static let dataSyncUsers = DocsResourceSet(
     dataSyncUsers: ["alice", "bob"],
     dataSyncChannels: ["general", "random"],

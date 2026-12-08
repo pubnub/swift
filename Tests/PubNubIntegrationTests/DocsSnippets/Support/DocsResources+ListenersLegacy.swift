@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the listener and unsubscribe samples (`Snippets/ListenersOld/listeners-old.swift`).
+  /// Literal names of the listener and unsubscribe samples.
   /// The unsubscribe sample passes `my_channel`, `my_channel-2` and `my_channel-3` as channel groups.
   static let listenersLegacy = DocsResourceSet(
     channels: ["my_channel", "my_channel-2", "my_channel-3"],

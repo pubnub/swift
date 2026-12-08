@@ -9,7 +9,13 @@
 //
 
 import Foundation
+
+// snippet.import
 import PubNubSDK
+
+// snippet.end
+// lint: compile-only the sample's import, compiled with the test target
+
 import XCTest
 
 /// Live tests for the legacy subscribe samples in `Snippets/SubscribeOld/subscribe-unsubscribe-old.swift`.

@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the publish samples (`Snippets/Publish/publish.swift` on `origin/master`).
+  /// Literal names of the publish samples (`Snippets/Publish/publish.swift`, now removed).
   static let publish = DocsResourceSet(
     channels: ["my-channel", "my_channel"],
     // The `userId` of the pubnub sample, listed so the lint accepts it. The janitor clears any metadata of that user.

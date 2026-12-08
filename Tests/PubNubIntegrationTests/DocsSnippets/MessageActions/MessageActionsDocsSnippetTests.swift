@@ -11,8 +11,13 @@
 // Sample text has long print lines that must stay byte-identical, so line_length is off for this file.
 // swiftlint:disable line_length
 
-import Foundation
+// snippet.import
 import PubNubSDK
+import Foundation
+
+// snippet.end
+// lint: compile-only the sample's import, compiled with the test target
+
 import XCTest
 
 /// Live tests for the message action samples in `Snippets/MessageActions/message-actions.swift`.

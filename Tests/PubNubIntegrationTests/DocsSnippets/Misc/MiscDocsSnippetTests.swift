@@ -8,8 +8,13 @@
 //  LICENSE file in the root directory of this source tree.
 //
 
-import Foundation
+// snippet.import
 import PubNubSDK
+import Foundation
+
+// snippet.end
+// lint: compile-only the sample's import, compiled with the test target
+
 import XCTest
 
 /// Live tests for the misc samples in `Snippets/Misc/misc.swift`.

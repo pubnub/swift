@@ -1,18 +1,14 @@
 {
   "Snippets/AccessManager/access-manager.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/AccessManager/AccessManagerDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/AccessManager/AccessManagerDocsSnippetTests.swift"
   ],
   "Snippets/AppContext/app-context.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/AppContext/AppContextDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/AppContext/AppContextDocsSnippetTests.swift"
   ],
   "Snippets/ChannelGroup/channel-group.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/ChannelGroups/ChannelGroupsDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/ChannelGroups/ChannelGroupsDocsSnippetTests.swift"
   ],
   "Snippets/Configuration/configuration.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/Configuration/ConfigurationDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/Configuration/ConfigurationDocsSnippetTests.swift"
   ],
   "Snippets/DataSync/data-sync-channels.swift": [
@@ -39,15 +35,12 @@
     "Tests/PubNubIntegrationTests/DocsSnippets/Entities/EntitiesDocsSnippetTests.swift"
   ],
   "Snippets/Files/files.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/FileSharing/FileSharingDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/FileSharing/FileSharingDocsSnippetTests.swift"
   ],
   "Snippets/History/history.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/MessagePersistence/MessagePersistenceDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/MessagePersistence/MessagePersistenceDocsSnippetTests.swift"
   ],
   "Snippets/ListenersOld/listeners-old.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/SubscribeLegacy/ListenersLegacyDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift"
   ],
   "Snippets/Logging/logging.swift": [
@@ -55,7 +48,6 @@
     "Tests/PubNubIntegrationTests/DocsSnippets/Logging/LoggingDocsSnippetTests.swift"
   ],
   "Snippets/MessageActions/message-actions.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/MessageActions/MessageActionsDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/MessageActions/MessageActionsDocsSnippetTests.swift"
   ],
   "Snippets/Misc/misc.swift": [
@@ -63,28 +55,22 @@
     "Tests/PubNubIntegrationTests/DocsSnippets/Misc/MiscDocsSnippetTests.swift"
   ],
   "Snippets/Presence/presence.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/Presence/PresenceDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/Presence/PresenceDocsSnippetTests.swift"
   ],
   "Snippets/PubNub/pubnub.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/GettingStarted/GettingStartedDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/GettingStarted/GettingStartedDocsSnippetTests.swift"
   ],
   "Snippets/Publish/publish.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/Publish/PublishDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/Publish/PublishDocsSnippetTests.swift"
   ],
   "Snippets/Push/push-notifications.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/MobilePush/MobilePushDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/MobilePush/MobilePushDocsSnippetTests.swift"
   ],
   "Snippets/SubscribeNew/subscriptions.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/Subscribe/SubscribeDocsSnippetTests.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/DataSync/DataSyncSubscriptionsDocsSnippetTests.swift"
   ],
   "Snippets/SubscribeOld/subscribe-unsubscribe-old.swift": [
-    "Tests/PubNubIntegrationTests/DocsSnippets/SubscribeLegacy/SubscribeLegacyDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift"
   ],
   "Snippets/Quickstart/quickstart.swift": [

@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the configuration samples (`Snippets/Configuration/configuration.swift` on `origin/master`).
+  /// Literal names of the configuration samples (`Snippets/Configuration/configuration.swift`, now removed).
   static let configuration = DocsResourceSet(
     channels: ["configuration-aes-channel", "configuration-legacy-channel"]
   )

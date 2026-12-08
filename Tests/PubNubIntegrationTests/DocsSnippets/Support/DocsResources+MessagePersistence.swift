@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the history samples (`Snippets/History/history.swift` on `origin/master`).
+  /// Literal names of the history samples (`Snippets/History/history.swift`, now removed).
   static let messagePersistence = DocsResourceSet(
     channels: ["my_channel", "channelSwift", "otherChannel", "myChannel", "other_channel", "their_channel"]
   )

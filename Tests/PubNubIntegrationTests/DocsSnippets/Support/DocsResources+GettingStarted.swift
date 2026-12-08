@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the getting started samples (`Snippets/PubNub/pubnub.swift` on `origin/master`).
+  /// Literal names of the getting started samples (`Snippets/PubNub/pubnub.swift`, now removed).
   static let gettingStarted = DocsResourceSet(
     channels: ["getting-started-channel"],
     channelGroups: ["getting-started-group"]

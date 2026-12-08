@@ -1,6 +1,6 @@
 {
-  "AccessManager/AccessManagerDocsSnippetDeclarations.swift#import": {
-    "file": "AccessManager/AccessManagerDocsSnippetDeclarations.swift",
+  "AccessManager/AccessManagerDocsSnippetTests.swift#import": {
+    "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
     "id": "import",
     "mode": "compile-only",
     "reason": "the sample's import, compiled with the test target",
@@ -34,14 +34,6 @@
     "mode": "live",
     "role": "datasync",
     "test": "test_SetToken_GrantedToken_DataSyncReadSucceedsWithTheToken"
-  },
-  "AppContext/AppContextDocsSnippetDeclarations.swift#import": {
-    "file": "AppContext/AppContextDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "AppContext/AppContextDocsSnippetTests.swift#all-channel-metadata": {
     "file": "AppContext/AppContextDocsSnippetTests.swift",
@@ -91,6 +83,14 @@
     "mode": "live",
     "role": "open",
     "test": "test_FetchUserMetadata_SeededUser_ReturnsTheMetadata"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#import": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "AppContext/AppContextDocsSnippetTests.swift#pubnub": {
     "file": "AppContext/AppContextDocsSnippetTests.swift",
@@ -162,20 +162,20 @@
     "role": "open",
     "test": "test_UpdateExistingChannelMetadata_ChangedFields_StoresNameAndCustomField"
   },
-  "ChannelGroups/ChannelGroupsDocsSnippetDeclarations.swift#import": {
-    "file": "ChannelGroups/ChannelGroupsDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#add-channels": {
     "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
     "id": "add-channels",
     "mode": "live",
     "role": "open",
     "test": "test_AddChannels_TwoChannels_AddsThemToGroup"
+  },
+  "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#import": {
+    "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "ChannelGroups/ChannelGroupsDocsSnippetTests.swift#list-channel-groups": {
     "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
@@ -211,14 +211,6 @@
     "mode": "live",
     "role": "open",
     "test": "test_RemoveChannels_TwoChannels_RemovesThemFromGroup"
-  },
-  "Configuration/ConfigurationDocsSnippetDeclarations.swift#import": {
-    "file": "Configuration/ConfigurationDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "Configuration/ConfigurationDocsSnippetTests.swift#automatic-retry": {
     "file": "Configuration/ConfigurationDocsSnippetTests.swift",
@@ -262,6 +254,14 @@
     "role": "open",
     "test": "test_FilterExpression_SetExpression_ReportsFilterExpression"
   },
+  "Configuration/ConfigurationDocsSnippetTests.swift#import": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "Configuration/ConfigurationDocsSnippetTests.swift#legacy-crypto-module": {
     "file": "Configuration/ConfigurationDocsSnippetTests.swift",
     "id": "legacy-crypto-module",
@@ -275,14 +275,6 @@
     "mode": "live",
     "role": "datasync",
     "test": "test_CreateChannel_PublicType_StoresTheDetails"
-  },
-  "DataSync/DataSyncChannelsDocsSnippetDeclarations.swift#import": {
-    "file": "DataSync/DataSyncChannelsDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#create-channel": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
@@ -326,6 +318,14 @@
     "role": "datasync",
     "test": "test_GetChannelsPagination_SeededChannels_PrintsEveryChannel"
   },
+  "DataSync/DataSyncChannelsDocsSnippetTests.swift#import": {
+    "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#pubnub": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
     "id": "pubnub",
@@ -360,14 +360,6 @@
     "mode": "live",
     "role": "datasync",
     "test": "test_CreateEntity_CourseClass_CreatesEntity"
-  },
-  "DataSync/DataSyncEntitiesDocsSnippetDeclarations.swift#import": {
-    "file": "DataSync/DataSyncEntitiesDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "DataSync/DataSyncEntitiesDocsSnippetTests.swift#create-entity": {
     "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
@@ -411,6 +403,14 @@
     "role": "datasync",
     "test": "test_GetEntity_StoredPayload_PrintsDecodedDetails"
   },
+  "DataSync/DataSyncEntitiesDocsSnippetTests.swift#import": {
+    "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "DataSync/DataSyncEntitiesDocsSnippetTests.swift#pubnub": {
     "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
     "id": "pubnub",
@@ -445,14 +445,6 @@
     "mode": "live",
     "role": "datasync",
     "test": "test_UpdateEntityMultipleOperations_FetchedEtag_PatchesEveryOperation"
-  },
-  "DataSync/DataSyncMembershipsDocsSnippetDeclarations.swift#import": {
-    "file": "DataSync/DataSyncMembershipsDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "DataSync/DataSyncMembershipsDocsSnippetDeclarations.swift#membership-payload": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetDeclarations.swift",
@@ -510,6 +502,14 @@
     "role": "datasync",
     "test": "test_GetUserMemberships_SeededMembership_PrintsTheChannelsOfAlice"
   },
+  "DataSync/DataSyncMembershipsDocsSnippetTests.swift#import": {
+    "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#pubnub": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
     "id": "pubnub",
@@ -537,14 +537,6 @@
     "mode": "live",
     "role": "datasync",
     "test": "test_UpdateMembership_FetchedEtag_PromotesToModerator"
-  },
-  "DataSync/DataSyncRelationshipsDocsSnippetDeclarations.swift#import": {
-    "file": "DataSync/DataSyncRelationshipsDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "DataSync/DataSyncRelationshipsDocsSnippetDeclarations.swift#relationship-payload": {
     "file": "DataSync/DataSyncRelationshipsDocsSnippetDeclarations.swift",
@@ -609,6 +601,14 @@
     "role": "datasync",
     "test": "test_GetRelationshipsPagination_EnrollmentClass_PrintsEachPage"
   },
+  "DataSync/DataSyncRelationshipsDocsSnippetTests.swift#import": {
+    "file": "DataSync/DataSyncRelationshipsDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "DataSync/DataSyncRelationshipsDocsSnippetTests.swift#pubnub": {
     "file": "DataSync/DataSyncRelationshipsDocsSnippetTests.swift",
     "id": "pubnub",
@@ -665,14 +665,6 @@
     "role": "datasync",
     "test": "test_OnDataSync_MatchStatsCreated_PrintsEntityCreated"
   },
-  "DataSync/DataSyncUsersDocsSnippetDeclarations.swift#import": {
-    "file": "DataSync/DataSyncUsersDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "DataSync/DataSyncUsersDocsSnippetDeclarations.swift#user-payload": {
     "file": "DataSync/DataSyncUsersDocsSnippetDeclarations.swift",
     "id": "user-payload",
@@ -721,6 +713,14 @@
     "mode": "live",
     "role": "datasync",
     "test": "test_GetUsersPagination_SeededUsers_PrintsEveryUser"
+  },
+  "DataSync/DataSyncUsersDocsSnippetTests.swift#import": {
+    "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "DataSync/DataSyncUsersDocsSnippetTests.swift#pubnub": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
@@ -806,14 +806,6 @@
     "role": "open",
     "test": "test_UserMetadataEntity_UserMetadataId_ReferencesTheMetadata"
   },
-  "FileSharing/FileSharingDocsSnippetDeclarations.swift#import": {
-    "file": "FileSharing/FileSharingDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "FileSharing/FileSharingDocsSnippetTests.swift#download-file": {
     "file": "FileSharing/FileSharingDocsSnippetTests.swift",
     "id": "download-file",
@@ -842,6 +834,14 @@
     "mode": "live",
     "role": "open",
     "test": "test_GenerateFileDownloadURL_NamedFile_ReturnsDownloadPath"
+  },
+  "FileSharing/FileSharingDocsSnippetTests.swift#import": {
+    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "FileSharing/FileSharingDocsSnippetTests.swift#list-files": {
     "file": "FileSharing/FileSharingDocsSnippetTests.swift",
@@ -878,20 +878,20 @@
     "role": "open",
     "test": "test_SendFile_LocalTextFile_UploadsFileWithContentLength"
   },
-  "GettingStarted/GettingStartedDocsSnippetDeclarations.swift#import": {
-    "file": "GettingStarted/GettingStartedDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "GettingStarted/GettingStartedDocsSnippetTests.swift#connection-status": {
     "file": "GettingStarted/GettingStartedDocsSnippetTests.swift",
     "id": "connection-status",
     "mode": "live",
     "role": "open",
     "test": "test_ConnectionStatus_Subscription_PrintsConnectedStatus"
+  },
+  "GettingStarted/GettingStartedDocsSnippetTests.swift#import": {
+    "file": "GettingStarted/GettingStartedDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "GettingStarted/GettingStartedDocsSnippetTests.swift#pubnub": {
     "file": "GettingStarted/GettingStartedDocsSnippetTests.swift",
@@ -913,14 +913,6 @@
     "mode": "live",
     "role": "open",
     "test": "test_CustomLogWriterUsage_CustomWriter_ReceivesSDKLogLines"
-  },
-  "Logging/LoggingDocsSnippetDeclarations.swift#import": {
-    "file": "Logging/LoggingDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "Logging/LoggingDocsSnippetTests.swift#combined-log-writers": {
     "file": "Logging/LoggingDocsSnippetTests.swift",
@@ -950,6 +942,14 @@
     "role": "open",
     "test": "test_DisableLogging_LogLevelSetToEmpty_ReportsNoLogLevel"
   },
+  "Logging/LoggingDocsSnippetTests.swift#import": {
+    "file": "Logging/LoggingDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "Logging/LoggingDocsSnippetTests.swift#log-levels-all": {
     "file": "Logging/LoggingDocsSnippetTests.swift",
     "id": "log-levels-all",
@@ -978,14 +978,6 @@
     "role": "open",
     "test": "test_OsLogWriter_AllLevelsWithOSLogWriter_ReportsLogLevelAll"
   },
-  "MessageActions/MessageActionsDocsSnippetDeclarations.swift#import": {
-    "file": "MessageActions/MessageActionsDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "MessageActions/MessageActionsDocsSnippetTests.swift#add-message-action": {
     "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
     "id": "add-message-action",
@@ -1000,6 +992,14 @@
     "role": "open",
     "test": "test_FetchMessageActions_ReactionOnMessage_PrintsActions"
   },
+  "MessageActions/MessageActionsDocsSnippetTests.swift#import": {
+    "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "MessageActions/MessageActionsDocsSnippetTests.swift#pubnub": {
     "file": "MessageActions/MessageActionsDocsSnippetTests.swift",
     "id": "pubnub",
@@ -1013,14 +1013,6 @@
     "mode": "live",
     "role": "open",
     "test": "test_RemoveMessageAction_PublishedMessageReaction_RemovesAction"
-  },
-  "MessagePersistence/MessagePersistenceDocsSnippetDeclarations.swift#import": {
-    "file": "MessagePersistence/MessagePersistenceDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#delete-message-history": {
     "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
@@ -1078,6 +1070,14 @@
     "role": "open",
     "test": "test_FetchMessageHistoryStart_OlderThanStart_ExcludesNewerMessage"
   },
+  "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#import": {
+    "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "MessagePersistence/MessagePersistenceDocsSnippetTests.swift#message-counts": {
     "file": "MessagePersistence/MessagePersistenceDocsSnippetTests.swift",
     "id": "message-counts",
@@ -1120,8 +1120,8 @@
     "role": null,
     "test": "test_EncryptData_SampleFunction_RoundTripsMessage"
   },
-  "Misc/MiscDocsSnippetDeclarations.swift#import": {
-    "file": "Misc/MiscDocsSnippetDeclarations.swift",
+  "Misc/MiscDocsSnippetTests.swift#import": {
+    "file": "Misc/MiscDocsSnippetTests.swift",
     "id": "import",
     "mode": "compile-only",
     "reason": "the sample's import, compiled with the test target",
@@ -1156,14 +1156,6 @@
     "role": "open",
     "test": "test_Time_SampleCallback_PrintsServerTime"
   },
-  "MobilePush/MobilePushDocsSnippetDeclarations.swift#import": {
-    "file": "MobilePush/MobilePushDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "MobilePush/MobilePushDocsSnippetTests.swift#add-apns-devices-on-channels": {
     "file": "MobilePush/MobilePushDocsSnippetTests.swift",
     "id": "add-apns-devices-on-channels",
@@ -1177,6 +1169,14 @@
     "mode": "live",
     "role": "open",
     "test": "test_AddPushChannelRegistrations_ChannelSwift_EnablesPushOnChannel"
+  },
+  "MobilePush/MobilePushDocsSnippetTests.swift#import": {
+    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "MobilePush/MobilePushDocsSnippetTests.swift#list-apns-push-channel-registrations": {
     "file": "MobilePush/MobilePushDocsSnippetTests.swift",
@@ -1227,14 +1227,6 @@
     "role": "open",
     "test": "test_RemovePushChannelRegistrations_EnabledChannel_DisablesPushOnChannel"
   },
-  "Presence/PresenceDocsSnippetDeclarations.swift#import": {
-    "file": "Presence/PresenceDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "Presence/PresenceDocsSnippetTests.swift#get-presence-state": {
     "file": "Presence/PresenceDocsSnippetTests.swift",
     "id": "get-presence-state",
@@ -1277,6 +1269,14 @@
     "role": "open",
     "test": "test_HereNowChannelGroups_GroupWithSubscriber_PrintsChannelsOfTheGroup"
   },
+  "Presence/PresenceDocsSnippetTests.swift#import": {
+    "file": "Presence/PresenceDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
+  },
   "Presence/PresenceDocsSnippetTests.swift#pubnub": {
     "file": "Presence/PresenceDocsSnippetTests.swift",
     "id": "pubnub",
@@ -1297,14 +1297,6 @@
     "mode": "live",
     "role": "open",
     "test": "test_WhereNow_SubscriberOnChannel_PrintsChannelsOfTheUser"
-  },
-  "Publish/PublishDocsSnippetDeclarations.swift#import": {
-    "file": "Publish/PublishDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
   },
   "Publish/PublishDocsSnippetTests.swift#custom-type-custom-message": {
     "file": "Publish/PublishDocsSnippetTests.swift",
@@ -1333,6 +1325,14 @@
     "mode": "live",
     "role": "open",
     "test": "test_Fire_TextMessage_ReturnsTimetokenToTheSample"
+  },
+  "Publish/PublishDocsSnippetTests.swift#import": {
+    "file": "Publish/PublishDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "Publish/PublishDocsSnippetTests.swift#publish": {
     "file": "Publish/PublishDocsSnippetTests.swift",
@@ -1427,14 +1427,6 @@
     "role": "open",
     "test": "test_QuickstartPublishAndQuickstartSubscribe_ConnectedSubscriber_PrintsReceivedMessage"
   },
-  "Subscribe/SubscribeDocsSnippetDeclarations.swift#import": {
-    "file": "Subscribe/SubscribeDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "Subscribe/SubscribeDocsSnippetTests.swift#basic-usage": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",
     "id": "basic-usage",
@@ -1448,6 +1440,14 @@
     "mode": "live",
     "role": "open",
     "test": "test_Clone_SubscriptionAndSetClones_SubscribeToSameTargets"
+  },
+  "Subscribe/SubscribeDocsSnippetTests.swift#import": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "Subscribe/SubscribeDocsSnippetTests.swift#on-app-context": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",
@@ -1526,14 +1526,6 @@
     "role": "open",
     "test": "test_Unsubscribe_SubscriptionAndSet_LeavesNothingSubscribed"
   },
-  "SubscribeLegacy/ListenersLegacyDocsSnippetDeclarations.swift#import": {
-    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetDeclarations.swift",
-    "id": "import",
-    "mode": "compile-only",
-    "reason": "the sample's import, compiled with the test target",
-    "role": null,
-    "test": null
-  },
   "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#add-listener": {
     "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
     "id": "add-listener",
@@ -1568,6 +1560,14 @@
     "mode": "live",
     "role": "open",
     "test": "test_DidReceiveSubscription_ReplacedHandler_ReceivesPublishedMessage"
+  },
+  "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#import": {
+    "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the sample's import, compiled with the test target",
+    "role": null,
+    "test": null
   },
   "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift#pubnub": {
     "file": "SubscribeLegacy/ListenersLegacyDocsSnippetTests.swift",
@@ -1611,8 +1611,8 @@
     "role": "open",
     "test": "test_Unsubscribe_ThreeChannels_RemovesEachChannel"
   },
-  "SubscribeLegacy/SubscribeLegacyDocsSnippetDeclarations.swift#import": {
-    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetDeclarations.swift",
+  "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift#import": {
+    "file": "SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift",
     "id": "import",
     "mode": "compile-only",
     "reason": "the sample's import, compiled with the test target",

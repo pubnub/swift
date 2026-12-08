@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the App Context samples (`Snippets/AppContext/app-context.swift` on `origin/master`).
+  /// Literal names of the App Context samples (`Snippets/AppContext/app-context.swift`, now removed).
   static let appContext = DocsResourceSet(
     userMetadata: ["some-id", "some-user-id", "someUserId", "my_user"],
     channelMetadata: ["some-channel-id", "yourChannelMetadataId", "my_channel", "my_channel_2", "my_channel_id"],

@@ -11,7 +11,7 @@
 import Foundation
 
 extension DocsResources {
-  /// Literal names of the Access Manager samples (`Snippets/AccessManager/access-manager.swift` on `origin/master`).
+  /// Literal names of the Access Manager samples (`Snippets/AccessManager/access-manager.swift`, now removed).
   static let accessManager = DocsResourceSet(
     channels: ["access-manager-channel"]
   )

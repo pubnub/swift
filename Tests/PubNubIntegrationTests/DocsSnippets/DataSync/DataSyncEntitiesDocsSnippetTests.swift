@@ -9,7 +9,13 @@
 //
 
 import Foundation
+
+// snippet.import
 import PubNubSDK
+
+// snippet.end
+// lint: compile-only the sample's import, compiled with the test target
+
 import XCTest
 
 /// Live tests for the entity samples in `Snippets/DataSync/data-sync-entities.swift`.

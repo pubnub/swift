@@ -433,6 +433,25 @@ private struct LintFixture {
     let value = 1
     // snippet.end
     """),
+    LintFixture(name: "ImportDocsSnippetTests.swift", rule: nil, text: """
+    import Foundation
+
+    // snippet.import
+    import PubNubSDK
+
+    // snippet.end
+    // lint: compile-only the sample's import, compiled with the test target
+
+    import XCTest
+    """),
+    LintFixture(name: "ImportLooseDocsSnippetTests.swift", rule: "L1", text: """
+    import XCTest
+
+    // snippet.import
+    import PubNubSDK
+
+    // snippet.end
+    """),
     LintFixture(name: "Assertion.swift", rule: "L2", text: """
     import XCTest
 

@@ -9,7 +9,13 @@
 //
 
 import Foundation
+
+// snippet.import
 import PubNubSDK
+
+// snippet.end
+// lint: compile-only the sample's import, compiled with the test target
+
 import XCTest
 
 // swiftlint:disable line_length

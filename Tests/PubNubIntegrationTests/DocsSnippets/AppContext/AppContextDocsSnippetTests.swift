@@ -9,7 +9,13 @@
 //
 
 import Foundation
+
+// snippet.import
 import PubNubSDK
+
+// snippet.end
+// lint: compile-only the sample's import, compiled with the test target
+
 import XCTest
 
 /// Live tests for the App Context samples in `Snippets/AppContext/app-context.swift`.

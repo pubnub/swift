@@ -390,7 +390,8 @@ struct LintSource {
 ///
 /// Errors (fail the test):
 /// - L1 placement: a region sits in a `test_` method of an XCTestCase subclass, or at file scope in a
-///   `*DocsSnippetDeclarations.swift` file.
+///   `*DocsSnippetDeclarations.swift` file. The one exception is a compile-only `import` region in a
+///   `*DocsSnippetTests.swift` file.
 /// - L2 an assertion call follows `snippet.end` in the same test (R13). Escape: `// lint: asserted-via <helper>`.
 /// - L3 a file-scope region is followed by `// lint: used-by <test>` (a test in the same folder that mentions a
 ///   declared name) or `// lint: compile-only <reason>`. `import` regions are compile-only.
@@ -422,6 +423,8 @@ enum LintMarkers {
   static let errorHandlingReason = "published sample handles a decoding or file error on purpose"
 
   static let declarationsSuffix = "DocsSnippetDeclarations.swift"
+  /// The test file that may hold one compile-only `import` region at file scope (L1 exception).
+  static let testsSuffix = "DocsSnippetTests.swift"
   /// A whole-file fixture that is never compiled, so the file-scope placement rules (L1, L3) do not apply to it.
   static let fixtureSuffix = ".swift.txt"
 
@@ -532,7 +535,7 @@ private struct RegionLinter {
       checkRegionText(region, marker: marker, end: end)
       return
     }
-    guard source.fileName.hasSuffix(LintMarkers.declarationsSuffix) else {
+    guard source.fileName.hasSuffix(LintMarkers.declarationsSuffix) || allowsImportRegion(region, end: end) else {
       add(
         .error, "L1", region.startLine,
         "snippet.\(region.id) is at file scope in \(source.fileName); only *\(LintMarkers.declarationsSuffix) "
@@ -542,6 +545,13 @@ private struct RegionLinter {
     }
     checkRegionText(region, marker: marker, end: end)
     checkFileScopeMarker(region, marker: marker, end: end)
+  }
+
+  /// The `import` region of a `*DocsSnippetTests.swift` file may sit at file scope when it is compile-only.
+  private func allowsImportRegion(_ region: SnippetRegion, end: Int) -> Bool {
+    region.id == "import"
+      && source.fileName.hasSuffix(LintMarkers.testsSuffix)
+      && LintMarker(line: source.line(at: end + 1)).isCompileOnly
   }
 
   private mutating func checkFileScopeMarker(_ region: SnippetRegion, marker: Int, end: Int) {

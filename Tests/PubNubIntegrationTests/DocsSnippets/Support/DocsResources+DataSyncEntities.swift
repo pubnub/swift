@@ -12,7 +12,7 @@ import Foundation
 
 extension DocsResources {
   /// DataSync ids of the entity, relationship and subscription samples (`Snippets/DataSync/data-sync-entities.swift`,
-  /// `data-sync-relationships.swift` and `Snippets/SubscribeNew/subscriptions.swift` on `origin/master`).
+  /// `data-sync-relationships.swift` and `Snippets/SubscribeNew/subscriptions.swift`, now removed).
   ///
   /// `student-alice` is a built-in User entity, the entity A of the enrollment relationship. `course-swift-basics`,
   /// `match-1` and `product-sneaker-42` are `course` entities. Classes are never created or removed by the tests.

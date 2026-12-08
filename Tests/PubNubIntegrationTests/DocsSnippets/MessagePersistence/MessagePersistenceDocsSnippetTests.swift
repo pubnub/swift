@@ -12,7 +12,13 @@
 // swiftlint:disable line_length
 
 import Foundation
+
+// snippet.import
 import PubNubSDK
+
+// snippet.end
+// lint: compile-only the sample's import, compiled with the test target
+
 import XCTest
 
 /// Live tests for the history samples in `Snippets/History/history.swift`.

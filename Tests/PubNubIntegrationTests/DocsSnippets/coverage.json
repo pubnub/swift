@@ -10,16 +10,16 @@
   "AccessManager/AccessManagerDocsSnippetTests.swift#parse-token": {
     "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
     "id": "parse-token",
-    "mode": "exception",
+    "mode": "live",
     "role": "pam",
-    "test": "test_ParseToken_PlaceholderToken_DoesNotParse"
+    "test": "test_ParseToken_GrantedToken_PrintsTheTokenFields"
   },
   "AccessManager/AccessManagerDocsSnippetTests.swift#parse-token-data-sync": {
     "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
     "id": "parse-token-data-sync",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_ParseTokenDataSync_PlaceholderToken_PrintsNothingAndDoesNotParse"
+    "test": "test_ParseTokenDataSync_GrantedEntity_PrintsTheEntityPermissions"
   },
   "AccessManager/AccessManagerDocsSnippetTests.swift#pubnub": {
     "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
@@ -31,9 +31,9 @@
   "AccessManager/AccessManagerDocsSnippetTests.swift#set-token": {
     "file": "AccessManager/AccessManagerDocsSnippetTests.swift",
     "id": "set-token",
-    "mode": "exception",
-    "role": null,
-    "test": "test_SetToken_PlaceholderToken_ServerRefusesThePublish"
+    "mode": "live",
+    "role": "datasync",
+    "test": "test_SetToken_GrantedToken_DataSyncReadSucceedsWithTheToken"
   },
   "AppContext/AppContextDocsSnippetDeclarations.swift#import": {
     "file": "AppContext/AppContextDocsSnippetDeclarations.swift",
@@ -91,6 +91,20 @@
     "mode": "live",
     "role": "open",
     "test": "test_FetchUserMetadata_SeededUser_ReturnsTheMetadata"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#manage-members": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "manage-members",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ManageMembers_AddAndRemove_AddsTheNewMemberAndDropsTheOld"
+  },
+  "AppContext/AppContextDocsSnippetTests.swift#manage-memberships": {
+    "file": "AppContext/AppContextDocsSnippetTests.swift",
+    "id": "manage-memberships",
+    "mode": "live",
+    "role": "open",
+    "test": "test_ManageMemberships_AddAndRemove_AddsTheNewMembershipAndDropsTheOld"
   },
   "AppContext/AppContextDocsSnippetTests.swift#pubnub": {
     "file": "AppContext/AppContextDocsSnippetTests.swift",
@@ -262,6 +276,13 @@
     "role": "open",
     "test": "test_FilterExpression_SetExpression_ReportsFilterExpression"
   },
+  "Configuration/ConfigurationDocsSnippetTests.swift#get-subscribe-filter-expression": {
+    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
+    "id": "get-subscribe-filter-expression",
+    "mode": "live",
+    "role": null,
+    "test": "test_GetSubscribeFilterExpression_FilterExpressionClient_ReadsConfiguredThenOverriddenExpression"
+  },
   "Configuration/ConfigurationDocsSnippetTests.swift#legacy-crypto-module": {
     "file": "Configuration/ConfigurationDocsSnippetTests.swift",
     "id": "legacy-crypto-module",
@@ -274,7 +295,7 @@
     "id": "channel-payload",
     "mode": "live",
     "role": "datasync",
-    "test": "test_CreateChannel_ChannelDetails_StoresTheDetails"
+    "test": "test_CreateChannel_PublicType_StoresTheDetails"
   },
   "DataSync/DataSyncChannelsDocsSnippetDeclarations.swift#import": {
     "file": "DataSync/DataSyncChannelsDocsSnippetDeclarations.swift",
@@ -289,14 +310,14 @@
     "id": "create-channel",
     "mode": "live",
     "role": "datasync",
-    "test": "test_CreateChannel_ChannelDetails_StoresTheDetails"
+    "test": "test_CreateChannel_PublicType_StoresTheDetails"
   },
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#get-channel": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
     "id": "get-channel",
     "mode": "live",
     "role": "datasync",
-    "test": "test_GetChannel_SeededDetails_PrintsTheDecodedDetails"
+    "test": "test_GetChannel_TypeField_PrintsTheDecodedType"
   },
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#get-channels": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
@@ -308,16 +329,16 @@
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#get-channels-filter": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
     "id": "get-channels-filter",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_GetChannelsFilter_SeededChannels_ReportsUnknownPayloadField"
+    "test": "test_GetChannelsFilter_NameContainsAnnouncements_PrintsMatchingChannels"
   },
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#get-channels-filter-fast": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
     "id": "get-channels-filter-fast",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_GetChannelsFilterFast_SeededChannels_ReportsUnknownPayloadField"
+    "test": "test_GetChannelsFilterFast_PublicType_PrintsOnlyPublicChannels"
   },
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#get-channels-pagination": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
@@ -336,23 +357,23 @@
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#remove-channel": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
     "id": "remove-channel",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_RemoveChannel_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_RemoveChannel_FetchedEtag_RemovesChannel"
   },
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#set-channel": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
     "id": "set-channel",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_SetChannel_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_SetChannel_FetchedEtag_StoresRenamedPublicChannel"
   },
   "DataSync/DataSyncChannelsDocsSnippetTests.swift#update-channel": {
     "file": "DataSync/DataSyncChannelsDocsSnippetTests.swift",
     "id": "update-channel",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_UpdateChannel_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_UpdateChannel_FetchedEtag_PatchesTypeToPrivate"
   },
   "DataSync/DataSyncEntitiesDocsSnippetDeclarations.swift#entity-payload": {
     "file": "DataSync/DataSyncEntitiesDocsSnippetDeclarations.swift",
@@ -421,30 +442,30 @@
   "DataSync/DataSyncEntitiesDocsSnippetTests.swift#remove-entity": {
     "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
     "id": "remove-entity",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_RemoveEntity_PlaceholderEtag_RejectedAndEntityKept"
+    "test": "test_RemoveEntity_FetchedEtag_RemovesEntity"
   },
   "DataSync/DataSyncEntitiesDocsSnippetTests.swift#set-entity": {
     "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
     "id": "set-entity",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_SetEntity_PlaceholderEtag_RejectedAndEntityUnchanged"
+    "test": "test_SetEntity_FetchedEtag_StoresPublishedCourse"
   },
   "DataSync/DataSyncEntitiesDocsSnippetTests.swift#update-entity": {
     "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
     "id": "update-entity",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_UpdateEntity_PlaceholderEtag_RejectedAndEntityUnchanged"
+    "test": "test_UpdateEntity_FetchedEtag_PatchesTitleAndDropsSummary"
   },
   "DataSync/DataSyncEntitiesDocsSnippetTests.swift#update-entity-multiple-operations": {
     "file": "DataSync/DataSyncEntitiesDocsSnippetTests.swift",
     "id": "update-entity-multiple-operations",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_UpdateEntityMultipleOperations_PlaceholderEtag_RejectedAndEntityUnchanged"
+    "test": "test_UpdateEntityMultipleOperations_FetchedEtag_PatchesEveryOperation"
   },
   "DataSync/DataSyncMembershipsDocsSnippetDeclarations.swift#import": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetDeclarations.swift",
@@ -459,21 +480,21 @@
     "id": "membership-payload",
     "mode": "live",
     "role": "datasync",
-    "test": "test_CreateMembership_MembershipDetails_StoresTheMembership"
+    "test": "test_CreateMembership_ModeratorStatus_StoresTheMembership"
   },
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#create-membership": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
     "id": "create-membership",
     "mode": "live",
     "role": "datasync",
-    "test": "test_CreateMembership_MembershipDetails_StoresTheMembership"
+    "test": "test_CreateMembership_ModeratorStatus_StoresTheMembership"
   },
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#get-membership": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
     "id": "get-membership",
     "mode": "live",
     "role": "datasync",
-    "test": "test_GetMembership_SeededMembership_PrintsTheDecodedDetails"
+    "test": "test_GetMembership_StatusHoldsRole_PrintsStatusAndDetails"
   },
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#get-memberships": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
@@ -485,16 +506,16 @@
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#get-memberships-filter": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
     "id": "get-memberships-filter",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_GetMembershipsFilter_SeededMemberships_ReportsUnknownPayloadField"
+    "test": "test_GetMembershipsFilter_StatusLikeMod_PrintsMatchingMemberships"
   },
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#get-memberships-filter-fast": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
     "id": "get-memberships-filter-fast",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_GetMembershipsFilterFast_SeededMemberships_ReportsUnknownPayloadField"
+    "test": "test_GetMembershipsFilterFast_ModeratorStatus_PrintsOnlyModerators"
   },
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#get-memberships-pagination": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
@@ -520,23 +541,23 @@
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#remove-membership": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
     "id": "remove-membership",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_RemoveMembership_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_RemoveMembership_FetchedEtag_RemovesMembership"
   },
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#set-membership": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
     "id": "set-membership",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_SetMembership_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_SetMembership_FetchedEtag_StoresMemberStatus"
   },
   "DataSync/DataSyncMembershipsDocsSnippetTests.swift#update-membership": {
     "file": "DataSync/DataSyncMembershipsDocsSnippetTests.swift",
     "id": "update-membership",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_UpdateMembership_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_UpdateMembership_FetchedEtag_PromotesToModerator"
   },
   "DataSync/DataSyncRelationshipsDocsSnippetDeclarations.swift#import": {
     "file": "DataSync/DataSyncRelationshipsDocsSnippetDeclarations.swift",
@@ -619,23 +640,23 @@
   "DataSync/DataSyncRelationshipsDocsSnippetTests.swift#remove-relationship": {
     "file": "DataSync/DataSyncRelationshipsDocsSnippetTests.swift",
     "id": "remove-relationship",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_RemoveRelationship_PlaceholderEtag_RejectedAndRelationshipKept"
+    "test": "test_RemoveRelationship_FetchedEtag_RemovesRelationship"
   },
   "DataSync/DataSyncRelationshipsDocsSnippetTests.swift#set-relationship": {
     "file": "DataSync/DataSyncRelationshipsDocsSnippetTests.swift",
     "id": "set-relationship",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_SetRelationship_PlaceholderEtag_RejectedAndRelationshipUnchanged"
+    "test": "test_SetRelationship_FetchedEtag_StoresEnrollmentDetails"
   },
   "DataSync/DataSyncRelationshipsDocsSnippetTests.swift#update-relationship": {
     "file": "DataSync/DataSyncRelationshipsDocsSnippetTests.swift",
     "id": "update-relationship",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_UpdateRelationship_PlaceholderEtag_RejectedAndRelationshipUnchanged"
+    "test": "test_UpdateRelationship_FetchedEtag_PatchesProgressAndRemovesGrade"
   },
   "DataSync/DataSyncSubscriptionsDocsSnippetTests.swift#data-sync-entity-subscription": {
     "file": "DataSync/DataSyncSubscriptionsDocsSnippetTests.swift",
@@ -678,21 +699,21 @@
     "id": "user-payload",
     "mode": "live",
     "role": "datasync",
-    "test": "test_CreateUser_UserProfile_StoresTheProfile"
+    "test": "test_CreateUser_UnverifiedStatus_StoresTheProfile"
   },
   "DataSync/DataSyncUsersDocsSnippetTests.swift#create-user": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
     "id": "create-user",
     "mode": "live",
     "role": "datasync",
-    "test": "test_CreateUser_UserProfile_StoresTheProfile"
+    "test": "test_CreateUser_UnverifiedStatus_StoresTheProfile"
   },
   "DataSync/DataSyncUsersDocsSnippetTests.swift#get-user": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
     "id": "get-user",
     "mode": "live",
     "role": "datasync",
-    "test": "test_GetUser_SeededProfile_PrintsTheDecodedProfile"
+    "test": "test_GetUser_RenamedNameField_PrintsTheDecodedName"
   },
   "DataSync/DataSyncUsersDocsSnippetTests.swift#get-users": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
@@ -704,16 +725,16 @@
   "DataSync/DataSyncUsersDocsSnippetTests.swift#get-users-filter": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
     "id": "get-users-filter",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_GetUsersFilter_SeededUsers_ReportsUnknownPayloadField"
+    "test": "test_GetUsersFilter_NameLikeSummers_PrintsMatchingUsers"
   },
   "DataSync/DataSyncUsersDocsSnippetTests.swift#get-users-filter-fast": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
     "id": "get-users-filter-fast",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_GetUsersFilterFast_SeededUsers_ReportsUnknownPayloadField"
+    "test": "test_GetUsersFilterFast_VerifiedStatus_PrintsOnlyVerifiedUsers"
   },
   "DataSync/DataSyncUsersDocsSnippetTests.swift#get-users-pagination": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
@@ -732,23 +753,23 @@
   "DataSync/DataSyncUsersDocsSnippetTests.swift#remove-user": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
     "id": "remove-user",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_RemoveUser_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_RemoveUser_FetchedEtag_RemovesUser"
   },
   "DataSync/DataSyncUsersDocsSnippetTests.swift#set-user": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
     "id": "set-user",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_SetUser_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_SetUser_FetchedEtag_StoresVerifiedProfile"
   },
   "DataSync/DataSyncUsersDocsSnippetTests.swift#update-user": {
     "file": "DataSync/DataSyncUsersDocsSnippetTests.swift",
     "id": "update-user",
-    "mode": "exception",
+    "mode": "live",
     "role": "datasync",
-    "test": "test_UpdateUser_PlaceholderEtag_RejectedAndUnchanged"
+    "test": "test_UpdateUser_FetchedEtag_PatchesStatusAndPayload"
   },
   "Entities/EntitiesDocsSnippetTests.swift#channel-entity": {
     "file": "Entities/EntitiesDocsSnippetTests.swift",
@@ -1128,6 +1149,20 @@
     "role": null,
     "test": null
   },
+  "Misc/MiscDocsSnippetTests.swift#decrypt-message": {
+    "file": "Misc/MiscDocsSnippetTests.swift",
+    "id": "decrypt-message",
+    "mode": "live",
+    "role": null,
+    "test": "test_DecryptMessage_EncryptedDataOfEncryptMessage_PrintsOriginalPlaintext"
+  },
+  "Misc/MiscDocsSnippetTests.swift#encrypt-message": {
+    "file": "Misc/MiscDocsSnippetTests.swift",
+    "id": "encrypt-message",
+    "mode": "live",
+    "role": null,
+    "test": "test_EncryptMessage_CipherKeyClient_PrintsCiphertextThatDecryptsToOriginal"
+  },
   "Misc/MiscDocsSnippetTests.swift#pubnub": {
     "file": "Misc/MiscDocsSnippetTests.swift",
     "id": "pubnub",
@@ -1382,6 +1417,50 @@
     "mode": "live",
     "role": "open",
     "test": "test_Signal_TextMessage_DeliversSignalToSubscriber"
+  },
+  "Quickstart/Fixtures/quickstart-main.swift.txt#quickstart-complete": {
+    "file": "Quickstart/Fixtures/quickstart-main.swift.txt",
+    "id": "quickstart-complete",
+    "mode": "exception",
+    "role": null,
+    "test": null
+  },
+  "Quickstart/Fixtures/quickstart-package.swift.txt#set-up-package-manifest": {
+    "file": "Quickstart/Fixtures/quickstart-package.swift.txt",
+    "id": "set-up-package-manifest",
+    "mode": "exception",
+    "role": null,
+    "test": null
+  },
+  "Quickstart/QuickstartDocsSnippetDeclarations.swift#quickstart-initialize": {
+    "file": "Quickstart/QuickstartDocsSnippetDeclarations.swift",
+    "id": "quickstart-initialize",
+    "mode": "compile-only",
+    "reason": "the region imports modules, which only compile. QuickstartDocsSnippetTests runs its `pubnub`",
+    "role": null,
+    "test": null
+  },
+  "Quickstart/QuickstartDocsSnippetTests.swift#quickstart-publish": {
+    "file": "Quickstart/QuickstartDocsSnippetTests.swift",
+    "id": "quickstart-publish",
+    "mode": "live",
+    "role": "open",
+    "test": "test_QuickstartPublishAndQuickstartSubscribe_ConnectedSubscriber_PrintsReceivedMessage"
+  },
+  "Quickstart/QuickstartDocsSnippetTests.swift#quickstart-run": {
+    "file": "Quickstart/QuickstartDocsSnippetTests.swift",
+    "id": "quickstart-run",
+    "mode": "compile-only",
+    "reason": "RunLoop.main.run() never returns, so the region is compiled and no test calls this function",
+    "role": null,
+    "test": null
+  },
+  "Quickstart/QuickstartDocsSnippetTests.swift#quickstart-subscribe": {
+    "file": "Quickstart/QuickstartDocsSnippetTests.swift",
+    "id": "quickstart-subscribe",
+    "mode": "live",
+    "role": "open",
+    "test": "test_QuickstartPublishAndQuickstartSubscribe_ConnectedSubscriber_PrintsReceivedMessage"
   },
   "Subscribe/SubscribeDocsSnippetDeclarations.swift#import": {
     "file": "Subscribe/SubscribeDocsSnippetDeclarations.swift",

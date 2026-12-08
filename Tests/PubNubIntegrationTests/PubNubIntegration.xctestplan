@@ -32,6 +32,8 @@
         "DocsSnippetPreflightTests",
         "DocsSnippetDocsCheckTests",
         "ConfigurationDocsSnippetTests",
+        "QuickstartDocsSnippetTests",
+        "QuickstartFixturesDocsSnippetTests",
         "GettingStartedDocsSnippetTests",
         "MiscDocsSnippetTests",
         "LoggingDocsSnippetTests",

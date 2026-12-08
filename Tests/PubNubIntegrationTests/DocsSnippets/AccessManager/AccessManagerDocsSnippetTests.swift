@@ -14,10 +14,9 @@ import XCTest
 
 /// Live tests for the Access Manager samples in `Snippets/AccessManager/access-manager.swift`.
 ///
-/// The samples use the placeholder token `#yourAuthToken`, which is not a valid token. The three samples that take it
-/// are labelled `exception` in `snippet-exceptions.json`. Their tests run the region as published and assert what the
-/// placeholder does: nothing is printed, the token does not parse, and the server refuses the call.
-/// The set-token test also proves the mechanism with a real token minted in test arrange, outside the sample.
+/// The parse-token and set-token samples take a token the server grants. Each test mints one with the secret key of its
+/// keyset, outside the sample's region, and runs the sample against it. The parse-token-data-sync sample still takes the
+/// placeholder `#yourAuthToken`, so it is labelled `exception` in `snippet-exceptions.json`.
 final class AccessManagerDocsSnippetTests: XCTestCase {
   func test_PubNubInit_DemoConfiguration_ReportsConfiguredValues() throws {
     // Act
@@ -45,16 +44,28 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
     docsAssertRecorded("Time", in: live.recorder)
   }
 
-  func test_ParseTokenDataSync_PlaceholderToken_PrintsNothingAndDoesNotParse() throws {
+  func test_ParseTokenDataSync_GrantedEntity_PrintsTheEntityPermissions() throws {
     // Arrange
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
+    let keys = try DocsEnvironment.keys(for: .datasync)
+    let entityId = try XCTUnwrap(DocsResources.accessManagerDataSync.dataSyncEntities.first, "Access Manager: no entity id")
+    let grantedToken = try DocsTokens.token(
+      for: keys,
+      secretKey: try XCTUnwrap(keys.secretKey, "Access Manager: no secret key for the datasync keyset"),
+      grant: DataSyncGrant(
+        patterns: [:],
+        resources: ["datasync:entities": [entityId: PAMPermission.dataSyncAll]],
+        ttl: 90
+      )
+    )
     let capture = docsCaptureStdout()
 
     // Act
     // snippet.parse-token-data-sync
-    // Read the DataSync permissions embedded in a token
-    if let token = pubnub.parse(token: "#yourAuthToken") {
+    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
+    // grant call and passes the token string to the app
+    if let token = pubnub.parse(token: grantedToken) {
       print("Entity permissions: \(token.resources.dataSyncEntities)")
       print("Membership permissions: \(token.resources.dataSyncMemberships)")
       print("Relationship permissions: \(token.resources.dataSyncRelationships)")
@@ -63,116 +74,99 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
 
     // Assert
     let text = capture.stop()
-    XCTAssertEqual(text, "", "Access Manager: the placeholder token printed \(DocsRedact.redact(text))")
-    XCTAssertNil(pubnub.parse(token: "#yourAuthToken"), "Access Manager: the placeholder token parsed")
+    let parsed = try XCTUnwrap(pubnub.parse(token: grantedToken), "Access Manager: the granted token did not parse")
+    XCTAssertEqual(
+      parsed.resources.dataSyncEntities,
+      [entityId: PAMPermission.dataSyncAll],
+      "Access Manager: the parsed entity permissions are not the granted ones"
+    )
+    let expected = "Entity permissions: \(parsed.resources.dataSyncEntities)\n"
+      + "Membership permissions: \(parsed.resources.dataSyncMemberships)\n"
+      + "Relationship permissions: \(parsed.resources.dataSyncRelationships)\n"
+    XCTAssertEqual(text, expected, "Access Manager: the printed DataSync permissions differ: \(DocsRedact.redact(text))")
   }
 
-  func test_ParseToken_PlaceholderToken_DoesNotParse() throws {
+  func test_ParseToken_GrantedToken_PrintsTheTokenFields() throws {
     // Arrange
     let client = try docsClient(.pam)
     let pubnub = client.pubnub
+    let keys = try DocsEnvironment.keys(for: .pam)
+    let grantedToken = try DocsTokens.token(
+      for: keys,
+      secretKey: try XCTUnwrap(keys.secretKey, "Access Manager: no secret key for the pam keyset"),
+      grant: DataSyncGrant(
+        patterns: DocsTokens.fullAccess.patterns,
+        ttl: 90,
+        authorizedUserId: pubnub.configuration.userId
+      )
+    )
+    let capture = docsCaptureStdout()
 
     // Act
     // snippet.parse-token
-    // Parse an existing token
-    pubnub.parse(token: "#yourAuthToken")
+    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
+    // grant call and passes the token string to the app
+    if let token = pubnub.parse(token: grantedToken) {
+      print("The token authorizes \(String(describing: token.authorizedUUID))")
+      print("The token was issued at \(token.timestamp) with a ttl of \(token.ttl)")
+    } else {
+      print("The token could not be parsed")
+    }
     // snippet.end
 
     // Assert
-    XCTAssertNil(pubnub.parse(token: "#yourAuthToken"), "Access Manager: the placeholder token parsed")
+    let text = capture.stop()
+    let parsed = try XCTUnwrap(pubnub.parse(token: grantedToken), "Access Manager: the granted token did not parse")
+    XCTAssertEqual(parsed.ttl, 90, "Access Manager: the parsed ttl is not the granted ttl")
+    XCTAssertEqual(
+      parsed.authorizedUUID,
+      pubnub.configuration.userId,
+      "Access Manager: the parsed authorized user is not the granted one"
+    )
+    XCTAssertEqual(
+      parsed.patterns.channels[".*"],
+      PAMPermission.dataSyncAll,
+      "Access Manager: the parsed channel pattern is not the granted one"
+    )
+    let expected = "The token authorizes \(String(describing: parsed.authorizedUUID))\n"
+      + "The token was issued at \(parsed.timestamp) with a ttl of \(parsed.ttl)\n"
+    XCTAssertEqual(text, expected, "Access Manager: the printed token fields differ: \(DocsRedact.redact(text))")
   }
 
-  func test_SetToken_PlaceholderToken_ServerRefusesThePublish() throws {
+  func test_SetToken_GrantedToken_DataSyncReadSucceedsWithTheToken() throws {
     // Arrange
-    let keys = try DocsEnvironment.keys(for: .pam)
-    let recorder = DocsRequestRecorder()
-    let pubnub = PubNub(
-      configuration: PubNubConfiguration(
-        publishKey: keys.publishKey,
-        subscribeKey: keys.subscribeKey,
-        userId: "docs-snippets-user",
-        origin: keys.origin
-      ),
-      session: HTTPSession(configuration: .pubnub, sessionStream: recorder)
+    let client = try docsClient(.datasync)
+    let pubnub = client.pubnub
+    let keys = try DocsEnvironment.keys(for: .datasync)
+    let grantedToken = try DocsTokens.token(
+      for: keys,
+      secretKey: try XCTUnwrap(keys.secretKey, "Access Manager: no secret key for the datasync keyset"),
+      grant: DataSyncGrant(patterns: DocsTokens.fullAccess.patterns, ttl: 90)
     )
-    addTeardownBlock {
-      pubnub.disconnect()
-    }
-    let channel = "access-manager-channel"
-    docsCleanUpAfterTest("Access Manager: history of \(channel)") { done in
-      pubnub.deleteMessageHistory(from: channel) { done($0) }
-    }
-    let unauthorized = try XCTUnwrap(
-      publishOutcome(pubnub, channel: channel),
-      "Access Manager: no answer to the publish without a token"
+    XCTAssertNotEqual(
+      pubnub.configuration.authToken,
+      grantedToken,
+      "Access Manager: the client already holds the granted token"
     )
-    if case .success = unauthorized {
-      XCTFail("Access Manager: the keyset accepted a publish without a token, so the proof cannot show the token is used")
-    }
 
     // Act
     // snippet.set-token
-    // Update the authentication token granted by the server
-    pubnub.set(token: "#yourAuthToken")
+    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
+    // grant call and passes the token string to the app
+    // Store the token, so the client sends it with its requests
+    pubnub.set(token: grantedToken)
     // snippet.end
 
     // Assert
-    XCTAssertEqual(pubnub.configuration.authToken, "#yourAuthToken")
-    let placeholderOutcome = try XCTUnwrap(
-      publishOutcome(pubnub, channel: channel),
-      "Access Manager: no answer after set(token:)"
-    )
-    guard case let .failure(placeholderError) = placeholderOutcome else {
-      XCTFail("Access Manager: the server accepted the placeholder token")
-      return
-    }
     XCTAssertEqual(
-      placeholderError.pubNubError?.reason,
-      .forbidden,
-      "Access Manager: the placeholder token was not refused with 403"
+      pubnub.configuration.authToken,
+      grantedToken,
+      "Access Manager: set(token:) did not store the granted token"
     )
-    let refusedRecord = try XCTUnwrap(
-      recorder.records(named: "Publish").last,
-      "Access Manager: the refused publish was not recorded"
-    )
-    XCTAssertEqual(
-      refusedRecord.statusCode,
-      403,
-      "Access Manager: the recorded status of the refused publish is not 403"
-    )
-
-    // Arrange: a real token minted outside the sample, then the same publish through the same client
-    let token = try XCTUnwrap(DocsTokens.fullAccessToken(for: keys), "Access Manager: no token minted for the pam keyset")
-    pubnub.set(token: token)
-    let accepted = try XCTUnwrap(publishOutcome(pubnub, channel: channel), "Access Manager: no answer with the minted token")
-    switch accepted {
-    case .success:
-      break
-    case let .failure(error):
-      XCTFail("Access Manager: the publish was refused with the minted token: \(DocsRedact.redact(String(describing: error)))")
+    let listed = docsSetUp("Access Manager: DataSync users with the granted token") { done in
+      pubnub.dataSync.getUsers(limit: 1) { done($0) }
     }
-    let acceptedRecord = try XCTUnwrap(
-      recorder.records(named: "Publish").last,
-      "Access Manager: the accepted publish was not recorded"
-    )
-    XCTAssertTrue(
-      acceptedRecord.succeeded,
-      "Access Manager: the recorded publish with the minted token did not succeed: "
-        + DocsRedact.redact(acceptedRecord.description)
-    )
-  }
-
-  /// Publishes one message to `channel` with `pubnub`. Returns the outcome, or `nil` when no answer came in time.
-  private func publishOutcome(_ pubnub: PubNub, channel: String) -> Result<Void, Error>? {
-    var outcome: Result<Void, Error>?
-    let answered = XCTestExpectation(description: "publish to \(channel)")
-    pubnub.publish(channel: channel, message: "access manager") { result in
-      outcome = result.map { _ in () }
-      answered.fulfill()
-    }
-    guard XCTWaiter().wait(for: [answered], timeout: 15) == .completed else {
-      return nil
-    }
-    return outcome
+    XCTAssertNotNil(listed)
+    docsAssertRecorded("Data Sync", in: client.recorder)
   }
 }

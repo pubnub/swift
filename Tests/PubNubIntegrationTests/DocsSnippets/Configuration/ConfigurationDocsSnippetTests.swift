@@ -208,6 +208,43 @@ final class ConfigurationDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.userId, "docs-snippets-user")
   }
 
+  func test_GetSubscribeFilterExpression_FilterExpressionClient_ReadsConfiguredThenOverriddenExpression() throws {
+    // Arrange
+    let capture = docsCaptureStdout()
+
+    // Act
+    // snippet.get-subscribe-filter-expression
+    // Create a client that subscribes with a filter expression
+    let pubnub = PubNub(configuration: PubNubConfiguration(
+      publishKey: "demo",
+      subscribeKey: "demo",
+      userId: "myUniqueUserId",
+      filterExpression: "(senderID=='my_new_userId')"
+    ))
+
+    // Read the filter expression the client subscribes with
+    if let filterExpression = pubnub.subscribeFilterExpression {
+      print("Subscriptions use the filter expression: \(filterExpression)")
+    } else {
+      print("No filter expression is set")
+    }
+    // snippet.end
+
+    // Assert
+    let text = capture.stop()
+    XCTAssertEqual(pubnub.subscribeFilterExpression, "(senderID=='my_new_userId')")
+    XCTAssertTrue(
+      text.contains("Subscriptions use the filter expression: (senderID=='my_new_userId')"),
+      "Configuration: the sample did not print the filter expression. Captured: \(DocsRedact.redact(text))"
+    )
+
+    // Act
+    pubnub.subscribeFilterExpression = "(senderID=='override_userId')"
+
+    // Assert
+    XCTAssertEqual(pubnub.subscribeFilterExpression, "(senderID=='override_userId')")
+  }
+
   /// Publishes `text` through the encrypting `live` client, then reads the channel's history until the message shows.
   /// Returns the stored message as the history decrypts it. The caller asserts its text.
   private func publishAndReadBack(_ text: String, through live: DocsClient, on channel: String) -> PubNubMessage? {

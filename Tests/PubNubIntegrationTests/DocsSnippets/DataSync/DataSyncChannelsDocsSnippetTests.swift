@@ -50,7 +50,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     seedChannel(
       pubnub,
       id: "general",
-      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, isPrivate: false)
+      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, type: "public")
     )
     let capture = docsCaptureStdout()
     let baseline = client.recorder.records(named: "Data Sync").count
@@ -77,29 +77,35 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
       "DataSync: the channel list has no general. Captured: \(DocsRedact.redact(text))")
   }
 
-  func test_GetChannelsFilterFast_SeededChannels_ReportsUnknownPayloadField() throws {
+  func test_GetChannelsFilterFast_PublicType_PrintsOnlyPublicChannels() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
     seedChannel(
-      pubnub,
+      arranger.pubnub,
       id: "general",
-      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, isPrivate: false)
+      payload: ChannelDetails(
+        name: "General announcements",
+        topic: "Company-wide announcements",
+        retentionDays: 30,
+        type: "public"
+      )
     )
     seedChannel(
-      pubnub,
+      arranger.pubnub,
       id: "random",
-      payload: ChannelDetails(name: "Random", topic: "Water cooler talk", retentionDays: 90, isPrivate: true)
+      payload: ChannelDetails(name: "Random", topic: "Water cooler talk", retentionDays: 90, type: "private")
     )
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-channels-filter-fast
-    // Filter strongly consistent data, so a channel you just wrote is matched
+    // Filter strongly consistent data, so a channel you just wrote is matched.
+    // type is a built-in field, which the app sets to "public" or "private"
     pubnub.dataSync.getChannels(
       limit: 20,
-      filterFast: "isPrivate == false && retentionDays <= 30"
+      filterFast: "type == \"public\""
     ) { result in
       switch result {
       case let .success((channels, _)):
@@ -111,49 +117,54 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint(containing: "Get channels request failed with error", in: capture)
+    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsWaitForPrint(containing: "The matching channels", in: capture)
     let text = capture.stop()
-
-    // The built-in class indexes no payload field, so the service rejects the filter and names the first unknown field.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.succeeded, false,
-      "DataSync: the filter on isPrivate was not rejected. Recorded: \(client.recorder.summary)")
     XCTAssertTrue(
-      text.contains("Unknown field: isPrivate."),
-      "DataSync: the sample did not print the unknown field isPrivate. Captured: \(DocsRedact.redact(text))"
+      text.contains("id: \"general\""),
+      "DataSync: the public channel general is not in the filter result. Captured: \(DocsRedact.redact(text))"
     )
-    XCTAssertTrue(
-      text.contains("Known filterable fields"),
-      "DataSync: the sample did not print the filterable fields. Captured: \(DocsRedact.redact(text))"
+    XCTAssertFalse(
+      text.contains("id: \"random\""),
+      "DataSync: the private channel random matched type == public. Captured: \(DocsRedact.redact(text))"
     )
   }
 
-  func test_GetChannelsFilter_SeededChannels_ReportsUnknownPayloadField() throws {
+  func test_GetChannelsFilter_NameContainsAnnouncements_PrintsMatchingChannels() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
     seedChannel(
-      pubnub,
+      arranger.pubnub,
       id: "general",
-      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, isPrivate: false)
+      payload: ChannelDetails(
+        name: "General announcements",
+        topic: "Company-wide announcements",
+        retentionDays: 30,
+        type: "public"
+      )
     )
     seedChannel(
-      pubnub,
+      arranger.pubnub,
       id: "random",
-      payload: ChannelDetails(name: "Random", topic: "Water cooler talk", retentionDays: 90, isPrivate: true)
+      payload: ChannelDetails(name: "Random", topic: "Water cooler talk", retentionDays: 90, type: "private")
     )
+    let listed = docsSettled(
+      "DataSync: general matches name LIKE *announcements* before the sample reads",
+      read: { done in arranger.pubnub.dataSync.getChannels(limit: 20, filter: "name LIKE \"*announcements*\"") { done($0) } },
+      accept: { page in page.channels.contains { $0.id == "general" } }
+    )
+    XCTAssertNotNil(listed)
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-channels-filter
-    // Filter eventually consistent data with the full expression language
+    // Filter eventually consistent data with the full expression language.
+    // name is the built-in property at /payload/name, so the channel name carries the subject
     pubnub.dataSync.getChannels(
       limit: 20,
-      filter: "topic LIKE \"*announcements*\""
+      filter: "name LIKE \"*announcements*\""
     ) { result in
       switch result {
       case let .success((channels, _)):
@@ -165,23 +176,16 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint(containing: "Get channels request failed with error", in: capture)
+    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsWaitForPrint(containing: "The matching channels", in: capture)
     let text = capture.stop()
-
-    // The built-in class indexes no payload field, so the service rejects the filter and names the first unknown field.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.succeeded, false,
-      "DataSync: the filter on topic was not rejected. Recorded: \(client.recorder.summary)")
     XCTAssertTrue(
-      text.contains("Unknown field: topic."),
-      "DataSync: the sample did not print the unknown field topic. Captured: \(DocsRedact.redact(text))"
+      text.contains("id: \"general\""),
+      "DataSync: the channel general, whose name matches, is not in the filter result. Captured: \(DocsRedact.redact(text))"
     )
-    XCTAssertTrue(
-      text.contains("Known filterable fields"),
-      "DataSync: the sample did not print the filterable fields. Captured: \(DocsRedact.redact(text))"
+    XCTAssertFalse(
+      text.contains("id: \"random\""),
+      "DataSync: the channel random, whose name does not match, is in the filter result. Captured: \(DocsRedact.redact(text))"
     )
   }
 
@@ -192,12 +196,12 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     seedChannel(
       pubnub,
       id: "general",
-      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, isPrivate: false)
+      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, type: "public")
     )
     seedChannel(
       pubnub,
       id: "random",
-      payload: ChannelDetails(name: "Random", topic: "Water cooler talk", retentionDays: 90, isPrivate: true)
+      payload: ChannelDetails(name: "Random", topic: "Water cooler talk", retentionDays: 90, type: "private")
     )
     let listed = docsSettled(
       "DataSync: general and random are listed",
@@ -243,7 +247,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
       "DataSync: random is not on a printed page. Captured: \(DocsRedact.redact(text))")
   }
 
-  func test_CreateChannel_ChannelDetails_StoresTheDetails() throws {
+  func test_CreateChannel_PublicType_StoresTheDetails() throws {
     // Arrange
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
@@ -251,20 +255,19 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
       pubnub.dataSync.removeChannel(id: "general") { done($0) }
     }
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.create-channel
-    // Create a channel
+    // Create a public channel. The type is "public" or "private"
     pubnub.dataSync.createChannel(
       classVersion: 1,
       id: "general",
       status: "active",
       payload: ChannelDetails(
-        name: "General",
+        name: "General announcements",
         topic: "Company-wide announcements",
         retentionDays: 30,
-        isPrivate: false
+        type: "public"
       )
     ) { result in
       switch result {
@@ -277,34 +280,41 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder)
     docsWaitForPrint(containing: "The created channel", in: capture)
     let text = capture.stop()
-    XCTAssertTrue(text.contains("id: \"general\""),
-      "DataSync: the created channel is not printed. Captured: \(DocsRedact.redact(text))")
+    XCTAssertTrue(
+      text.contains("id: \"general\""),
+      "DataSync: the created channel is not printed. Captured: \(DocsRedact.redact(text))"
+    )
     let stored = docsEventually(
-      "DataSync: general holds the created details",
+      "DataSync: general holds the public details",
       read: { done in pubnub.dataSync.getChannel(id: "general") { done($0) } },
-      accept: { $0.id == "general" }
+      accept: { $0.id == "general" && storedChannelType($0) == "public" }
     )
     let details = try XCTUnwrap(stored?.payload).decode(ChannelDetails.self)
-    XCTAssertEqual(details.name, "General")
+    XCTAssertEqual(details.name, "General announcements")
     XCTAssertEqual(details.topic, "Company-wide announcements")
     XCTAssertEqual(details.retentionDays, 30)
-    XCTAssertFalse(details.isPrivate)
+    XCTAssertEqual(details.type, "public")
   }
 
-  func test_GetChannel_SeededDetails_PrintsTheDecodedDetails() throws {
+  func test_GetChannel_TypeField_PrintsTheDecodedType() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
     seedChannel(
-      pubnub,
+      arranger.pubnub,
       id: "general",
-      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, isPrivate: false)
+      payload: ChannelDetails(
+        name: "General announcements",
+        topic: "Company-wide announcements",
+        retentionDays: 30,
+        type: "public"
+      )
     )
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-channel
@@ -318,7 +328,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
         do {
           if let details = try channel.payload?.decode(ChannelDetails.self) {
             print("\(details.name) discusses \(details.topic)")
-            print("It keeps messages for \(details.retentionDays) days, and is private: \(details.isPrivate)")
+            print("It keeps messages for \(details.retentionDays) days, and its type is \(details.type)")
           } else {
             print("The channel has no stored payload")
           }
@@ -332,194 +342,255 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
-    docsWaitForPrint(containing: "and is private", in: capture)
+    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsWaitForPrint(containing: "and its type is", in: capture)
     let text = capture.stop()
-    XCTAssertTrue(text.contains("General discusses Company-wide announcements"),
-      "DataSync: the details were not decoded. Captured: \(DocsRedact.redact(text))")
-    XCTAssertTrue(text.contains("It keeps messages for 30 days, and is private: false"),
-      "DataSync: the retention was not decoded. Captured: \(DocsRedact.redact(text))")
+    XCTAssertTrue(
+      text.contains("General announcements discusses Company-wide announcements"),
+      "DataSync: the channel details were not decoded. Captured: \(DocsRedact.redact(text))"
+    )
+    XCTAssertTrue(
+      text.contains("It keeps messages for 30 days, and its type is public"),
+      "DataSync: the type field was not decoded. Captured: \(DocsRedact.redact(text))"
+    )
+    XCTAssertFalse(
+      text.contains("Could not decode"),
+      "DataSync: the stored details did not decode. Captured: \(DocsRedact.redact(text))"
+    )
   }
 
-  func test_SetChannel_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_SetChannel_FetchedEtag_StoresRenamedPublicChannel() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedChannel(
-      pubnub,
-      id: "general",
-      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, isPrivate: false)
+    let seeded = try XCTUnwrap(
+      seedChannel(
+        arranger.pubnub,
+        id: "general",
+        payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, type: "private")
+      )
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
+    let stale = seeded.eTag
 
     // Act
     // snippet.set-channel
-    // Replace every mutable field. Every field to keep must be sent back; an omitted field is cleared
-    pubnub.dataSync.setChannel(
+    // Get the channel first, so its eTag matches the latest version
+    pubnub.dataSync.getChannel(id: "general") { result in
+      switch result {
+      case let .success(channel):
+        // The name carries the subject, so get-channels-filter matches it
+        pubnub.dataSync.setChannel(
+          id: "general",
+          classVersion: 1,
+          status: "active",
+          payload: ChannelDetails(
+            name: "General announcements",
+            topic: "All-hands announcements",
+            retentionDays: 90,
+            type: "public"
+          ),
+          ifMatchesEtag: channel.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The set channel: \(updated)")
+          case let .failure(error):
+            print("Set channel request failed with error: \(error.localizedDescription)")
+          }
+        }
+      case let .failure(error):
+        print("Get channel request failed with error: \(error.localizedDescription)")
+      }
+    }
+    // snippet.end
+
+    // Assert
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let stored = docsSettled(
+      "DataSync: general holds the public details",
+      read: { done in arranger.pubnub.dataSync.getChannel(id: "general") { done($0) } },
+      accept: { storedChannelType($0) == "public" }
+    )
+    let details = try XCTUnwrap(stored?.payload).decode(ChannelDetails.self)
+    XCTAssertEqual(details.name, "General announcements")
+    XCTAssertEqual(details.topic, "All-hands announcements")
+    XCTAssertEqual(details.retentionDays, 90)
+    XCTAssertEqual(details.type, "public")
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.setChannel(
       id: "general",
       classVersion: 1,
       status: "active",
-      payload: ChannelDetails(
-        name: "General",
-        topic: "All-hands announcements",
-        retentionDays: 90,
-        isPrivate: false
-      ),
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
-      switch result {
-      case let .success(channel):
-        print("The set channel: \(channel)")
-      case let .failure(error):
-        print("Set channel request failed with error: \(error.localizedDescription)")
-      }
+      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, type: "private"),
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale set was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
     }
-    // snippet.end
-
-    // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Set channel request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the set did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
-    let stored = docsSettled(
-      "DataSync: general is unchanged after the rejected set",
-      read: { done in pubnub.dataSync.getChannel(id: "general") { done($0) } },
-      accept: { $0.id == "general" }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
     )
-    let details = try XCTUnwrap(stored?.payload).decode(ChannelDetails.self)
-    XCTAssertEqual(details.topic, "Company-wide announcements")
-    XCTAssertEqual(details.retentionDays, 30)
   }
 
-  func test_UpdateChannel_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_UpdateChannel_FetchedEtag_PatchesTypeToPrivate() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedChannel(
-      pubnub,
-      id: "general",
-      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, isPrivate: false)
+    let seeded = try XCTUnwrap(
+      seedChannel(
+        arranger.pubnub,
+        id: "general",
+        payload: ChannelDetails(
+          name: "General announcements",
+          topic: "Company-wide announcements",
+          retentionDays: 30,
+          type: "public"
+        )
+      )
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
+    let stale = seeded.eTag
 
     // Act
     // snippet.update-channel
-    // Change selected fields, leaving every unaddressed field untouched.
-    // The operations are atomic: if any one fails, the channel is left unchanged
-    pubnub.dataSync.updateChannel(
-      id: "general",
-      operations: [
-        .replace(path: "/payload/topic", value: "Company announcements"),
-        .replace(path: "/payload/retentionDays", value: 365),
-        .replace(path: "/payload/isPrivate", value: true),
-        .add(path: "/payload/archivedAt", value: "2026-08-11")
-      ],
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the channel first, so its eTag matches the latest version
+    pubnub.dataSync.getChannel(id: "general") { result in
       switch result {
       case let .success(channel):
-        print("The updated channel: \(channel)")
+        pubnub.dataSync.updateChannel(
+          id: "general",
+          operations: [
+            .replace(path: "/payload/topic", value: "Company announcements"),
+            .replace(path: "/payload/retentionDays", value: 365),
+            .replace(path: "/payload/type", value: "private"),
+            .add(path: "/payload/archivedAt", value: "2026-08-11")
+          ],
+          ifMatchesEtag: channel.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The updated channel: \(updated)")
+          case let .failure(error):
+            print("Update channel request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Update channel request failed with error: \(error.localizedDescription)")
+        print("Get channel request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Update channel request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the update did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
     let stored = docsSettled(
-      "DataSync: general is unchanged after the rejected update",
-      read: { done in pubnub.dataSync.getChannel(id: "general") { done($0) } },
-      accept: { $0.id == "general" }
+      "DataSync: general holds the patched type",
+      read: { done in arranger.pubnub.dataSync.getChannel(id: "general") { done($0) } },
+      accept: { storedChannelType($0) == "private" }
     )
     let details = try XCTUnwrap(stored?.payload).decode(ChannelDetails.self)
-    XCTAssertEqual(details.topic, "Company-wide announcements")
-    XCTAssertEqual(details.retentionDays, 30)
+    XCTAssertEqual(details.name, "General announcements")
+    XCTAssertEqual(details.topic, "Company announcements")
+    XCTAssertEqual(details.retentionDays, 365)
+    XCTAssertEqual(details.type, "private")
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.updateChannel(
+      id: "general",
+      operations: [.replace(path: "/payload/retentionDays", value: 7)],
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale update was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
+    }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
+    )
   }
 
-  func test_RemoveChannel_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_RemoveChannel_FetchedEtag_RemovesChannel() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
     seedChannel(
-      pubnub,
+      arranger.pubnub,
       id: "general",
-      payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, isPrivate: false)
+      payload: ChannelDetails(
+        name: "General announcements",
+        topic: "Company-wide announcements",
+        retentionDays: 30,
+        type: "public"
+      )
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.remove-channel
-    // Remove a channel
-    pubnub.dataSync.removeChannel(
-      id: "general",
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the channel first, so its eTag matches the latest version
+    pubnub.dataSync.getChannel(id: "general") { result in
       switch result {
-      case .success:
-        print("The channel was removed")
+      case let .success(channel):
+        pubnub.dataSync.removeChannel(
+          id: "general",
+          ifMatchesEtag: channel.eTag
+        ) { result in
+          switch result {
+          case .success:
+            print("The channel was removed")
+          case let .failure(error):
+            print("Remove channel request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Remove channel request failed with error: \(error.localizedDescription)")
+        print("Get channel request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Remove channel request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the remove did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
-    let stored = docsSettled(
-      "DataSync: general still exists after the rejected remove",
-      read: { done in pubnub.dataSync.getChannel(id: "general") { done($0) } },
-      accept: { $0.id == "general" }
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let gone = docsEventually<Bool>(
+      "DataSync: general is removed",
+      read: { done in
+        arranger.pubnub.dataSync.getChannel(id: "general") { result in
+          switch result {
+          case .success:
+            done(.success(false))
+          case let .failure(error):
+            done(.success(error.pubNubError?.reason == .resourceNotFound))
+          }
+        }
+      },
+      accept: { $0 }
     )
-    XCTAssertEqual(stored?.id, "general")
+    XCTAssertEqual(gone, true, "DataSync: general is still readable after the sample removed it")
   }
 
   /// Creates a channel, removes it after the test, and waits until a read returns it.
-  private func seedChannel(_ pubnub: PubNub, id: String, payload: JSONCodable? = nil) {
+  @discardableResult
+  private func seedChannel(_ pubnub: PubNub, id: String, payload: JSONCodable? = nil) -> PubNubDataSyncChannel? {
     docsCleanUpAfterTest("DataSync: remove channel \(id)") { done in
       pubnub.dataSync.removeChannel(id: id) { done($0) }
     }
     docsSetUp("DataSync: create channel \(id)") { done in
       pubnub.dataSync.createChannel(classVersion: 1, id: id, status: "active", payload: payload) { done($0) }
     }
-    let readable = docsEventually(
+    return docsEventually(
       "DataSync: channel \(id) is readable",
       read: { done in pubnub.dataSync.getChannel(id: id) { done($0) } },
       accept: { $0.id == id }
     )
-    XCTAssertNotNil(readable)
   }
+}
+
+/// The `type` stored in a channel's payload, or `nil` when the payload does not decode as channel details.
+private func storedChannelType(_ channel: PubNubDataSyncChannel) -> String? {
+  try? channel.payload?.decode(ChannelDetails.self).type
 }

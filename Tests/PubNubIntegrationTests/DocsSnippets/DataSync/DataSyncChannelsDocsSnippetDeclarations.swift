@@ -20,8 +20,8 @@ struct ChannelDetails: JSONCodable {
   let name: String
   let topic: String
   let retentionDays: Int
-  let isPrivate: Bool
+  let type: String
 }
 
 // snippet.end
-// lint: used-by test_CreateChannel_ChannelDetails_StoresTheDetails
+// lint: used-by test_CreateChannel_PublicType_StoresTheDetails

@@ -420,6 +420,8 @@ enum LintMarkers {
   static let errorHandlingReason = "published sample handles a decoding or file error on purpose"
 
   static let declarationsSuffix = "DocsSnippetDeclarations.swift"
+  /// A whole-file fixture that is never compiled, so the file-scope placement rules (L1, L3) do not apply to it.
+  static let fixtureSuffix = ".swift.txt"
 
   /// Tokens that must not appear in a region's lines (L4).
   static let testOnlyTokens = [
@@ -524,6 +526,10 @@ private struct RegionLinter {
   // MARK: File scope
 
   private mutating func checkFileScope(_ region: SnippetRegion, marker: Int, end: Int) {
+    if source.fileName.hasSuffix(LintMarkers.fixtureSuffix) {
+      checkRegionText(region, marker: marker, end: end)
+      return
+    }
     guard source.fileName.hasSuffix(LintMarkers.declarationsSuffix) else {
       add(
         .error, "L1", region.startLine,

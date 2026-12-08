@@ -467,161 +467,195 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     XCTAssertNotNil(created)
   }
 
-  func test_SetRelationship_PlaceholderEtag_RejectedAndRelationshipUnchanged() throws {
+  func test_SetRelationship_FetchedEtag_StoresEnrollmentDetails() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    let arranger = try docsClient(.datasync)
     seedPeople(arranger.pubnub)
-    seedEnrollment(arranger.pubnub, id: "alice-course-swift-basics", details: studentDetails(completedLessons: 0))
-    _ = docsSettled(
-      "Replace: alice-course-swift-basics is readable before the rejected set",
-      read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
-      accept: { $0.id == "alice-course-swift-basics" }
-    )
+    seedEnrollment(arranger.pubnub, id: "alice-course-swift-basics", details: studentDetails(completedLessons: 8))
+    let stale = try XCTUnwrap(readEnrollment(arranger.pubnub, id: "alice-course-swift-basics")).eTag
 
     // Act
     // snippet.set-relationship
-    // Replace every mutable field. Every field to keep must be sent back; an omitted field is cleared
-    pubnub.dataSync.setRelationship(
+    // Get the relationship first, so its eTag matches the latest version
+    pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in
+      switch result {
+      case let .success(relationship):
+        pubnub.dataSync.setRelationship(
+          id: "alice-course-swift-basics",
+          classVersion: 1,
+          status: "active",
+          payload: EnrollmentDetails(
+            role: "student",
+            completedLessons: 12,
+            isActive: true,
+            grade: "A"
+          ),
+          ifMatchesEtag: relationship.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The set relationship: \(updated)")
+          case let .failure(error):
+            print("Set relationship request failed with error: \(error.localizedDescription)")
+          }
+        }
+      case let .failure(error):
+        print("Get relationship request failed with error: \(error.localizedDescription)")
+      }
+    }
+    // snippet.end
+
+    // Assert
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let stored = docsSettled(
+      "DataSync: alice-course-swift-basics holds 12 completed lessons",
+      read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
+      accept: { storedCompletedLessons($0) == 12 }
+    )
+    let details = try XCTUnwrap(stored?.payload).decode(EnrollmentDetails.self)
+    XCTAssertEqual(details.role, "student")
+    XCTAssertTrue(details.isActive)
+    XCTAssertEqual(details.grade, "A")
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.setRelationship(
       id: "alice-course-swift-basics",
       classVersion: 1,
       status: "active",
-      payload: EnrollmentDetails(
-        role: "student",
-        completedLessons: 12,
-        isActive: true,
-        grade: "A"
-      ),
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
-      switch result {
-      case let .success(relationship):
-        print("The set relationship: \(relationship)")
-      case let .failure(error):
-        print("Set relationship request failed with error: \(error.localizedDescription)")
-      }
+      payload: EnrollmentDetails(role: "student", completedLessons: 12, isActive: true, grade: "A"),
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale set was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
     }
-    // snippet.end
-
-    // Assert
-    docsWaitUntil("Replace DataSync Relationship: the sample's request was answered") {
-      !client.recorder.records(named: "Replace DataSync Relationship").isEmpty
-    }
-    let replaces = client.recorder.records(named: "Replace DataSync Relationship")
     XCTAssertEqual(
-      replaces.map(\.succeeded),
-      [false],
-      "the placeholder eTag must be rejected. Recorded: \(client.recorder.summary)"
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
     )
-    XCTAssertEqual(replaces.first?.statusCode, 412, "the placeholder eTag must fail the precondition")
-    let unchanged = docsSettled(
-      "Replace: the rejected set left completedLessons at 0",
-      read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
-      accept: { storedCompletedLessons($0) == 0 }
-    )
-    XCTAssertNotNil(unchanged)
   }
 
-  func test_UpdateRelationship_PlaceholderEtag_RejectedAndRelationshipUnchanged() throws {
+  func test_UpdateRelationship_FetchedEtag_PatchesProgressAndRemovesGrade() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    let arranger = try docsClient(.datasync)
     seedPeople(arranger.pubnub)
-    seedEnrollment(arranger.pubnub, id: "alice-course-swift-basics", details: studentDetails(completedLessons: 0))
-    _ = docsSettled(
-      "Patch: alice-course-swift-basics is readable before the rejected update",
-      read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
-      accept: { $0.id == "alice-course-swift-basics" }
+    seedEnrollment(
+      arranger.pubnub,
+      id: "alice-course-swift-basics",
+      details: EnrollmentDetails(role: "student", completedLessons: 8, isActive: true, grade: "A")
     )
+    let stale = try XCTUnwrap(readEnrollment(arranger.pubnub, id: "alice-course-swift-basics")).eTag
 
     // Act
     // snippet.update-relationship
-    // Change selected fields, leaving every unaddressed field untouched
-    pubnub.dataSync.updateRelationship(
-      id: "alice-course-swift-basics",
-      operations: [
-        .replace(path: "/payload/completedLessons", value: 24),
-        .replace(path: "/payload/isActive", value: false),
-        .remove(path: "/payload/grade")
-      ],
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the relationship first, so its eTag matches the latest version
+    pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in
       switch result {
       case let .success(relationship):
-        print("The updated relationship: \(relationship)")
+        pubnub.dataSync.updateRelationship(
+          id: "alice-course-swift-basics",
+          operations: [
+            .replace(path: "/payload/completedLessons", value: 24),
+            .replace(path: "/payload/isActive", value: false),
+            .remove(path: "/payload/grade")
+          ],
+          ifMatchesEtag: relationship.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The updated relationship: \(updated)")
+          case let .failure(error):
+            print("Update relationship request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Update relationship request failed with error: \(error.localizedDescription)")
+        print("Get relationship request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("Patch DataSync Relationship: the sample's request was answered") {
-      !client.recorder.records(named: "Patch DataSync Relationship").isEmpty
-    }
-    let patches = client.recorder.records(named: "Patch DataSync Relationship")
-    XCTAssertEqual(
-      patches.map(\.succeeded),
-      [false],
-      "the placeholder eTag must be rejected. Recorded: \(client.recorder.summary)"
-    )
-    XCTAssertEqual(patches.first?.statusCode, 412, "the placeholder eTag must fail the precondition")
-    let unchanged = docsSettled(
-      "Patch: the rejected update left completedLessons at 0",
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let stored = docsSettled(
+      "DataSync: alice-course-swift-basics holds 24 completed lessons",
       read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
-      accept: { storedCompletedLessons($0) == 0 }
+      accept: { storedCompletedLessons($0) == 24 }
     )
-    XCTAssertNotNil(unchanged)
+    let details = try XCTUnwrap(stored?.payload).decode(EnrollmentDetails.self)
+    XCTAssertEqual(details.role, "student")
+    XCTAssertFalse(details.isActive)
+    XCTAssertNil(details.grade)
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.updateRelationship(
+      id: "alice-course-swift-basics",
+      operations: [.replace(path: "/payload/completedLessons", value: 99)],
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale update was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
+    }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
+    )
   }
 
-  func test_RemoveRelationship_PlaceholderEtag_RejectedAndRelationshipKept() throws {
+  func test_RemoveRelationship_FetchedEtag_RemovesRelationship() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    let arranger = try docsClient(.datasync)
     seedPeople(arranger.pubnub)
-    seedEnrollment(arranger.pubnub, id: "alice-course-swift-basics", details: studentDetails(completedLessons: 0))
-    _ = docsSettled(
-      "Remove: alice-course-swift-basics is readable before the rejected remove",
-      read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
-      accept: { $0.id == "alice-course-swift-basics" }
-    )
+    seedEnrollment(arranger.pubnub, id: "alice-course-swift-basics", details: studentDetails(completedLessons: 12))
 
     // Act
     // snippet.remove-relationship
-    // Remove a relationship
-    pubnub.dataSync.removeRelationship(
-      id: "alice-course-swift-basics",
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the relationship first, so its eTag matches the latest version
+    pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in
       switch result {
-      case .success:
-        print("The relationship was removed")
+      case let .success(relationship):
+        pubnub.dataSync.removeRelationship(
+          id: "alice-course-swift-basics",
+          ifMatchesEtag: relationship.eTag
+        ) { result in
+          switch result {
+          case .success:
+            print("The relationship was removed")
+          case let .failure(error):
+            print("Remove relationship request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Remove relationship request failed with error: \(error.localizedDescription)")
+        print("Get relationship request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("Remove DataSync Relationship: the sample's request was answered") {
-      !client.recorder.records(named: "Remove DataSync Relationship").isEmpty
-    }
-    let removes = client.recorder.records(named: "Remove DataSync Relationship")
-    XCTAssertEqual(
-      removes.map(\.succeeded),
-      [false],
-      "the placeholder eTag must be rejected. Recorded: \(client.recorder.summary)"
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let gone = docsEventually<Bool>(
+      "DataSync: alice-course-swift-basics is removed",
+      read: { done in
+        arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in
+          switch result {
+          case .success:
+            done(.success(false))
+          case let .failure(error):
+            done(.success(error.pubNubError?.reason == .resourceNotFound))
+          }
+        }
+      },
+      accept: { $0 }
     )
-    XCTAssertEqual(removes.first?.statusCode, 412, "the placeholder eTag must fail the precondition")
-    let kept = docsSettled(
-      "Remove: the rejected remove kept alice-course-swift-basics",
-      read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
-      accept: { $0.id == "alice-course-swift-basics" }
-    )
-    XCTAssertNotNil(kept)
+    XCTAssertEqual(gone, true, "DataSync: alice-course-swift-basics is still readable after the sample removed it")
   }
 
   /// The arrange of every relationship test: the User `student-alice` (entity A) and the `course-swift-basics` entity
@@ -664,6 +698,15 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
         payload: details
       ) { done($0) }
     }
+  }
+
+  /// The readable enrollment `id`, waited for after the seed, so its eTag is the one a sample must send.
+  private func readEnrollment(_ arranger: PubNub, id: String) -> PubNubDataSyncRelationship? {
+    docsEventually(
+      "DataSync: enrollment \(id) is readable",
+      read: { done in arranger.dataSync.getRelationship(id: id) { done($0) } },
+      accept: { $0.id == id }
+    )
   }
 
   private func studentDetails(completedLessons: Int) -> EnrollmentDetails {

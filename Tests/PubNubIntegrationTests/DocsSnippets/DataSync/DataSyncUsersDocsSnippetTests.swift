@@ -50,7 +50,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     seedUser(
       pubnub,
       id: "alice",
-      payload: UserProfile(fullName: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
+      payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
     )
     let capture = docsCaptureStdout()
     let baseline = client.recorder.records(named: "Data Sync").count
@@ -76,29 +76,32 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     XCTAssertTrue(text.contains("id: \"alice\""), "DataSync: the user list has no alice. Captured: \(DocsRedact.redact(text))")
   }
 
-  func test_GetUsersFilterFast_SeededUsers_ReportsUnknownPayloadField() throws {
+  func test_GetUsersFilterFast_VerifiedStatus_PrintsOnlyVerifiedUsers() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
     seedUser(
-      pubnub,
+      arranger.pubnub,
       id: "alice",
-      payload: UserProfile(fullName: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
+      status: "verified",
+      payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
     )
     seedUser(
-      pubnub,
+      arranger.pubnub,
       id: "bob",
-      payload: UserProfile(fullName: "Bob Stone", email: "bob@example.com", loginCount: 1, isEmailVerified: false)
+      status: "unverified",
+      payload: UserProfile(name: "Bob Stone", email: "bob@example.com", loginCount: 1, isEmailVerified: false)
     )
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-users-filter-fast
-    // Filter strongly consistent data, so a user you just wrote is matched
+    // Filter strongly consistent data, so a user you just wrote is matched.
+    // status is a built-in field that the app sets to "verified" after email verification
     pubnub.dataSync.getUsers(
       limit: 20,
-      filterFast: "isEmailVerified == true && loginCount > 5"
+      filterFast: "status == \"verified\""
     ) { result in
       switch result {
       case let .success((users, _)):
@@ -110,49 +113,51 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint(containing: "Get users request failed with error", in: capture)
+    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsWaitForPrint(containing: "The matching users", in: capture)
     let text = capture.stop()
-
-    // The built-in class indexes no payload field, so the service rejects the filter and names the first unknown field.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.succeeded, false,
-      "DataSync: the filter on isEmailVerified was not rejected. Recorded: \(client.recorder.summary)")
     XCTAssertTrue(
-      text.contains("Unknown field: isEmailVerified."),
-      "DataSync: the sample did not print the unknown field isEmailVerified. Captured: \(DocsRedact.redact(text))"
+      text.contains("id: \"alice\""),
+      "DataSync: the verified user alice is not in the filter result. Captured: \(DocsRedact.redact(text))"
     )
-    XCTAssertTrue(
-      text.contains("Known filterable fields"),
-      "DataSync: the sample did not print the filterable fields. Captured: \(DocsRedact.redact(text))"
+    XCTAssertFalse(
+      text.contains("id: \"bob\""),
+      "DataSync: the unverified user bob matched status == verified. Captured: \(DocsRedact.redact(text))"
     )
   }
 
-  func test_GetUsersFilter_SeededUsers_ReportsUnknownPayloadField() throws {
+  func test_GetUsersFilter_NameLikeSummers_PrintsMatchingUsers() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
     seedUser(
-      pubnub,
+      arranger.pubnub,
       id: "alice",
-      payload: UserProfile(fullName: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
+      status: "unverified",
+      payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
     )
     seedUser(
-      pubnub,
+      arranger.pubnub,
       id: "bob",
-      payload: UserProfile(fullName: "Bob Stone", email: "bob@example.com", loginCount: 1, isEmailVerified: false)
+      status: "unverified",
+      payload: UserProfile(name: "Bob Stone", email: "bob@example.com", loginCount: 1, isEmailVerified: false)
     )
+    let listed = docsSettled(
+      "DataSync: alice matches name LIKE *Summers* before the sample reads",
+      read: { done in arranger.pubnub.dataSync.getUsers(limit: 20, filter: "name LIKE \"*Summers*\"") { done($0) } },
+      accept: { page in page.users.contains { $0.id == "alice" } }
+    )
+    XCTAssertNotNil(listed)
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-users-filter
-    // Filter eventually consistent data with the full expression language
+    // Filter eventually consistent data with the full expression language.
+    // name is the built-in property at /payload/name, and it is fully filterable
     pubnub.dataSync.getUsers(
       limit: 20,
-      filter: "fullName LIKE \"*Summers*\""
+      filter: "name LIKE \"*Summers*\""
     ) { result in
       switch result {
       case let .success((users, _)):
@@ -164,23 +169,16 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint(containing: "Get users request failed with error", in: capture)
+    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsWaitForPrint(containing: "The matching users", in: capture)
     let text = capture.stop()
-
-    // The built-in class indexes no payload field, so the service rejects the filter and names the first unknown field.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.succeeded, false,
-      "DataSync: the filter on fullName was not rejected. Recorded: \(client.recorder.summary)")
     XCTAssertTrue(
-      text.contains("Unknown field: fullName."),
-      "DataSync: the sample did not print the unknown field fullName. Captured: \(DocsRedact.redact(text))"
+      text.contains("id: \"alice\""),
+      "DataSync: the user alice, whose name matches, is not in the filter result. Captured: \(DocsRedact.redact(text))"
     )
-    XCTAssertTrue(
-      text.contains("Known filterable fields"),
-      "DataSync: the sample did not print the filterable fields. Captured: \(DocsRedact.redact(text))"
+    XCTAssertFalse(
+      text.contains("id: \"bob\""),
+      "DataSync: the user bob, whose name does not match, is in the filter result. Captured: \(DocsRedact.redact(text))"
     )
   }
 
@@ -191,12 +189,12 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     seedUser(
       pubnub,
       id: "alice",
-      payload: UserProfile(fullName: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
+      payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
     )
     seedUser(
       pubnub,
       id: "bob",
-      payload: UserProfile(fullName: "Bob Stone", email: "bob@example.com", loginCount: 1, isEmailVerified: false)
+      payload: UserProfile(name: "Bob Stone", email: "bob@example.com", loginCount: 1, isEmailVerified: false)
     )
     let listed = docsSettled(
       "DataSync: alice and bob are listed",
@@ -241,7 +239,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     XCTAssertTrue(text.contains("id: \"bob\""), "DataSync: bob is not on a printed page. Captured: \(DocsRedact.redact(text))")
   }
 
-  func test_CreateUser_UserProfile_StoresTheProfile() throws {
+  func test_CreateUser_UnverifiedStatus_StoresTheProfile() throws {
     // Arrange
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
@@ -249,17 +247,16 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
       pubnub.dataSync.removeUser(id: "alice") { done($0) }
     }
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.create-user
-    // Create a user
+    // Create a user whose email is not verified yet
     pubnub.dataSync.createUser(
       classVersion: 1,
       id: "alice",
-      status: "active",
+      status: "unverified",
       payload: UserProfile(
-        fullName: "Alice Summers",
+        name: "Alice Summers",
         email: "alice@example.com",
         loginCount: 0,
         isEmailVerified: false
@@ -275,33 +272,36 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder)
     docsWaitForPrint(containing: "The created user", in: capture)
     let text = capture.stop()
-    XCTAssertTrue(text.contains("id: \"alice\""),
-      "DataSync: the created user is not printed. Captured: \(DocsRedact.redact(text))")
+    XCTAssertTrue(
+      text.contains("id: \"alice\""),
+      "DataSync: the created user is not printed. Captured: \(DocsRedact.redact(text))"
+    )
     let stored = docsEventually(
-      "DataSync: alice holds the created profile",
+      "DataSync: alice holds the unverified profile",
       read: { done in pubnub.dataSync.getUser(id: "alice") { done($0) } },
-      accept: { $0.id == "alice" }
+      accept: { $0.id == "alice" && $0.status == "unverified" }
     )
     let profile = try XCTUnwrap(stored?.payload).decode(UserProfile.self)
-    XCTAssertEqual(profile.fullName, "Alice Summers")
+    XCTAssertEqual(profile.name, "Alice Summers")
     XCTAssertEqual(profile.loginCount, 0)
     XCTAssertFalse(profile.isEmailVerified)
   }
 
-  func test_GetUser_SeededProfile_PrintsTheDecodedProfile() throws {
+  func test_GetUser_RenamedNameField_PrintsTheDecodedName() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
     seedUser(
-      pubnub,
+      arranger.pubnub,
       id: "alice",
-      payload: UserProfile(fullName: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
+      status: "unverified",
+      payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
     )
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-user
@@ -314,7 +314,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
 
         do {
           if let profile = try user.payload?.decode(UserProfile.self) {
-            print("\(profile.fullName) has logged in \(profile.loginCount) times")
+            print("\(profile.name) has logged in \(profile.loginCount) times")
             print("Their email is verified: \(profile.isEmailVerified)")
           } else {
             print("The user has no stored payload")
@@ -329,193 +329,249 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder)
     docsWaitForPrint(containing: "Their email is verified", in: capture)
     let text = capture.stop()
-    XCTAssertTrue(text.contains("Alice Summers has logged in 12 times"),
-      "DataSync: the profile was not decoded. Captured: \(DocsRedact.redact(text))")
-    XCTAssertTrue(text.contains("Their email is verified: true"),
-      "DataSync: the verified flag was not decoded. Captured: \(DocsRedact.redact(text))")
+    XCTAssertTrue(
+      text.contains("Alice Summers has logged in 12 times"),
+      "DataSync: the name was not decoded from the renamed field. Captured: \(DocsRedact.redact(text))"
+    )
+    XCTAssertTrue(
+      text.contains("Their email is verified: true"),
+      "DataSync: the verified flag was not decoded. Captured: \(DocsRedact.redact(text))"
+    )
+    XCTAssertFalse(
+      text.contains("Could not decode"),
+      "DataSync: the stored profile did not decode. Captured: \(DocsRedact.redact(text))"
+    )
   }
 
-  func test_SetUser_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_SetUser_FetchedEtag_StoresVerifiedProfile() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(
-      pubnub,
-      id: "alice",
-      payload: UserProfile(fullName: "Alice Summers", email: "alice@example.com", loginCount: 0, isEmailVerified: false)
+    let seeded = try XCTUnwrap(
+      seedUser(
+        arranger.pubnub,
+        id: "alice",
+        status: "unverified",
+        payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 0, isEmailVerified: false)
+      )
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
+    let stale = seeded.eTag
 
     // Act
     // snippet.set-user
-    // Replace every mutable field. Every field to keep must be sent back; an omitted field is cleared
-    pubnub.dataSync.setUser(
-      id: "alice",
-      classVersion: 1,
-      status: "active",
-      payload: UserProfile(
-        fullName: "Alice R. Summers",
-        email: "alice.summers@example.com",
-        loginCount: 12,
-        isEmailVerified: true
-      ),
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the user first, so its eTag matches the latest version
+    pubnub.dataSync.getUser(id: "alice") { result in
       switch result {
       case let .success(user):
-        print("The set user: \(user)")
+        // Verified users carry status "verified", which get-users-filter-fast matches
+        pubnub.dataSync.setUser(
+          id: "alice",
+          classVersion: 1,
+          status: "verified",
+          payload: UserProfile(
+            name: "Alice R. Summers",
+            email: "alice.summers@example.com",
+            loginCount: 12,
+            isEmailVerified: true
+          ),
+          ifMatchesEtag: user.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The set user: \(updated)")
+          case let .failure(error):
+            print("Set user request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Set user request failed with error: \(error.localizedDescription)")
+        print("Get user request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Set user request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the set did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
     let stored = docsSettled(
-      "DataSync: alice is unchanged after the rejected set",
-      read: { done in pubnub.dataSync.getUser(id: "alice") { done($0) } },
-      accept: { $0.id == "alice" }
+      "DataSync: alice holds the verified profile",
+      read: { done in arranger.pubnub.dataSync.getUser(id: "alice") { done($0) } },
+      accept: { $0.status == "verified" }
     )
     let profile = try XCTUnwrap(stored?.payload).decode(UserProfile.self)
-    XCTAssertEqual(profile.fullName, "Alice Summers")
-    XCTAssertEqual(profile.loginCount, 0)
+    XCTAssertEqual(profile.name, "Alice R. Summers")
+    XCTAssertEqual(profile.email, "alice.summers@example.com")
+    XCTAssertEqual(profile.loginCount, 12)
+    XCTAssertTrue(profile.isEmailVerified)
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.setUser(
+      id: "alice",
+      classVersion: 1,
+      status: "verified",
+      payload: UserProfile(name: "Alice R. Summers", email: "alice.summers@example.com", loginCount: 12, isEmailVerified: true),
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale set was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
+    }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
+    )
   }
 
-  func test_UpdateUser_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_UpdateUser_FetchedEtag_PatchesStatusAndPayload() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(
-      pubnub,
-      id: "alice",
-      payload: UserProfile(fullName: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: false)
+    let seeded = try XCTUnwrap(
+      seedUser(
+        arranger.pubnub,
+        id: "alice",
+        status: "unverified",
+        payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: false)
+      )
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
+    let stale = seeded.eTag
 
     // Act
     // snippet.update-user
-    // Change selected fields, leaving every unaddressed field untouched
-    pubnub.dataSync.updateUser(
-      id: "alice",
-      operations: [
-        .replace(path: "/payload/email", value: "alice.summers@example.com"),
-        .replace(path: "/payload/isEmailVerified", value: true),
-        .replace(path: "/payload/loginCount", value: 13),
-        .add(path: "/payload/nickname", value: "Ali")
-      ],
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the user first, so its eTag matches the latest version
+    pubnub.dataSync.getUser(id: "alice") { result in
       switch result {
       case let .success(user):
-        print("The updated user: \(user)")
+        pubnub.dataSync.updateUser(
+          id: "alice",
+          operations: [
+            .replace(path: "/status", value: "verified"),
+            .replace(path: "/payload/email", value: "alice.summers@example.com"),
+            .replace(path: "/payload/isEmailVerified", value: true),
+            .replace(path: "/payload/loginCount", value: 13),
+            .add(path: "/payload/nickname", value: "Ali")
+          ],
+          ifMatchesEtag: user.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The updated user: \(updated)")
+          case let .failure(error):
+            print("Update user request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Update user request failed with error: \(error.localizedDescription)")
+        print("Get user request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Update user request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the update did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
     let stored = docsSettled(
-      "DataSync: alice is unchanged after the rejected update",
-      read: { done in pubnub.dataSync.getUser(id: "alice") { done($0) } },
-      accept: { $0.id == "alice" }
+      "DataSync: alice holds the patched status and profile",
+      read: { done in arranger.pubnub.dataSync.getUser(id: "alice") { done($0) } },
+      accept: { $0.status == "verified" }
     )
     let profile = try XCTUnwrap(stored?.payload).decode(UserProfile.self)
-    XCTAssertEqual(profile.email, "alice@example.com")
-    XCTAssertEqual(profile.loginCount, 12)
+    XCTAssertEqual(profile.name, "Alice Summers")
+    XCTAssertEqual(profile.email, "alice.summers@example.com")
+    XCTAssertEqual(profile.loginCount, 13)
+    XCTAssertTrue(profile.isEmailVerified)
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.updateUser(
+      id: "alice",
+      operations: [.replace(path: "/payload/loginCount", value: 99)],
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale update was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
+    }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
+    )
   }
 
-  func test_RemoveUser_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_RemoveUser_FetchedEtag_RemovesUser() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
     seedUser(
-      pubnub,
+      arranger.pubnub,
       id: "alice",
-      payload: UserProfile(fullName: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
+      status: "verified",
+      payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.remove-user
-    // Remove a user
-    pubnub.dataSync.removeUser(
-      id: "alice",
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the user first, so its eTag matches the latest version
+    pubnub.dataSync.getUser(id: "alice") { result in
       switch result {
-      case .success:
-        print("The user was removed")
+      case let .success(user):
+        pubnub.dataSync.removeUser(
+          id: "alice",
+          ifMatchesEtag: user.eTag
+        ) { result in
+          switch result {
+          case .success:
+            print("The user was removed")
+          case let .failure(error):
+            print("Remove user request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Remove user request failed with error: \(error.localizedDescription)")
+        print("Get user request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Remove user request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the remove did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
-    let stored = docsSettled(
-      "DataSync: alice still exists after the rejected remove",
-      read: { done in pubnub.dataSync.getUser(id: "alice") { done($0) } },
-      accept: { $0.id == "alice" }
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let gone = docsEventually<Bool>(
+      "DataSync: alice is removed",
+      read: { done in
+        arranger.pubnub.dataSync.getUser(id: "alice") { result in
+          switch result {
+          case .success:
+            done(.success(false))
+          case let .failure(error):
+            done(.success(error.pubNubError?.reason == .resourceNotFound))
+          }
+        }
+      },
+      accept: { $0 }
     )
-    XCTAssertEqual(stored?.id, "alice")
+    XCTAssertEqual(gone, true, "DataSync: alice is still readable after the sample removed it")
   }
 
   /// Creates a user, removes it after the test, and waits until a read returns it.
-  private func seedUser(_ pubnub: PubNub, id: String, payload: JSONCodable? = nil) {
+  @discardableResult
+  private func seedUser(
+    _ pubnub: PubNub,
+    id: String,
+    status: String = "active",
+    payload: JSONCodable? = nil
+  ) -> PubNubDataSyncUser? {
     docsCleanUpAfterTest("DataSync: remove user \(id)") { done in
       pubnub.dataSync.removeUser(id: id) { done($0) }
     }
     docsSetUp("DataSync: create user \(id)") { done in
-      pubnub.dataSync.createUser(classVersion: 1, id: id, status: "active", payload: payload) { done($0) }
+      pubnub.dataSync.createUser(classVersion: 1, id: id, status: status, payload: payload) { done($0) }
     }
-    let readable = docsEventually(
+    return docsEventually(
       "DataSync: user \(id) is readable",
       read: { done in pubnub.dataSync.getUser(id: id) { done($0) } },
       accept: { $0.id == id }
     )
-    XCTAssertNotNil(readable)
   }
 }

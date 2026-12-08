@@ -54,7 +54,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
       id: "general-alice",
       channelId: "general",
       userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+      payload: MembershipDetails(unreadCount: 0, isMuted: false)
     )
     let listed = docsSettled(
       "DataSync: general-alice is listed for general",
@@ -98,7 +98,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
       id: "general-alice",
       channelId: "general",
       userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+      payload: MembershipDetails(unreadCount: 0, isMuted: false)
     )
     let listed = docsSettled(
       "DataSync: alice's membership is listed",
@@ -130,37 +130,40 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
       "DataSync: alice's channels are not printed as general. Captured: \(DocsRedact.redact(text))")
   }
 
-  func test_GetMembershipsFilterFast_SeededMemberships_ReportsUnknownPayloadField() throws {
+  func test_GetMembershipsFilterFast_ModeratorStatus_PrintsOnlyModerators() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(pubnub, id: "alice")
-    seedUser(pubnub, id: "bob")
-    seedChannel(pubnub, id: "general")
+    seedUser(arranger.pubnub, id: "alice")
+    seedUser(arranger.pubnub, id: "bob")
+    seedChannel(arranger.pubnub, id: "general")
     seedMembership(
-      pubnub,
+      arranger.pubnub,
       id: "general-alice",
       channelId: "general",
       userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+      status: "moderator",
+      payload: MembershipDetails(unreadCount: 0, isMuted: false)
     )
     seedMembership(
-      pubnub,
+      arranger.pubnub,
       id: "general-bob",
       channelId: "general",
       userId: "bob",
-      payload: MembershipDetails(role: "member", unreadCount: 3, isMuted: false)
+      status: "member",
+      payload: MembershipDetails(unreadCount: 3, isMuted: false)
     )
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-memberships-filter-fast
-    // Filter strongly consistent data, so a membership you just wrote is matched
+    // Filter strongly consistent data, so a membership you just wrote is matched.
+    // Membership payload fields are never indexed, so the role is stored in the built-in status field
     pubnub.dataSync.getMemberships(
       channelId: "general",
       limit: 20,
-      filterFast: "role == \"moderator\""
+      filterFast: "status == \"moderator\""
     ) { result in
       switch result {
       case let .success((memberships, _)):
@@ -172,57 +175,61 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint(containing: "Get memberships request failed with error", in: capture)
+    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsWaitForPrint(containing: "The matching memberships", in: capture)
     let text = capture.stop()
-
-    // The built-in class indexes no payload field, so the service rejects the filter and names the first unknown field.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.succeeded, false,
-      "DataSync: the filter on role was not rejected. Recorded: \(client.recorder.summary)")
     XCTAssertTrue(
-      text.contains("Unknown field: role."),
-      "DataSync: the sample did not print the unknown field role. Captured: \(DocsRedact.redact(text))"
+      text.contains("id: \"general-alice\""),
+      "DataSync: the moderator membership general-alice is not in the filter result. Captured: \(DocsRedact.redact(text))"
     )
-    XCTAssertTrue(
-      text.contains("Known filterable fields"),
-      "DataSync: the sample did not print the filterable fields. Captured: \(DocsRedact.redact(text))"
+    XCTAssertFalse(
+      text.contains("id: \"general-bob\""),
+      "DataSync: general-bob, whose status does not match, is in the filter result. Captured: \(DocsRedact.redact(text))"
     )
   }
 
-  func test_GetMembershipsFilter_SeededMemberships_ReportsUnknownPayloadField() throws {
+  func test_GetMembershipsFilter_StatusLikeMod_PrintsMatchingMemberships() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(pubnub, id: "alice")
-    seedUser(pubnub, id: "bob")
-    seedChannel(pubnub, id: "general")
+    seedUser(arranger.pubnub, id: "alice")
+    seedUser(arranger.pubnub, id: "bob")
+    seedChannel(arranger.pubnub, id: "general")
     seedMembership(
-      pubnub,
+      arranger.pubnub,
       id: "general-alice",
       channelId: "general",
       userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+      status: "moderator",
+      payload: MembershipDetails(unreadCount: 0, isMuted: false)
     )
     seedMembership(
-      pubnub,
+      arranger.pubnub,
       id: "general-bob",
       channelId: "general",
       userId: "bob",
-      payload: MembershipDetails(role: "member", unreadCount: 3, isMuted: false)
+      status: "member",
+      payload: MembershipDetails(unreadCount: 3, isMuted: false)
     )
+    let listed = docsSettled(
+      "DataSync: general-alice matches status LIKE *mod* before the sample reads",
+      read: { done in
+        arranger.pubnub.dataSync.getMemberships(channelId: "general", limit: 20, filter: "status LIKE \"*mod*\"") { done($0) }
+      },
+      accept: { page in page.memberships.contains { $0.id == "general-alice" } }
+    )
+    XCTAssertNotNil(listed)
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-memberships-filter
-    // Filter eventually consistent data with the full expression language
+    // Filter eventually consistent data with the full expression language.
+    // status is a built-in field, so it can hold the role and be matched with LIKE
     pubnub.dataSync.getMemberships(
       channelId: "general",
       limit: 20,
-      filter: "role LIKE \"*mod*\""
+      filter: "status LIKE \"*mod*\""
     ) { result in
       switch result {
       case let .success((memberships, _)):
@@ -234,23 +241,16 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint(containing: "Get memberships request failed with error", in: capture)
+    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsWaitForPrint(containing: "The matching memberships", in: capture)
     let text = capture.stop()
-
-    // The built-in class indexes no payload field, so the service rejects the filter and names the first unknown field.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.succeeded, false,
-      "DataSync: the filter on role was not rejected. Recorded: \(client.recorder.summary)")
     XCTAssertTrue(
-      text.contains("Unknown field: role."),
-      "DataSync: the sample did not print the unknown field role. Captured: \(DocsRedact.redact(text))"
+      text.contains("id: \"general-alice\""),
+      "DataSync: the moderator membership general-alice is not in the filter result. Captured: \(DocsRedact.redact(text))"
     )
-    XCTAssertTrue(
-      text.contains("Known filterable fields"),
-      "DataSync: the sample did not print the filterable fields. Captured: \(DocsRedact.redact(text))"
+    XCTAssertFalse(
+      text.contains("id: \"general-bob\""),
+      "DataSync: general-bob, whose status does not match, is in the filter result. Captured: \(DocsRedact.redact(text))"
     )
   }
 
@@ -266,14 +266,14 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
       id: "general-alice",
       channelId: "general",
       userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+      payload: MembershipDetails(unreadCount: 0, isMuted: false)
     )
     seedMembership(
       pubnub,
       id: "general-bob",
       channelId: "general",
       userId: "bob",
-      payload: MembershipDetails(role: "member", unreadCount: 3, isMuted: false)
+      payload: MembershipDetails(unreadCount: 3, isMuted: false)
     )
     let listed = docsSettled(
       "DataSync: general-alice and general-bob are listed",
@@ -320,28 +320,28 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
       "DataSync: general-bob is not on a printed page. Captured: \(DocsRedact.redact(text))")
   }
 
-  func test_CreateMembership_MembershipDetails_StoresTheMembership() throws {
+  func test_CreateMembership_ModeratorStatus_StoresTheMembership() throws {
     // Arrange
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(pubnub, id: "alice")
-    seedChannel(pubnub, id: "general")
+    let arranger = try docsClient(.datasync)
+    seedUser(arranger.pubnub, id: "alice")
+    seedChannel(arranger.pubnub, id: "general")
     docsCleanUpAfterTest("DataSync: remove membership general-alice") { done in
       pubnub.dataSync.removeMembership(id: "general-alice") { done($0) }
     }
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.create-membership
-    // Add a user to a channel
+    // Add a user to a channel as a moderator. The status holds the role
     pubnub.dataSync.createMembership(
       channelId: "general",
       userId: "alice",
       classVersion: 1,
       id: "general-alice",
-      status: "active",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+      status: "moderator",
+      payload: MembershipDetails(unreadCount: 0, isMuted: false)
     ) { result in
       switch result {
       case let .success(membership):
@@ -353,37 +353,39 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder)
     docsWaitForPrint(containing: "The created membership", in: capture)
     let text = capture.stop()
-    XCTAssertTrue(text.contains("id: \"general-alice\""),
-      "DataSync: the created membership is not printed. Captured: \(DocsRedact.redact(text))")
+    XCTAssertTrue(
+      text.contains("id: \"general-alice\""),
+      "DataSync: the created membership is not printed. Captured: \(DocsRedact.redact(text))"
+    )
     let stored = docsEventually(
-      "DataSync: general-alice holds the created details",
+      "DataSync: general-alice holds the moderator status",
       read: { done in pubnub.dataSync.getMembership(id: "general-alice") { done($0) } },
-      accept: { $0.id == "general-alice" }
+      accept: { $0.id == "general-alice" && $0.status == "moderator" }
     )
     let details = try XCTUnwrap(stored?.payload).decode(MembershipDetails.self)
-    XCTAssertEqual(details.role, "moderator")
     XCTAssertEqual(details.unreadCount, 0)
     XCTAssertFalse(details.isMuted)
   }
 
-  func test_GetMembership_SeededMembership_PrintsTheDecodedDetails() throws {
+  func test_GetMembership_StatusHoldsRole_PrintsStatusAndDetails() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(pubnub, id: "alice")
-    seedChannel(pubnub, id: "general")
+    seedUser(arranger.pubnub, id: "alice")
+    seedChannel(arranger.pubnub, id: "general")
     seedMembership(
-      pubnub,
+      arranger.pubnub,
       id: "general-alice",
       channelId: "general",
       userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+      status: "moderator",
+      payload: MembershipDetails(unreadCount: 0, isMuted: false)
     )
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.get-membership
@@ -393,11 +395,12 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
       case let .success(membership):
         print("The membership for `\(membership.id)`: \(membership)")
         print("It joins channel `\(membership.channelId)` and user `\(membership.userId)`")
+        print("Its status, which holds the role: \(membership.status ?? "not set")")
         print("Its eTag, used for optimistic concurrency: \(membership.eTag)")
 
         do {
           if let details = try membership.payload?.decode(MembershipDetails.self) {
-            print("The member is a \(details.role) with \(details.unreadCount) unread messages")
+            print("The member has \(details.unreadCount) unread messages")
             print("They muted the channel: \(details.isMuted)")
           } else {
             print("The membership has no stored payload")
@@ -412,190 +415,235 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder)
     docsWaitForPrint(containing: "They muted the channel", in: capture)
     let text = capture.stop()
-    XCTAssertTrue(text.contains("It joins channel `general` and user `alice`"),
-      "DataSync: the membership joins the wrong ids. Captured: \(DocsRedact.redact(text))")
-    XCTAssertTrue(text.contains("The member is a moderator with 0 unread messages"),
-      "DataSync: the payload was not decoded. Captured: \(DocsRedact.redact(text))")
-    XCTAssertTrue(text.contains("They muted the channel: false"),
-      "DataSync: the muted flag was not decoded. Captured: \(DocsRedact.redact(text))")
+    XCTAssertTrue(
+      text.contains("Its status, which holds the role: moderator"),
+      "DataSync: the status was not printed as the role. Captured: \(DocsRedact.redact(text))"
+    )
+    XCTAssertTrue(
+      text.contains("The member has 0 unread messages"),
+      "DataSync: the decoded unread count was not printed. Captured: \(DocsRedact.redact(text))"
+    )
+    XCTAssertTrue(
+      text.contains("They muted the channel: false"),
+      "DataSync: the decoded muted flag was not printed. Captured: \(DocsRedact.redact(text))"
+    )
+    XCTAssertFalse(
+      text.contains("Could not decode"),
+      "DataSync: the stored details did not decode. Captured: \(DocsRedact.redact(text))"
+    )
   }
 
-  func test_SetMembership_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_SetMembership_FetchedEtag_StoresMemberStatus() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(pubnub, id: "alice")
-    seedChannel(pubnub, id: "general")
-    seedMembership(
-      pubnub,
-      id: "general-alice",
-      channelId: "general",
-      userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+    seedUser(arranger.pubnub, id: "alice")
+    seedChannel(arranger.pubnub, id: "general")
+    let seeded = try XCTUnwrap(
+      seedMembership(
+        arranger.pubnub,
+        id: "general-alice",
+        channelId: "general",
+        userId: "alice",
+        status: "moderator",
+        payload: MembershipDetails(unreadCount: 0, isMuted: false)
+      )
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
+    let stale = seeded.eTag
 
     // Act
     // snippet.set-membership
-    // Replace every mutable field. Every field to keep must be sent back; an omitted field is cleared
-    pubnub.dataSync.setMembership(
-      id: "general-alice",
-      classVersion: 1,
-      status: "active",
-      payload: MembershipDetails(role: "member", unreadCount: 7, isMuted: true),
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the membership first, so its eTag matches the latest version
+    pubnub.dataSync.getMembership(id: "general-alice") { result in
       switch result {
       case let .success(membership):
-        print("The set membership: \(membership)")
+        // The status holds the role, so get-memberships-filter matches it
+        pubnub.dataSync.setMembership(
+          id: "general-alice",
+          classVersion: 1,
+          status: "member",
+          payload: MembershipDetails(unreadCount: 7, isMuted: true),
+          ifMatchesEtag: membership.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The set membership: \(updated)")
+          case let .failure(error):
+            print("Set membership request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Set membership request failed with error: \(error.localizedDescription)")
+        print("Get membership request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Set membership request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the set did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
     let stored = docsSettled(
-      "DataSync: general-alice is unchanged after the rejected set",
-      read: { done in pubnub.dataSync.getMembership(id: "general-alice") { done($0) } },
-      accept: { $0.id == "general-alice" }
+      "DataSync: general-alice holds the member status",
+      read: { done in arranger.pubnub.dataSync.getMembership(id: "general-alice") { done($0) } },
+      accept: { $0.status == "member" }
     )
     let details = try XCTUnwrap(stored?.payload).decode(MembershipDetails.self)
-    XCTAssertEqual(details.role, "moderator")
-    XCTAssertEqual(details.unreadCount, 0)
-    XCTAssertFalse(details.isMuted)
+    XCTAssertEqual(details.unreadCount, 7)
+    XCTAssertTrue(details.isMuted)
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.setMembership(
+      id: "general-alice",
+      classVersion: 1,
+      status: "member",
+      payload: MembershipDetails(unreadCount: 7, isMuted: true),
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale set was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
+    }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
+    )
   }
 
-  func test_UpdateMembership_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_UpdateMembership_FetchedEtag_PromotesToModerator() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(pubnub, id: "alice")
-    seedChannel(pubnub, id: "general")
-    seedMembership(
-      pubnub,
-      id: "general-alice",
-      channelId: "general",
-      userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 4, isMuted: true)
+    seedUser(arranger.pubnub, id: "alice")
+    seedChannel(arranger.pubnub, id: "general")
+    let seeded = try XCTUnwrap(
+      seedMembership(
+        arranger.pubnub,
+        id: "general-alice",
+        channelId: "general",
+        userId: "alice",
+        status: "member",
+        payload: MembershipDetails(unreadCount: 3, isMuted: false)
+      )
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
+    let stale = seeded.eTag
 
     // Act
     // snippet.update-membership
-    // Change selected fields, leaving every unaddressed field untouched.
-    // A `Date` value is sent as an ISO 8601 string
-    pubnub.dataSync.updateMembership(
-      id: "general-alice",
-      operations: [
-        .replace(path: "/payload/role", value: "admin"),
-        .replace(path: "/payload/unreadCount", value: 0),
-        .replace(path: "/payload/isMuted", value: false),
-        .add(path: "/payload/lastReadAt", value: Date())
-      ],
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the membership first, so its eTag matches the latest version
+    pubnub.dataSync.getMembership(id: "general-alice") { result in
       switch result {
       case let .success(membership):
-        print("The updated membership: \(membership)")
+        pubnub.dataSync.updateMembership(
+          id: "general-alice",
+          operations: [
+            .replace(path: "/status", value: "moderator"),
+            .replace(path: "/payload/unreadCount", value: 0),
+            .replace(path: "/payload/isMuted", value: false),
+            .add(path: "/payload/lastReadAt", value: Date())
+          ],
+          ifMatchesEtag: membership.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The updated membership: \(updated)")
+          case let .failure(error):
+            print("Update membership request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Update membership request failed with error: \(error.localizedDescription)")
+        print("Get membership request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Update membership request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the update did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
     let stored = docsSettled(
-      "DataSync: general-alice is unchanged after the rejected update",
-      read: { done in pubnub.dataSync.getMembership(id: "general-alice") { done($0) } },
-      accept: { $0.id == "general-alice" }
+      "DataSync: general-alice holds the moderator status",
+      read: { done in arranger.pubnub.dataSync.getMembership(id: "general-alice") { done($0) } },
+      accept: { $0.status == "moderator" }
     )
     let details = try XCTUnwrap(stored?.payload).decode(MembershipDetails.self)
-    XCTAssertEqual(details.role, "moderator")
-    XCTAssertEqual(details.unreadCount, 4)
-    XCTAssertTrue(details.isMuted)
+    XCTAssertEqual(details.unreadCount, 0)
+    XCTAssertFalse(details.isMuted)
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.updateMembership(
+      id: "general-alice",
+      operations: [.replace(path: "/payload/unreadCount", value: 9)],
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale update was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
+    }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
+    )
   }
 
-  func test_RemoveMembership_PlaceholderEtag_RejectedAndUnchanged() throws {
+  func test_RemoveMembership_FetchedEtag_RemovesMembership() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    seedUser(pubnub, id: "alice")
-    seedChannel(pubnub, id: "general")
+    seedUser(arranger.pubnub, id: "alice")
+    seedChannel(arranger.pubnub, id: "general")
     seedMembership(
-      pubnub,
+      arranger.pubnub,
       id: "general-alice",
       channelId: "general",
       userId: "alice",
-      payload: MembershipDetails(role: "moderator", unreadCount: 0, isMuted: false)
+      status: "member",
+      payload: MembershipDetails(unreadCount: 3, isMuted: false)
     )
-    let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
     // snippet.remove-membership
-    // Remove a user from a channel
-    pubnub.dataSync.removeMembership(
-      id: "general-alice",
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the membership first, so its eTag matches the latest version
+    pubnub.dataSync.getMembership(id: "general-alice") { result in
       switch result {
-      case .success:
-        print("The membership was removed")
+      case let .success(membership):
+        pubnub.dataSync.removeMembership(
+          id: "general-alice",
+          ifMatchesEtag: membership.eTag
+        ) { result in
+          switch result {
+          case .success:
+            print("The membership was removed")
+          case let .failure(error):
+            print("Remove membership request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Remove membership request failed with error: \(error.localizedDescription)")
+        print("Get membership request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("the sample's request completed") {
-      client.recorder.records(named: "Data Sync").count >= baseline + 1
-    }
-    docsWaitForPrint("the sample's result", in: capture) { $0.contains("Remove membership request failed") }
-    let text = capture.stop()
-
-    // The placeholder eTag does not match the stored record, so the service answers 412 and keeps the record unchanged.
-    let request = client.recorder.records(named: "Data Sync").last
-    XCTAssertEqual(request?.statusCode, 412,
-      "DataSync: the remove did not reach the service as a 412. Recorded: \(client.recorder.summary)")
-    XCTAssertTrue(text.contains("If-Match precondition failed"),
-      "DataSync: unexpected answer. Captured: \(DocsRedact.redact(text))")
-    let stored = docsSettled(
-      "DataSync: general-alice still exists after the rejected remove",
-      read: { done in pubnub.dataSync.getMembership(id: "general-alice") { done($0) } },
-      accept: { $0.id == "general-alice" }
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let gone = docsEventually<Bool>(
+      "DataSync: general-alice is removed",
+      read: { done in
+        arranger.pubnub.dataSync.getMembership(id: "general-alice") { result in
+          switch result {
+          case .success:
+            done(.success(false))
+          case let .failure(error):
+            done(.success(error.pubNubError?.reason == .resourceNotFound))
+          }
+        }
+      },
+      accept: { $0 }
     )
-    XCTAssertEqual(stored?.id, "general-alice")
+    XCTAssertEqual(gone, true, "DataSync: general-alice is still readable after the sample removed it")
   }
 
   /// Creates a user, removes it after the test, and waits until a read returns it.
@@ -631,13 +679,15 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
   }
 
   /// Creates a membership between `userId` and `channelId`, removes it after the test, and waits until a read returns it.
+  @discardableResult
   private func seedMembership(
     _ pubnub: PubNub,
     id: String,
     channelId: String,
     userId: String,
+    status: String = "active",
     payload: JSONCodable
-  ) {
+  ) -> PubNubDataSyncMembership? {
     docsCleanUpAfterTest("DataSync: remove membership \(id)") { done in
       pubnub.dataSync.removeMembership(id: id) { done($0) }
     }
@@ -647,15 +697,14 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
         userId: userId,
         classVersion: 1,
         id: id,
-        status: "active",
+        status: status,
         payload: payload
       ) { done($0) }
     }
-    let readable = docsEventually(
+    return docsEventually(
       "DataSync: membership \(id) is readable",
       read: { done in pubnub.dataSync.getMembership(id: id) { done($0) } },
       accept: { $0.id == id }
     )
-    XCTAssertNotNil(readable)
   }
 }

@@ -343,214 +343,293 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     XCTAssertNotNil(created)
   }
 
-  func test_SetEntity_PlaceholderEtag_RejectedAndEntityUnchanged() throws {
+  func test_SetEntity_FetchedEtag_StoresPublishedCourse() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    let arranger = try docsClient(.datasync)
     seedCourse(arranger.pubnub, id: "course-swift-basics", details: swiftBasics(lessonCount: 24, isPublished: false))
-    _ = docsSettled(
-      "Replace: course-swift-basics is readable before the rejected set",
-      read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
-      accept: { $0.id == "course-swift-basics" }
-    )
+    let stale = try XCTUnwrap(readCourse(arranger.pubnub, id: "course-swift-basics")).eTag
 
     // Act
     // snippet.set-entity
-    // Replace every mutable field. Every field to keep must be sent back; an omitted field is cleared
-    pubnub.dataSync.setEntity(
+    // Get the entity first, so its eTag matches the latest version
+    pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
+      switch result {
+      case let .success(entity):
+        pubnub.dataSync.setEntity(
+          id: "course-swift-basics",
+          classVersion: 1,
+          status: "published",
+          payload: CourseDetails(
+            title: "Swift Basics",
+            lessonCount: 30,
+            isPublished: true,
+            summary: "An introduction to Swift for new developers"
+          ),
+          ifMatchesEtag: entity.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The set entity: \(updated)")
+          case let .failure(error):
+            print("Set entity request failed with error: \(error.localizedDescription)")
+          }
+        }
+      case let .failure(error):
+        print("Get entity request failed with error: \(error.localizedDescription)")
+      }
+    }
+    // snippet.end
+
+    // Assert
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let stored = docsSettled(
+      "DataSync: course-swift-basics holds the published course",
+      read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
+      accept: { $0.status == "published" }
+    )
+    let details = try XCTUnwrap(stored?.payload).decode(CourseDetails.self)
+    XCTAssertEqual(details.title, "Swift Basics")
+    XCTAssertEqual(details.lessonCount, 30)
+    XCTAssertTrue(details.isPublished)
+    XCTAssertEqual(details.summary, "An introduction to Swift for new developers")
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.setEntity(
       id: "course-swift-basics",
       classVersion: 1,
       status: "published",
-      payload: CourseDetails(
-        title: "Swift Basics",
-        lessonCount: 30,
-        isPublished: true,
-        summary: "An introduction to Swift for new developers"
-      ),
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
-      switch result {
-      case let .success(entity):
-        print("The set entity: \(entity)")
-      case let .failure(error):
-        print("Set entity request failed with error: \(error.localizedDescription)")
-      }
+      payload: CourseDetails(title: "Swift Basics", lessonCount: 31, isPublished: true, summary: nil),
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale set was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
     }
-    // snippet.end
-
-    // Assert
-    docsWaitUntil("Replace DataSync Entity: the sample's request was answered") {
-      !client.recorder.records(named: "Replace DataSync Entity").isEmpty
-    }
-    let replaces = client.recorder.records(named: "Replace DataSync Entity")
     XCTAssertEqual(
-      replaces.map(\.succeeded),
-      [false],
-      "the placeholder eTag must be rejected. Recorded: \(client.recorder.summary)"
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
     )
-    XCTAssertEqual(replaces.first?.statusCode, 412, "the placeholder eTag must fail the precondition")
-    let unchanged = docsSettled(
-      "Replace: the rejected set left lessonCount at 24",
-      read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
-      accept: { storedLessonCount($0) == 24 }
-    )
-    XCTAssertNotNil(unchanged)
   }
 
-  func test_UpdateEntity_PlaceholderEtag_RejectedAndEntityUnchanged() throws {
+  func test_UpdateEntity_FetchedEtag_PatchesTitleAndDropsSummary() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    let arranger = try docsClient(.datasync)
-    seedCourse(arranger.pubnub, id: "course-swift-basics", details: swiftBasics(lessonCount: 24, isPublished: false))
-    _ = docsSettled(
-      "Patch: course-swift-basics is readable before the rejected update",
-      read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
-      accept: { $0.id == "course-swift-basics" }
+    seedCourse(
+      arranger.pubnub,
+      id: "course-swift-basics",
+      details: CourseDetails(
+        title: "Swift Basics",
+        lessonCount: 24,
+        isPublished: false,
+        summary: "An introduction to Swift for new developers"
+      )
     )
+    let stale = try XCTUnwrap(readCourse(arranger.pubnub, id: "course-swift-basics")).eTag
 
     // Act
     // snippet.update-entity
-    // Change selected fields, leaving every unaddressed field untouched
-    pubnub.dataSync.updateEntity(
-      id: "course-swift-basics",
-      operations: [
-        .replace(path: "/payload/title", value: "Swift Basics (2026)"),
-        .replace(path: "/payload/lessonCount", value: 32),
-        .replace(path: "/payload/isPublished", value: true),
-        .remove(path: "/payload/summary")
-      ],
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the entity first, so its eTag matches the latest version
+    pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
       switch result {
       case let .success(entity):
-        print("The updated entity: \(entity)")
+        pubnub.dataSync.updateEntity(
+          id: "course-swift-basics",
+          operations: [
+            .replace(path: "/payload/title", value: "Swift Basics (2026)"),
+            .replace(path: "/payload/lessonCount", value: 32),
+            .replace(path: "/payload/isPublished", value: true),
+            .remove(path: "/payload/summary")
+          ],
+          ifMatchesEtag: entity.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The updated entity: \(updated)")
+          case let .failure(error):
+            print("Update entity request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Update entity request failed with error: \(error.localizedDescription)")
+        print("Get entity request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("Patch DataSync Entity: the sample's request was answered") {
-      !client.recorder.records(named: "Patch DataSync Entity").isEmpty
-    }
-    let patches = client.recorder.records(named: "Patch DataSync Entity")
-    XCTAssertEqual(
-      patches.map(\.succeeded),
-      [false],
-      "the placeholder eTag must be rejected. Recorded: \(client.recorder.summary)"
-    )
-    XCTAssertEqual(patches.first?.statusCode, 412, "the placeholder eTag must fail the precondition")
-    let unchanged = docsSettled(
-      "Patch: the rejected update left lessonCount at 24",
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let stored = docsSettled(
+      "DataSync: course-swift-basics holds the patched course",
       read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
-      accept: { storedLessonCount($0) == 24 }
+      accept: { storedLessonCount($0) == 32 }
     )
-    XCTAssertNotNil(unchanged)
+    let details = try XCTUnwrap(stored?.payload).decode(CourseDetails.self)
+    XCTAssertEqual(details.title, "Swift Basics (2026)")
+    XCTAssertEqual(details.lessonCount, 32)
+    XCTAssertTrue(details.isPublished)
+    XCTAssertNil(details.summary)
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.updateEntity(
+      id: "course-swift-basics",
+      operations: [.replace(path: "/payload/lessonCount", value: 99)],
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale update was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
+    }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
+    )
   }
 
-  func test_UpdateEntityMultipleOperations_PlaceholderEtag_RejectedAndEntityUnchanged() throws {
+  func test_UpdateEntityMultipleOperations_FetchedEtag_PatchesEveryOperation() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    let arranger = try docsClient(.datasync)
-    seedCourse(arranger.pubnub, id: "course-swift-basics", details: swiftBasics(lessonCount: 24, isPublished: false))
-    _ = docsSettled(
-      "Patch: course-swift-basics is readable before the rejected atomic patch",
-      read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
-      accept: { $0.id == "course-swift-basics" }
+    seedCourse(
+      arranger.pubnub,
+      id: "course-swift-basics",
+      details: CourseDetails(
+        title: "Swift Basics",
+        lessonCount: 24,
+        isPublished: true,
+        summary: "An introduction to Swift for new developers"
+      )
     )
+    let stale = try XCTUnwrap(readCourse(arranger.pubnub, id: "course-swift-basics")).eTag
 
     // Act
     // snippet.update-entity-multiple-operations
-    // Combine several operations in one atomic patch, and guard the write with the eTag
-    pubnub.dataSync.updateEntity(
-      id: "course-swift-basics",
-      operations: [
-        .test(path: "/status", value: "draft"),
-        .replace(path: "/payload/lessonCount", value: 30),
-        .add(path: "/payload/level", value: "beginner"),
-        .copy(from: "/payload/title", path: "/payload/slug"),
-        .move(from: "/payload/summary", path: "/payload/description"),
-        .remove(path: "/payload/isPublished")
-      ],
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the entity first, so its eTag matches the latest version
+    pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
       switch result {
       case let .success(entity):
-        print("The patched entity: \(entity)")
+        // Combine several operations in one atomic patch, and guard the write with the eTag
+        pubnub.dataSync.updateEntity(
+          id: "course-swift-basics",
+          operations: [
+            .test(path: "/status", value: "draft"),
+            .replace(path: "/payload/lessonCount", value: 30),
+            .add(path: "/payload/level", value: "beginner"),
+            .copy(from: "/payload/title", path: "/payload/slug"),
+            .copy(from: "/payload/summary", path: "/payload/description"),
+            .remove(path: "/payload/summary")
+          ],
+          ifMatchesEtag: entity.eTag
+        ) { result in
+          switch result {
+          case let .success(updated):
+            print("The patched entity: \(updated)")
+          case let .failure(error):
+            print("Update entity request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Update entity request failed with error: \(error.localizedDescription)")
+        print("Get entity request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("Patch DataSync Entity: the sample's request was answered") {
-      !client.recorder.records(named: "Patch DataSync Entity").isEmpty
-    }
-    let patches = client.recorder.records(named: "Patch DataSync Entity")
-    XCTAssertEqual(
-      patches.map(\.succeeded),
-      [false],
-      "the placeholder eTag must be rejected. Recorded: \(client.recorder.summary)"
-    )
-    XCTAssertEqual(patches.first?.statusCode, 412, "the placeholder eTag must fail the precondition")
-    let unchanged = docsSettled(
-      "Patch: the rejected atomic patch left lessonCount at 24",
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let stored = docsSettled(
+      "DataSync: course-swift-basics holds every patched field",
       read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
-      accept: { storedLessonCount($0) == 24 }
+      accept: { storedLessonCount($0) == 30 }
     )
-    XCTAssertNotNil(unchanged)
+    XCTAssertEqual(stored?.status, "draft")
+
+    // The patch copies the summary to description and removes the summary, so summary is optional here
+    struct PatchedCourse: JSONCodable {
+      let title: String
+      let slug: String
+      let lessonCount: Int
+      let isPublished: Bool
+      let level: String
+      let description: String
+      let summary: String?
+    }
+    let patched = try XCTUnwrap(stored?.payload).decode(PatchedCourse.self)
+    XCTAssertEqual(patched.title, "Swift Basics")
+    XCTAssertEqual(patched.slug, "Swift Basics")
+    XCTAssertEqual(patched.level, "beginner")
+    XCTAssertEqual(patched.description, "An introduction to Swift for new developers")
+    XCTAssertTrue(patched.isPublished)
+    XCTAssertNil(patched.summary)
+
+    // The eTag from before the sample no longer matches the record, so the service refuses the same write
+    let baseline = arranger.recorder.records(named: "Data Sync").count
+    arranger.pubnub.dataSync.updateEntity(
+      id: "course-swift-basics",
+      operations: [.replace(path: "/payload/lessonCount", value: 99)],
+      ifMatchesEtag: stale
+    ) { _ in }
+    docsWaitUntil("DataSync: the stale patch was answered") {
+      arranger.recorder.records(named: "Data Sync").count > baseline
+    }
+    XCTAssertEqual(
+      arranger.recorder.records(named: "Data Sync").last?.statusCode,
+      412,
+      "DataSync: the stale eTag was not refused. Recorded: \(arranger.recorder.summary)"
+    )
   }
 
-  func test_RemoveEntity_PlaceholderEtag_RejectedAndEntityKept() throws {
+  func test_RemoveEntity_FetchedEtag_RemovesEntity() throws {
     // Arrange
+    let arranger = try docsClient(.datasync)
     let client = try docsClient(.datasync)
     let pubnub = client.pubnub
-    let arranger = try docsClient(.datasync)
     seedCourse(arranger.pubnub, id: "course-swift-basics", details: swiftBasics(lessonCount: 24, isPublished: false))
-    _ = docsSettled(
-      "Remove: course-swift-basics is readable before the rejected remove",
-      read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
-      accept: { $0.id == "course-swift-basics" }
-    )
 
     // Act
     // snippet.remove-entity
-    // Remove an entity
-    pubnub.dataSync.removeEntity(
-      id: "course-swift-basics",
-      ifMatchesEtag: "3w5e111uk7djz" // Always provide the eTag from the most recent response
-    ) { result in
+    // Get the entity first, so its eTag matches the latest version
+    pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
       switch result {
-      case .success:
-        print("The entity was removed")
+      case let .success(entity):
+        pubnub.dataSync.removeEntity(
+          id: "course-swift-basics",
+          ifMatchesEtag: entity.eTag
+        ) { result in
+          switch result {
+          case .success:
+            print("The entity was removed")
+          case let .failure(error):
+            print("Remove entity request failed with error: \(error.localizedDescription)")
+          }
+        }
       case let .failure(error):
-        print("Remove entity request failed with error: \(error.localizedDescription)")
+        print("Get entity request failed with error: \(error.localizedDescription)")
       }
     }
     // snippet.end
 
     // Assert
-    docsWaitUntil("Remove DataSync Entity: the sample's request was answered") {
-      !client.recorder.records(named: "Remove DataSync Entity").isEmpty
-    }
-    let removes = client.recorder.records(named: "Remove DataSync Entity")
-    XCTAssertEqual(
-      removes.map(\.succeeded),
-      [false],
-      "the placeholder eTag must be rejected. Recorded: \(client.recorder.summary)"
+    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    let gone = docsEventually<Bool>(
+      "DataSync: course-swift-basics is removed",
+      read: { done in
+        arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
+          switch result {
+          case .success:
+            done(.success(false))
+          case let .failure(error):
+            done(.success(error.pubNubError?.reason == .resourceNotFound))
+          }
+        }
+      },
+      accept: { $0 }
     )
-    XCTAssertEqual(removes.first?.statusCode, 412, "the placeholder eTag must fail the precondition")
-    let kept = docsSettled(
-      "Remove: the rejected remove kept course-swift-basics",
-      read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
-      accept: { $0.id == "course-swift-basics" }
-    )
-    XCTAssertNotNil(kept)
+    XCTAssertEqual(gone, true, "DataSync: course-swift-basics is still readable after the sample removed it")
   }
 
   /// The arrange of every entity test: a `course` entity written through `arranger`, removed when the test ends.
@@ -568,6 +647,15 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
         payload: details
       ) { done($0) }
     }
+  }
+
+  /// The readable course `id`, waited for after the seed, so its eTag is the one a sample must send.
+  private func readCourse(_ arranger: PubNub, id: String) -> PubNubDataSyncEntity? {
+    docsEventually(
+      "DataSync: course \(id) is readable",
+      read: { done in arranger.dataSync.getEntity(id: id) { done($0) } },
+      accept: { $0.id == id }
+    )
   }
 
   private func swiftBasics(lessonCount: Int, isPublished: Bool) -> CourseDetails {

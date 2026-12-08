@@ -1,3 +1,59 @@
 {
-  "approved": []
+  "approved": [
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/QuickstartDocsSnippetDeclarations.swift",
+      "id": "quickstart-initialize",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/QuickstartDocsSnippetTests.swift",
+      "id": "quickstart-subscribe",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/QuickstartDocsSnippetTests.swift",
+      "id": "quickstart-publish",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/QuickstartDocsSnippetTests.swift",
+      "id": "quickstart-run",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Configuration/ConfigurationDocsSnippetTests.swift",
+      "id": "get-subscribe-filter-expression",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Misc/MiscDocsSnippetTests.swift",
+      "id": "encrypt-message",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Misc/MiscDocsSnippetTests.swift",
+      "id": "decrypt-message",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/Fixtures/quickstart-main.swift.txt",
+      "id": "quickstart-complete",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/Fixtures/quickstart-package.swift.txt",
+      "id": "set-up-package-manifest",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/AppContext/AppContextDocsSnippetTests.swift",
+      "id": "manage-memberships",
+      "approvedOn": "2026-12-08"
+    },
+    {
+      "file": "Tests/PubNubIntegrationTests/DocsSnippets/AppContext/AppContextDocsSnippetTests.swift",
+      "id": "manage-members",
+      "approvedOn": "2026-12-08"
+    }
+  ]
 }

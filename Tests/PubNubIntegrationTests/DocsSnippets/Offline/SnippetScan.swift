@@ -95,7 +95,7 @@ enum SnippetScan {
         }
         continue
       }
-      if url.pathExtension == "swift" {
+      if url.pathExtension == "swift" || url.lastPathComponent.hasSuffix(".swift.txt") {
         files.append(url)
       }
     }

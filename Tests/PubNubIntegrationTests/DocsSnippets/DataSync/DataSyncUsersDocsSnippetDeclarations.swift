@@ -17,11 +17,11 @@ import PubNubSDK
 // snippet.user-payload
 // The fields stored on a user, as a type the SDK can encode into a request and decode from a response
 struct UserProfile: JSONCodable {
-  let fullName: String
+  let name: String
   let email: String
   let loginCount: Int
   let isEmailVerified: Bool
 }
 
 // snippet.end
-// lint: used-by test_CreateUser_UserProfile_StoresTheProfile
+// lint: used-by test_CreateUser_UnverifiedStatus_StoresTheProfile

@@ -18,10 +18,9 @@ import Foundation
 // snippet.membership-payload
 // The fields stored on a membership, as a type the SDK can encode into a request and decode from a response
 struct MembershipDetails: JSONCodable {
-  let role: String
   let unreadCount: Int
   let isMuted: Bool
 }
 
 // snippet.end
-// lint: used-by test_CreateMembership_MembershipDetails_StoresTheMembership
+// lint: used-by test_CreateMembership_ModeratorStatus_StoresTheMembership

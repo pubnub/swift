@@ -86,5 +86,11 @@
   "Snippets/SubscribeOld/subscribe-unsubscribe-old.swift": [
     "Tests/PubNubIntegrationTests/DocsSnippets/SubscribeLegacy/SubscribeLegacyDocsSnippetDeclarations.swift",
     "Tests/PubNubIntegrationTests/DocsSnippets/SubscribeLegacy/SubscribeLegacyDocsSnippetTests.swift"
+  ],
+  "Snippets/Quickstart/quickstart.swift": [
+    "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/QuickstartDocsSnippetDeclarations.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/QuickstartDocsSnippetTests.swift",
+    "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/Fixtures/quickstart-main.swift.txt",
+    "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/Fixtures/quickstart-package.swift.txt"
   ]
 }

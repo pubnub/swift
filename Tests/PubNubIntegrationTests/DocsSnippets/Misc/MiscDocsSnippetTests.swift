@@ -157,4 +157,83 @@ final class MiscDocsSnippetTests: XCTestCase {
       "Misc: time did not print a timetoken. Captured: \(DocsRedact.redact(text))"
     )
   }
+
+  func test_EncryptMessage_CipherKeyClient_PrintsCiphertextThatDecryptsToOriginal() throws {
+    // Arrange
+    let capture = docsCaptureStdout()
+
+    // Act
+    // snippet.encrypt-message
+    // Create a client that encrypts messages with a cipher key
+    let pubnub = PubNub(configuration: PubNubConfiguration(
+      publishKey: "demo",
+      subscribeKey: "demo",
+      userId: "myUniqueUserId",
+      cryptoModule: CryptoModule.aesCbcCryptoModule(with: "my_cipher_key")
+    ))
+
+    // Encrypt a message. The success value is Base64-encoded data
+    switch pubnub.encrypt(message: "Hello, PubNub!") {
+    case let .success(encryptedData):
+      if let base64Text = String(data: encryptedData, encoding: .utf8) {
+        print("Encrypted message: \(base64Text)")
+      }
+    case let .failure(error):
+      print("Encryption failed with error: \(error.localizedDescription)")
+    }
+    // snippet.end
+
+    // Assert
+    let text = capture.stop()
+    let prefix = "Encrypted message: "
+    let line = try XCTUnwrap(text.split(separator: "\n").first { $0.hasPrefix(prefix) })
+    XCTAssertFalse(
+      text.contains("Hello, PubNub!"),
+      "Misc: the printed text is not encrypted. Captured: \(DocsRedact.redact(text))"
+    )
+    let ciphertext = try XCTUnwrap(Data(base64Encoded: String(line.dropFirst(prefix.count))))
+    let module = CryptoModule.aesCbcCryptoModule(with: "my_cipher_key")
+    let plaintext = try module.decrypt(data: ciphertext).get()
+    XCTAssertEqual(String(data: plaintext, encoding: .utf8), "Hello, PubNub!")
+  }
+
+  func test_DecryptMessage_EncryptedDataOfEncryptMessage_PrintsOriginalPlaintext() throws {
+    // Arrange
+    let encryptor = PubNub(
+      configuration: PubNubConfiguration(
+        publishKey: "demo",
+        subscribeKey: "demo",
+        userId: "myUniqueUserId",
+        cryptoModule: CryptoModule.aesCbcCryptoModule(with: "my_cipher_key")
+      )
+    )
+    let encryptedData = try encryptor.encrypt(message: "Hello, PubNub!").get()
+    let capture = docsCaptureStdout()
+
+    // Act
+    // snippet.decrypt-message
+    // Create a client with the cipher key that encrypted the message
+    let pubnub = PubNub(configuration: PubNubConfiguration(
+      publishKey: "demo",
+      subscribeKey: "demo",
+      userId: "myUniqueUserId",
+      cryptoModule: CryptoModule.aesCbcCryptoModule(with: "my_cipher_key")
+    ))
+
+    // Decrypt the Base64-encoded data that encrypt(message:) returned
+    switch pubnub.decrypt(data: encryptedData) {
+    case let .success(message):
+      print("Decrypted message: \(message)")
+    case let .failure(error):
+      print("Decryption failed with error: \(error.localizedDescription)")
+    }
+    // snippet.end
+
+    // Assert
+    let text = capture.stop()
+    XCTAssertTrue(
+      text.split(separator: "\n").contains("Decrypted message: Hello, PubNub!"),
+      "Misc: the sample did not print the original plaintext. Captured: \(DocsRedact.redact(text))"
+    )
+  }
 }

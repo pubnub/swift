@@ -1,0 +1,18 @@
+// snippet.set-up-package-manifest
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "pubnub-quickstart",
+    platforms: [.macOS(.v11)],
+    dependencies: [
+        .package(url: "https://github.com/pubnub/swift.git", from: "11.2.1")
+    ],
+    targets: [
+        .executableTarget(
+            name: "pubnub-quickstart",
+            dependencies: [.product(name: "PubNubSDK", package: "swift")]
+        )
+    ]
+)
+// snippet.end

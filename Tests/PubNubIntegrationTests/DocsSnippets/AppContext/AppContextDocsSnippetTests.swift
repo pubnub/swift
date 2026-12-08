@@ -8,9 +8,15 @@
 //  LICENSE file in the root directory of this source tree.
 //
 
+// swiftlint:disable file_length
+// One file covers every App Context sample, so it runs past the file length limit.
+
 import Foundation
 import PubNubSDK
 import XCTest
+
+// swiftlint:disable type_body_length
+// One class covers every App Context sample, so its body runs past the length limit.
 
 /// Live tests for the App Context samples in `Snippets/AppContext/app-context.swift`.
 ///
@@ -927,4 +933,185 @@ final class AppContextDocsSnippetTests: XCTestCase {
       !page.memberships.contains { $0.userMetadataId == "my_user" }
     })
   }
+
+  func test_ManageMemberships_AddAndRemove_AddsTheNewMembershipAndDropsTheOld() throws {
+    // Arrange
+    let client = try docsClient(.open)
+    let pubnub = client.pubnub
+    docsCleanUpAfterTest("App Context: user metadata my_user") { done in
+      pubnub.removeUserMetadata("my_user") { done($0) }
+    }
+    docsCleanUpAfterTest("App Context: channel metadata my_channel") { done in
+      pubnub.removeChannelMetadata("my_channel") { done($0) }
+    }
+    docsCleanUpAfterTest("App Context: channel metadata old_channel") { done in
+      pubnub.removeChannelMetadata("old_channel") { done($0) }
+    }
+    docsCleanUpAfterTest("App Context: membership of my_user in my_channel") { done in
+      pubnub.removeMemberships(
+        userId: "my_user",
+        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
+      ) { done($0) }
+    }
+    docsCleanUpAfterTest("App Context: membership of my_user in old_channel") { done in
+      pubnub.removeMemberships(
+        userId: "my_user",
+        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "old_channel")]
+      ) { done($0) }
+    }
+    docsSetUp("App Context: set user metadata my_user") { done in
+      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "my_user")) { done($0) }
+    }
+    docsSetUp("App Context: set channel metadata my_channel") { done in
+      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "My Channel")) { done($0) }
+    }
+    docsSetUp("App Context: set channel metadata old_channel") { done in
+      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "old_channel", name: "Old Channel")) { done($0) }
+    }
+    docsSetUp("App Context: set membership of my_user in old_channel") { done in
+      pubnub.setMemberships(
+        userId: "my_user",
+        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "old_channel")]
+      ) { done($0) }
+    }
+    _ = docsSettled("App Context: my_user holds the membership in old_channel", read: { done in
+      pubnub.fetchMemberships(userId: "my_user") { done($0) }
+    }, accept: { current in
+      current.memberships.contains { $0.channelMetadataId == "old_channel" }
+    })
+    let capture = docsCaptureStdout()
+    let before = client.recorder.records(named: "Set the Membership Metadata for a UUID").count
+
+    // Act
+    // snippet.manage-memberships
+    // Add my_user to my_channel, and remove my_user from old_channel
+    pubnub.manageMemberships(
+      userId: "my_user",
+      setting: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")],
+      removing: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "old_channel")]
+    ) { result in
+      switch result {
+      case let .success(response):
+        print("The channel memberships for my_user: \(response.memberships)")
+        print("The next page used for pagination: \(String(describing: response.next))")
+      case let .failure(error):
+        print("Manage memberships request failed with error: \(error.localizedDescription)")
+      }
+    }
+    // snippet.end
+
+    // Assert
+    docsWaitForPrint(containing: "The next page used for pagination", in: capture)
+    let text = capture.stop()
+    docsAssertRecorded("Set the Membership Metadata for a UUID", in: client.recorder, count: before + 1)
+    XCTAssertTrue(
+      text.contains("The channel memberships for my_user:"),
+      "App Context: manage printed no membership list: \(DocsRedact.redact(text))"
+    )
+    let page = try XCTUnwrap(docsEventually("App Context: my_user holds my_channel and not old_channel", read: { done in
+      pubnub.fetchMemberships(userId: "my_user") { done($0) }
+    }, accept: { current in
+      current.memberships.contains { $0.channelMetadataId == "my_channel" }
+        && !current.memberships.contains { $0.channelMetadataId == "old_channel" }
+    }), "App Context: my_user never reached the managed memberships")
+    XCTAssertNotNil(
+      page.memberships.first { $0.channelMetadataId == "my_channel" },
+      "App Context: my_user is not a member of my_channel after manage"
+    )
+    XCTAssertNil(
+      page.memberships.first { $0.channelMetadataId == "old_channel" },
+      "App Context: my_user still holds old_channel after manage"
+    )
+  }
+
+  func test_ManageMembers_AddAndRemove_AddsTheNewMemberAndDropsTheOld() throws {
+    // Arrange
+    let client = try docsClient(.open)
+    let pubnub = client.pubnub
+    docsCleanUpAfterTest("App Context: user metadata my_user") { done in
+      pubnub.removeUserMetadata("my_user") { done($0) }
+    }
+    docsCleanUpAfterTest("App Context: user metadata old_user") { done in
+      pubnub.removeUserMetadata("old_user") { done($0) }
+    }
+    docsCleanUpAfterTest("App Context: channel metadata my_channel") { done in
+      pubnub.removeChannelMetadata("my_channel") { done($0) }
+    }
+    docsCleanUpAfterTest("App Context: membership of my_user in my_channel") { done in
+      pubnub.removeMembers(
+        channel: "my_channel",
+        users: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
+      ) { done($0) }
+    }
+    docsCleanUpAfterTest("App Context: membership of old_user in my_channel") { done in
+      pubnub.removeMembers(
+        channel: "my_channel",
+        users: [PubNubMembershipMetadataBase(userMetadataId: "old_user", channelMetadataId: "my_channel")]
+      ) { done($0) }
+    }
+    docsSetUp("App Context: set user metadata my_user") { done in
+      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "my_user")) { done($0) }
+    }
+    docsSetUp("App Context: set user metadata old_user") { done in
+      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "old_user")) { done($0) }
+    }
+    docsSetUp("App Context: set channel metadata my_channel") { done in
+      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "My Channel")) { done($0) }
+    }
+    docsSetUp("App Context: set member old_user of my_channel") { done in
+      pubnub.setMembers(
+        channel: "my_channel",
+        users: [PubNubMembershipMetadataBase(userMetadataId: "old_user", channelMetadataId: "my_channel")]
+      ) { done($0) }
+    }
+    _ = docsSettled("App Context: my_channel lists old_user as a member", read: { done in
+      pubnub.fetchMembers(channel: "my_channel") { done($0) }
+    }, accept: { current in
+      current.memberships.contains { $0.userMetadataId == "old_user" }
+    })
+    let capture = docsCaptureStdout()
+    let before = client.recorder.records(named: "Set the Membership Metadata of a Channel").count
+
+    // Act
+    // snippet.manage-members
+    // Add my_user to my_channel, and remove old_user from my_channel
+    pubnub.manageMembers(
+      channel: "my_channel",
+      setting: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")],
+      removing: [PubNubMembershipMetadataBase(userMetadataId: "old_user", channelMetadataId: "my_channel")]
+    ) { result in
+      switch result {
+      case let .success(response):
+        print("The user members of my_channel: \(response.memberships)")
+        print("The next page used for pagination: \(String(describing: response.next))")
+      case let .failure(error):
+        print("Manage members request failed with error: \(error.localizedDescription)")
+      }
+    }
+    // snippet.end
+
+    // Assert
+    docsWaitForPrint(containing: "The next page used for pagination", in: capture)
+    let text = capture.stop()
+    docsAssertRecorded("Set the Membership Metadata of a Channel", in: client.recorder, count: before + 1)
+    XCTAssertTrue(
+      text.contains("The user members of my_channel:"),
+      "App Context: manage printed no member list: \(DocsRedact.redact(text))"
+    )
+    let page = try XCTUnwrap(docsEventually("App Context: my_channel lists my_user and not old_user", read: { done in
+      pubnub.fetchMembers(channel: "my_channel") { done($0) }
+    }, accept: { current in
+      current.memberships.contains { $0.userMetadataId == "my_user" }
+        && !current.memberships.contains { $0.userMetadataId == "old_user" }
+    }), "App Context: my_channel never reached the managed members")
+    XCTAssertNotNil(
+      page.memberships.first { $0.userMetadataId == "my_user" },
+      "App Context: my_user is not a member of my_channel after manage"
+    )
+    XCTAssertNil(
+      page.memberships.first { $0.userMetadataId == "old_user" },
+      "App Context: old_user is still a member of my_channel after manage"
+    )
+  }
 }
+// swiftlint:enable type_body_length

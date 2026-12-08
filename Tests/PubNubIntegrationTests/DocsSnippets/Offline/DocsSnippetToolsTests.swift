@@ -421,6 +421,11 @@ private struct LintFixture {
   let text: String
 
   static let all: [LintFixture] = [
+    LintFixture(name: "FileScope.swift.txt", rule: nil, text: """
+    // snippet.fixture-region
+    let value = 1
+    // snippet.end
+    """),
     LintFixture(name: "Placement.swift", rule: "L1", text: """
     import Foundation
 

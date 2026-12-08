@@ -73,6 +73,7 @@ enum DocsResources {
   static let areas: [DocsArea] = [
     DocsArea(area: "app-context", role: .open, resources: appContext),
     DocsArea(area: "access-manager", role: .pam, resources: accessManager),
+    DocsArea(area: "accessManagerDataSync", role: .datasync, resources: accessManagerDataSync),
     DocsArea(area: "publish", role: .open, resources: publish),
     DocsArea(area: "subscribe", role: .open, resources: subscribe),
     DocsArea(area: "subscribeLegacy", role: .open, resources: subscribeLegacy),
@@ -83,6 +84,7 @@ enum DocsResources {
     DocsArea(area: "entitiesDataSync", role: .datasync, resources: entitiesDataSync),
     DocsArea(area: "configuration", role: .open, resources: configuration),
     DocsArea(area: "gettingStarted", role: .open, resources: gettingStarted),
+    DocsArea(area: "quickstart", role: .open, resources: quickstart),
     DocsArea(area: "misc", role: .open, resources: misc),
     DocsArea(area: "messagePersistence", role: .open, resources: messagePersistence),
     DocsArea(area: "messageActions", role: .open, resources: messageActions),

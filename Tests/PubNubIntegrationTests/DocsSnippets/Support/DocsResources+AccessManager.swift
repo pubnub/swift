@@ -15,4 +15,9 @@ extension DocsResources {
   static let accessManager = DocsResourceSet(
     channels: ["access-manager-channel"]
   )
+
+  /// The DataSync entity the parse-token-data-sync sample reads. Its area runs on the datasync keyset.
+  static let accessManagerDataSync = DocsResourceSet(
+    dataSyncEntities: ["access-manager-entity"]
+  )
 }

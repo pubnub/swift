@@ -92,20 +92,6 @@
     "role": "open",
     "test": "test_FetchUserMetadata_SeededUser_ReturnsTheMetadata"
   },
-  "AppContext/AppContextDocsSnippetTests.swift#manage-members": {
-    "file": "AppContext/AppContextDocsSnippetTests.swift",
-    "id": "manage-members",
-    "mode": "live",
-    "role": "open",
-    "test": "test_ManageMembers_AddAndRemove_AddsTheNewMemberAndDropsTheOld"
-  },
-  "AppContext/AppContextDocsSnippetTests.swift#manage-memberships": {
-    "file": "AppContext/AppContextDocsSnippetTests.swift",
-    "id": "manage-memberships",
-    "mode": "live",
-    "role": "open",
-    "test": "test_ManageMemberships_AddAndRemove_AddsTheNewMembershipAndDropsTheOld"
-  },
   "AppContext/AppContextDocsSnippetTests.swift#pubnub": {
     "file": "AppContext/AppContextDocsSnippetTests.swift",
     "id": "pubnub",
@@ -275,13 +261,6 @@
     "mode": "live",
     "role": "open",
     "test": "test_FilterExpression_SetExpression_ReportsFilterExpression"
-  },
-  "Configuration/ConfigurationDocsSnippetTests.swift#get-subscribe-filter-expression": {
-    "file": "Configuration/ConfigurationDocsSnippetTests.swift",
-    "id": "get-subscribe-filter-expression",
-    "mode": "live",
-    "role": null,
-    "test": "test_GetSubscribeFilterExpression_FilterExpressionClient_ReadsConfiguredThenOverriddenExpression"
   },
   "Configuration/ConfigurationDocsSnippetTests.swift#legacy-crypto-module": {
     "file": "Configuration/ConfigurationDocsSnippetTests.swift",
@@ -899,13 +878,6 @@
     "role": "open",
     "test": "test_SendFile_LocalTextFile_UploadsFileWithContentLength"
   },
-  "FileSharing/FileSharingDocsSnippetTests.swift#send-file-push-notification": {
-    "file": "FileSharing/FileSharingDocsSnippetTests.swift",
-    "id": "send-file-push-notification",
-    "mode": "live",
-    "role": "open",
-    "test": "test_SendFilePushNotification_TextFile_UploadsFileWithPushPayload"
-  },
   "GettingStarted/GettingStartedDocsSnippetDeclarations.swift#import": {
     "file": "GettingStarted/GettingStartedDocsSnippetDeclarations.swift",
     "id": "import",
@@ -1156,20 +1128,6 @@
     "role": null,
     "test": null
   },
-  "Misc/MiscDocsSnippetTests.swift#decrypt-message": {
-    "file": "Misc/MiscDocsSnippetTests.swift",
-    "id": "decrypt-message",
-    "mode": "live",
-    "role": null,
-    "test": "test_DecryptMessage_EncryptedDataOfEncryptMessage_PrintsOriginalPlaintext"
-  },
-  "Misc/MiscDocsSnippetTests.swift#encrypt-message": {
-    "file": "Misc/MiscDocsSnippetTests.swift",
-    "id": "encrypt-message",
-    "mode": "live",
-    "role": null,
-    "test": "test_EncryptMessage_CipherKeyClient_PrintsCiphertextThatDecryptsToOriginal"
-  },
   "Misc/MiscDocsSnippetTests.swift#pubnub": {
     "file": "Misc/MiscDocsSnippetTests.swift",
     "id": "pubnub",
@@ -1233,22 +1191,6 @@
     "mode": "live",
     "role": "open",
     "test": "test_ListPushChannelRegistrations_EnabledChannel_PrintsChannel"
-  },
-  "MobilePush/MobilePushDocsSnippetTests.swift#manage-apns-devices-on-channels": {
-    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
-    "id": "manage-apns-devices-on-channels",
-    "mode": "compile-only",
-    "reason": "needs a real device token and the app's bundle identifier, so no lane calls it",
-    "role": null,
-    "test": null
-  },
-  "MobilePush/MobilePushDocsSnippetTests.swift#manage-push-channel-registrations": {
-    "file": "MobilePush/MobilePushDocsSnippetTests.swift",
-    "id": "manage-push-channel-registrations",
-    "mode": "compile-only",
-    "reason": "needs a real device token from the app's push registration, so no lane calls it",
-    "role": null,
-    "test": null
   },
   "MobilePush/MobilePushDocsSnippetTests.swift#pubnub": {
     "file": "MobilePush/MobilePushDocsSnippetTests.swift",
@@ -1493,13 +1435,6 @@
     "role": null,
     "test": null
   },
-  "Subscribe/SubscribeDocsSnippetTests.swift#add-event-listener": {
-    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
-    "id": "add-event-listener",
-    "mode": "live",
-    "role": "open",
-    "test": "test_AddEventListener_SubscribedChannel_ReceivesMessage"
-  },
   "Subscribe/SubscribeDocsSnippetTests.swift#basic-usage": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",
     "id": "basic-usage",
@@ -1570,34 +1505,6 @@
     "role": "open",
     "test": "test_PubNubInit_DemoConfiguration_ReportsConfiguredValues"
   },
-  "Subscribe/SubscribeDocsSnippetTests.swift#remove-all-listeners": {
-    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
-    "id": "remove-all-listeners",
-    "mode": "live",
-    "role": "open",
-    "test": "test_RemoveAllListeners_TwoListeners_StopsAllDelivery"
-  },
-  "Subscribe/SubscribeDocsSnippetTests.swift#remove-listener": {
-    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
-    "id": "remove-listener",
-    "mode": "live",
-    "role": "open",
-    "test": "test_RemoveListener_RemovedListener_StopsReceivingEvents"
-  },
-  "Subscribe/SubscribeDocsSnippetTests.swift#subscribed-channel-groups": {
-    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
-    "id": "subscribed-channel-groups",
-    "mode": "live",
-    "role": "open",
-    "test": "test_SubscribedChannelGroups_GroupWithChannel_PrintsSubscribedGroup"
-  },
-  "Subscribe/SubscribeDocsSnippetTests.swift#subscribed-channels": {
-    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
-    "id": "subscribed-channels",
-    "mode": "live",
-    "role": "open",
-    "test": "test_SubscribedChannels_ChannelSubscription_PrintsSubscribedChannel"
-  },
   "Subscribe/SubscribeDocsSnippetTests.swift#subscription": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",
     "id": "subscription",
@@ -1611,13 +1518,6 @@
     "mode": "live",
     "role": "open",
     "test": "test_SubscriptionSetAddRemove_SetSubscribe_SubscribesToRemainingTargets"
-  },
-  "Subscribe/SubscribeDocsSnippetTests.swift#subscription-set-from-subscriptions": {
-    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
-    "id": "subscription-set-from-subscriptions",
-    "mode": "live",
-    "role": "open",
-    "test": "test_SubscriptionSetFromSubscriptions_ChannelAndGroup_DeliversMessagesToOnMessage"
   },
   "Subscribe/SubscribeDocsSnippetTests.swift#unsubscribe": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",

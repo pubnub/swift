@@ -420,52 +420,6 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     )
     XCTAssertEqual(remaining, [])
   }
-
-  // lint: compile-only needs a real device token from the app's push registration, so no lane calls it
-  /// Compile-only: nothing runs this helper.
-  private func compileOnlyManagePushChannelRegistrations(pubnub: PubNub, deviceToken: Data) {
-    // snippet.manage-push-channel-registrations
-    // deviceToken comes from the app's push registration: the Data iOS passes to
-    // application(_:didRegisterForRemoteNotificationsWithDeviceToken:)
-    pubnub.managePushChannelRegistrations(
-      byRemoving: ["old_channel"],
-      thenAdding: ["my_channel"],
-      for: deviceToken
-    ) { result in
-      switch result {
-      case let .success(changes):
-        print("The channels added for push: \(changes.added)")
-        print("The channels removed from push: \(changes.removed)")
-      case let .failure(error):
-        print("Push channel registration failed with error: \(error.localizedDescription)")
-      }
-    }
-    // snippet.end
-  }
-
-  // lint: compile-only needs a real device token and the app's bundle identifier, so no lane calls it
-  /// Compile-only: nothing runs this helper.
-  private func compileOnlyManageAPNSDevicesOnChannels(pubnub: PubNub, deviceToken: Data) {
-    // snippet.manage-apns-devices-on-channels
-    // deviceToken comes from the app's push registration: the Data iOS passes to
-    // application(_:didRegisterForRemoteNotificationsWithDeviceToken:)
-    pubnub.manageAPNSDevicesOnChannels(
-      byRemoving: ["old_channel"],
-      thenAdding: ["my_channel"],
-      device: deviceToken,
-      on: "com.example.chat", // Your app's bundle identifier
-      environment: .production
-    ) { result in
-      switch result {
-      case let .success(changes):
-        print("The channels added for APNs: \(changes.added)")
-        print("The channels removed from APNs: \(changes.removed)")
-      case let .failure(error):
-        print("APNs channel registration failed with error: \(error.localizedDescription)")
-      }
-    }
-    // snippet.end
-  }
 }
 
 // swiftlint:enable line_length

@@ -13,7 +13,7 @@ import Foundation
 extension DocsResources {
   /// Literal names of the subscribe samples (`Snippets/SubscribeNew/subscriptions.swift` on `origin/master`).
   static let subscribe = DocsResourceSet(
-    channels: ["channel", "channelName", "my_channel", "news-item", "sports-scores", "weather-updates"],
+    channels: ["channel", "channelName", "sports-scores", "weather-updates"],
     channelGroups: ["channelGroup", "my_group", "news-feed"],
     channelMetadata: ["channelName"]
   )

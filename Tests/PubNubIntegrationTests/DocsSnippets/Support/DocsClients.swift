@@ -38,7 +38,7 @@ extension XCTestCase {
       origin: keys.origin,
       durationUntilTimeout: 20
     )
-    return makeTrackedClient(configuration: configuration)
+    return makeTrackedClient(configuration: configuration, role: role)
   }
 
   /// A live twin of a client a sample built itself with `"demo"` keys.
@@ -52,14 +52,20 @@ extension XCTestCase {
     live.subscribeKey = keys.subscribeKey
     live.authToken = try DocsTokens.fullAccessToken(for: keys)
     live.origin = keys.origin
-    return makeTrackedClient(configuration: live)
+    return makeTrackedClient(configuration: live, role: role)
   }
 
-  private func makeTrackedClient(configuration: PubNubConfiguration) -> DocsClient {
+  private func makeTrackedClient(configuration: PubNubConfiguration, role: DocsRole) -> DocsClient {
     let recorder = DocsRequestRecorder()
+    let sessionConfiguration = URLSessionConfiguration.pubnub
+    if role == .datasync {
+      // Keep HTTP cache validators from adding If-None-Match to DataSync deletes.
+      sessionConfiguration.requestCachePolicy = .reloadIgnoringLocalCacheData
+      sessionConfiguration.urlCache = nil
+    }
     let pubnub = PubNub(
       configuration: configuration,
-      session: HTTPSession(configuration: .pubnub, sessionStream: recorder),
+      session: HTTPSession(configuration: sessionConfiguration, sessionStream: recorder),
       subscribeSession: HTTPSession(configuration: .subscription, sessionStream: recorder),
       // Foreground, not the SDK default background session, so uploads complete inside the test runner.
       fileSession: URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)

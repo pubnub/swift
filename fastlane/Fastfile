@@ -89,6 +89,256 @@ lane :integration_test do
   )
 end
 
+desc "Runs the offline docs snippet checks (no keys, no network)"
+lane :docs_snippets_offline do
+  docs_snippets_scan(docs_snippets_config.fetch('offline'))
+end
+
+desc "Checks the docs embeds against the docs snippet tests (no keys, no network). Options: docs_repo:<path> (default ENV['DOCS_REPO'])"
+lane :docs_snippets_docs_check do |options|
+  docs_repo = options[:docs_repo].to_s
+  docs_repo = ENV['DOCS_REPO'].to_s if docs_repo.empty?
+  UI.user_error!("docs_snippets_docs_check: DOCS_REPO is not set, pass docs_repo:<path> or set DOCS_REPO to a checkout of the docs repository") if docs_repo.empty?
+
+  ENV['TEST_RUNNER_DOCS_REPO'] = File.expand_path(docs_repo)
+  docs_snippets_scan(['DocsSnippetDocsCheckTests'])
+end
+
+desc "Runs docs snippet tests live. Options: group:<name or all>, or only_testing:<Class[/method],...> (overrides group). LIVE_JANITOR=off skips the janitor"
+lane :docs_snippets_test do |options|
+  classes = docs_snippets_selected_classes(options)
+  UI.user_error!("docs_snippets_test: nothing selected, pass group:<name or all> or only_testing:<classes>") if classes.empty?
+  janitor = ENV['LIVE_JANITOR'] != 'off'
+
+  docs_snippets_with_keys do
+    # A janitor failure after a failed run is reported and the run's own error is re-raised. Without a failed run it is raised.
+    run_failed = true
+    begin
+      docs_snippets_scan(docs_snippets_config.fetch('janitor')) if janitor
+      docs_snippets_scan(classes)
+      run_failed = false
+    ensure
+      if janitor
+        begin
+          docs_snippets_scan(docs_snippets_config.fetch('janitor'))
+        rescue StandardError => e
+          raise unless run_failed
+
+          UI.error("docs-snippets: janitor also failed after the failed test run: #{e.message}")
+        end
+      end
+    end
+  end
+end
+
+desc "Runs the docs snippet janitor class live (removes the live test resources)"
+lane :docs_snippets_janitor do
+  docs_snippets_with_keys do
+    docs_snippets_scan(docs_snippets_config.fetch('janitor'))
+  end
+end
+
+desc "Runs the docs snippet preflight class live (checks the keysets before a run)"
+lane :docs_snippets_preflight do
+  docs_snippets_with_keys do
+    docs_snippets_scan(docs_snippets_config.fetch('preflight'))
+  end
+end
+
+# MARK: - Docs snippet helpers
+
+# Parsed Tests/PubNubIntegrationTests/DocsSnippets/groups.json.
+def docs_snippets_config
+  require 'json'
+  JSON.parse(File.read(File.expand_path('../Tests/PubNubIntegrationTests/DocsSnippets/groups.json', __dir__)))
+end
+
+def docs_snippets_plist_path
+  File.expand_path('../Tests/PubNubIntegrationTests/DocsSnippets/PubNubDocsSnippets_Info.plist', __dir__)
+end
+
+# Env name to plist key. The keys of each role are listed in docs_snippets_roles.
+def docs_snippets_key_map
+  {
+    'PUBLISH_KEY' => 'DocsOpenPublishKey',
+    'SUBSCRIBE_KEY' => 'DocsOpenSubscribeKey',
+    'PAM_PUBLISH_KEY' => 'DocsPamPublishKey',
+    'PAM_SUBSCRIBE_KEY' => 'DocsPamSubscribeKey',
+    'PAM_SECRET_KEY' => 'DocsPamSecretKey',
+    'DS_PUBLISH_KEY' => 'DocsDataSyncPublishKey',
+    'DS_SUBSCRIBE_KEY' => 'DocsDataSyncSubscribeKey',
+    'DS_SECRET_KEY' => 'DocsDataSyncSecretKey',
+    'DOCS_ORIGIN' => 'DocsOrigin'
+  }
+end
+
+# The env names each keyset needs, for the "missing" line.
+def docs_snippets_roles
+  {
+    'open' => %w[PUBLISH_KEY SUBSCRIBE_KEY],
+    'pam' => %w[PAM_PUBLISH_KEY PAM_SUBSCRIBE_KEY PAM_SECRET_KEY],
+    'datasync' => %w[DS_PUBLISH_KEY DS_SUBSCRIBE_KEY DS_SECRET_KEY]
+  }
+end
+
+def docs_snippets_env_file
+  custom = ENV['LIVE_ENV_FILE'].to_s
+  custom.empty? ? File.expand_path('../.env.local', __dir__) : custom
+end
+
+# KEY=VALUE lines of the env file. Blank lines and # comments are skipped. Values are never printed.
+def docs_snippets_file_values
+  path = docs_snippets_env_file
+  return {} unless File.exist?(path)
+
+  File.readlines(path, chomp: true).each_with_object({}) do |line, values|
+    stripped = line.strip
+    next if stripped.empty? || stripped.start_with?('#')
+
+    key, value = stripped.split('=', 2)
+    next if value.nil?
+
+    values[key.strip] = value.strip.sub(/\A(["'])(.*)\1\z/, '\2')
+  end
+end
+
+# A real environment variable wins over the env file. An empty variable counts as unset.
+def docs_snippets_value(name, file_values)
+  value = ENV[name].to_s
+  value.empty? ? file_values.fetch(name, '') : value
+end
+
+# Prints one line per keyset (names only, never values) and returns plist key => value for every mapped key.
+def docs_snippets_load_keys
+  file_values = docs_snippets_file_values
+  docs_snippets_roles.each do |role, names|
+    missing = names.select { |name| docs_snippets_value(name, file_values).empty? }
+    UI.message(missing.empty? ? "docs-snippets keys: #{role} set" : "docs-snippets keys: #{role} missing (#{missing.join(', ')})")
+  end
+  docs_snippets_key_map.to_h { |name, key| [key, docs_snippets_value(name, file_values)] }
+end
+
+def docs_snippets_write_keys(values)
+  values.each do |key, value|
+    set_info_plist_value(path: docs_snippets_plist_path, key: key, value: value)
+  end
+end
+
+# The original text with every mapped value blanked. Restores the file's exact formatting, which set_info_plist_value rewrites.
+def docs_snippets_blank_text(text)
+  docs_snippets_key_map.values.reduce(text) do |result, key|
+    result.gsub(%r{(<key>#{Regexp.escape(key)}</key>\s*)(?:<string>[^<]*</string>|<string/>)}) do
+      "#{Regexp.last_match(1)}<string></string>"
+    end
+  end
+end
+
+# Takes the run lock, writes the keys, yields, then blanks the plist and releases the lock, even when the block fails.
+def docs_snippets_with_keys
+  lock = docs_snippets_acquire_lock
+  begin
+    docs_snippets_blank_leftover_keys
+    original = File.read(docs_snippets_plist_path)
+    begin
+      docs_snippets_write_keys(docs_snippets_load_keys)
+      yield
+    ensure
+      File.write(docs_snippets_plist_path, docs_snippets_blank_text(original))
+      UI.message("docs-snippets: plist values blanked")
+    end
+  ensure
+    lock.close
+  end
+end
+
+# A killed run can leave keys in the plist. Blank them before any new keys are written. Values are never printed.
+def docs_snippets_blank_leftover_keys
+  text = File.read(docs_snippets_plist_path)
+  leftover = docs_snippets_key_map.values.any? do |key|
+    text.match?(%r{<key>#{Regexp.escape(key)}</key>\s*<string>[^<]+</string>})
+  end
+  return unless leftover
+
+  File.write(docs_snippets_plist_path, docs_snippets_blank_text(text))
+  UI.message("docs-snippets: blanked a leftover key plist")
+end
+
+# Waits for the live lock. Retries a non-blocking flock every 15 seconds, prints a line when it first waits and then
+# once per minute, and fails after LIVE_LOCK_TIMEOUT_MIN minutes (default 45).
+def docs_snippets_acquire_lock
+  path = '/tmp/pubnub-swift-docs-snippets-live.lock'
+  timeout_minutes = Integer(ENV.fetch('LIVE_LOCK_TIMEOUT_MIN', '45'), exception: false)
+  UI.user_error!("docs-snippets: LIVE_LOCK_TIMEOUT_MIN must be a whole number of minutes") if timeout_minutes.nil? || timeout_minutes < 1
+
+  file = File.open(path, File::CREAT | File::RDWR)
+  started = Time.now
+  next_report = 0
+  loop do
+    return file if file.flock(File::LOCK_EX | File::LOCK_NB)
+
+    waited = Time.now - started
+    if waited >= next_report
+      UI.message("docs-snippets: waiting for the live lock")
+      next_report += 60
+    end
+    if waited >= timeout_minutes * 60
+      file.close
+      UI.user_error!("docs-snippets: gave up after #{timeout_minutes} minutes waiting for the live lock #{path}")
+    end
+    sleep 15
+  end
+end
+
+# The test classes of the lane's selection. only_testing wins over group. group "all" is every group in file order.
+def docs_snippets_selected_classes(options)
+  only = options[:only_testing].to_s.strip
+  return only.split(',').map(&:strip).reject(&:empty?) unless only.empty?
+
+  groups = docs_snippets_config.fetch('groups')
+  name = options[:group].to_s
+  return groups.values.flatten if name == 'all'
+
+  UI.user_error!("docs_snippets_test: unknown group #{name.inspect}, one of: #{groups.keys.join(', ')}, all") unless groups.key?(name)
+  groups.fetch(name)
+end
+
+def docs_snippets_destination
+  ENV['DESTINATION'].to_s.empty? ? 'platform=macOS' : ENV['DESTINATION']
+end
+
+# Runs xcodebuild test on the given classes or class/method names through the docs test plan (no skippedTests).
+# xcodebuild runs directly, not through scan: scan's device detection needs an installed simulator runtime even for platform=macOS.
+# An empty list is an error, because an empty -only-testing runs the whole target.
+# Fails when the run reports no executed tests, so a selection that matches nothing cannot pass.
+def docs_snippets_scan(classes)
+  UI.user_error!("docs-snippets: no test classes in this step, nothing to run") if classes.empty?
+
+  require 'shellwords'
+  derived_data = ENV['DERIVED_DATA_PATH'].to_s
+  command = [
+    'xcodebuild', 'test',
+    '-project', File.expand_path('../PubNub.xcodeproj', __dir__),
+    '-scheme', 'PubNubIntegration',
+    '-testPlan', 'PubNubDocsSnippets',
+    '-destination', docs_snippets_destination,
+    '-parallel-testing-enabled', 'NO'
+  ]
+  command += ['-derivedDataPath', derived_data] unless derived_data.empty?
+  command += classes.map { |name| "-only-testing:#{name.start_with?('PubNubIntegration/') ? name : "PubNubIntegration/#{name}"}" }
+  command << 'MACOSX_DEPLOYMENT_TARGET=12.0'
+  output = Action.sh(Shellwords.join(command))
+  executed = docs_snippets_executed_count(output.to_s)
+  UI.user_error!("docs-snippets: 0 tests executed for #{classes.join(', ')}") if executed.zero?
+  UI.success("docs-snippets: #{executed} test(s) executed")
+  executed
+end
+
+# The last "Executed N tests" line is the summary of the whole run. Zero when the run printed none.
+def docs_snippets_executed_count(output)
+  counts = output.scan(/Executed (\d+) tests?,/).flatten
+  counts.empty? ? 0 : counts.last.to_i
+end
+
 desc "Lints a release using Cocoapods"
 lane :lint_cocoapods do
   pod_lib_lint(

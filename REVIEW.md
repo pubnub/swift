@@ -1,11 +1,8 @@
-# REVIEW.md
-
-Review instructions for the PubNub Swift SDK. The review action provides the general procedure, the severity definitions, the finding format with examples 
-and the handling of earlier findings; this file only holds what is specific to this repository.
+# Swift SDK review rules
 
 ## Scope
 
-- Apply `AGENTS.md`. Read `CODING_STANDARDS.md` and apply it to changed production code, naming the rule in each finding..
+- Apply `AGENTS.md`. Read `CODING_STANDARDS.md` and apply it to changed production code, naming the rule in each finding.
 - Paths in these instructions are relative to the repository root, which is your working directory.
 - Trace production changes from the public entry point through request construction, decoding and tests.
 - Search for related declarations, overloads, fixtures, snippets and distribution metadata outside the diff.

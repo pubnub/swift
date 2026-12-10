@@ -1036,7 +1036,7 @@ sdks:
           - distribution-type: package
             distribution-repository: CocoaPods
             package-name: PubNubSwift
-            location: https://cocoapods.org/pods/PubNubSwift
+            location: https://github.com/pubnub/swift.git
             supported-platforms:
               supported-operating-systems:
                 macOS:

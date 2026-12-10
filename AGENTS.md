@@ -21,7 +21,7 @@ Read and follow `CODING_STANDARDS.md` before writing or changing production Swif
 ## Dependencies
 
 - The SDK has zero external production dependencies. Do not add any.
-- Distribution is supported via SPM (primary), CocoaPods, and Carthage.
+- Distribution is supported via SPM (primary) and Carthage. New releases are no longer published to CocoaPods Trunk (read-only since December 2, 2026), but `PubNubSwift.podspec` stays so existing CocoaPods projects can install from Git by tag.
 - The only test dependency is Cucumberish (CocoaPods, for contract tests).
 
 ## Testing

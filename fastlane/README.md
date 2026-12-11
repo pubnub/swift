@@ -37,14 +37,6 @@ Executes Acceptance Tests
 
 Executes Integration Tests
 
-### lint_cocoapods
-
-```sh
-[bundle exec] fastlane lint_cocoapods
-```
-
-Lints a release using Cocoapods
-
 ### lint_swift_package_manager
 
 ```sh

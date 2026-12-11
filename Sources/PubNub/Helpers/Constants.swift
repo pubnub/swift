@@ -57,7 +57,7 @@ public enum Constant {
 
   static let pubnubSwiftSDKName: String = "PubNubSwift"
 
-  static let pubnubSwiftSDKVersion: String = "11.1.0"
+  static let pubnubSwiftSDKVersion: String = "11.2.2"
 
   static let appBundleId: String = {
     if let info = Bundle.main.infoDictionary,

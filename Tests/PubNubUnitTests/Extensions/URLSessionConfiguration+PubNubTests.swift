@@ -23,6 +23,20 @@ final class URLSessionConfigurationPubNubTests: XCTestCase {
     XCTAssertEqual(config.headers, defaultHeaders)
   }
 
+  func test_PubNubConfiguration_WhenAccessed_DisablesURLCache() {
+    let config = URLSessionConfiguration.pubnub
+
+    XCTAssertNil(config.urlCache)
+    XCTAssertEqual(config.requestCachePolicy, .reloadIgnoringLocalCacheData)
+  }
+
+  func test_SubscriptionConfiguration_WhenAccessed_DisablesURLCache() {
+    let config = URLSessionConfiguration.subscription
+
+    XCTAssertNil(config.urlCache)
+    XCTAssertEqual(config.requestCachePolicy, .reloadIgnoringLocalCacheData)
+  }
+
   func test_SubscriptionConfiguration_WhenAccessed_ReturnsCorrectHeadersAndTimeout() {
     let config = URLSessionConfiguration.subscription
 

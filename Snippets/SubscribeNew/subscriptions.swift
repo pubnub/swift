@@ -266,6 +266,8 @@ dataSyncSubscription.onDataSync = { dataSyncEvent in
   case let .relationshipDeleted(relationshipEvent):
     let removedRelationship = relationshipEvent.removed
     print("Relationship \(removedRelationship.id) was deleted.")
+    // Sides A and B are the two participants; for a membership, A is the channel and B the user
+    print("Relationship between \(removedRelationship.entityAId) and \(removedRelationship.entityBId) was removed.")
     print("Relationship kind: \(relationshipEvent.kind)")
   case let .unknown(unknownEvent):
     // An object type or action this SDK version doesn't recognize

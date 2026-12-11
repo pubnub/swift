@@ -33,20 +33,29 @@ final class HTTPRouterTests: XCTestCase {
     XCTAssertEqual(request.value(forHTTPHeaderField: Constant.contentTypeHeaderKey), Constant.defaultContentTypeHeader)
     XCTAssertNotEqual(request.value(forHTTPHeaderField: Constant.contentTypeHeaderKey), suppliedContentType)
   }
+
+  func test_AsURLRequest_ForAllMethods_IgnoresLocalCacheData() throws {
+    let methods: [HTTPMethod] = [.get, .post, .put, .patch, .delete]
+
+    let requests = try methods.map { try BodyRouter(configuration: config, method: $0).asURLRequest.get() }
+
+    XCTAssertEqual(requests.map(\.cachePolicy), Array(repeating: .reloadIgnoringLocalCacheData, count: methods.count))
+  }
 }
 
 private struct BodyRouter: HTTPRouter {
   let configuration: RouterConfiguration
   let additionalHeaders: [String: String]
+  let method: HTTPMethod
 
-  init(configuration: RouterConfiguration, additionalHeaders: [String: String] = [:]) {
+  init(configuration: RouterConfiguration, additionalHeaders: [String: String] = [:], method: HTTPMethod = .post) {
     self.configuration = configuration
     self.additionalHeaders = additionalHeaders
+    self.method = method
   }
 
   var service: PubNubService { .unknown }
   var category: String { "HTTPRouter" }
-  var method: HTTPMethod { .post }
   var path: Result<String, Error> { .success("/test") }
   var queryItems: Result<[URLQueryItem], Error> { .success(defaultQueryItems) }
   var body: Result<Data?, Error> { .success(Data("{}".utf8)) }

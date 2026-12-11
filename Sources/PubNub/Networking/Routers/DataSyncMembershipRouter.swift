@@ -66,11 +66,21 @@ struct DataSyncMembershipRouter: DataSyncRouting {
   }
 
   struct ReplaceBody: JSONCodable, Equatable {
+    let channelId: String?
+    let userId: String?
     let status: String?
     let relationshipClassVersion: Int
     let payload: AnyJSON?
 
-    init(status: String? = nil, relationshipClassVersion: Int, payload: AnyJSON? = nil) {
+    init(
+      channelId: String? = nil,
+      userId: String? = nil,
+      status: String? = nil,
+      relationshipClassVersion: Int,
+      payload: AnyJSON? = nil
+    ) {
+      self.channelId = channelId
+      self.userId = userId
       self.status = status
       self.relationshipClassVersion = relationshipClassVersion
       self.payload = payload

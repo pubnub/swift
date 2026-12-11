@@ -94,6 +94,45 @@ final class DataSyncMembershipAPITests: DataSyncAPITestCase {
     wait(for: [expectation], timeout: 1.0)
   }
 
+  func test_SetMembershipWithParticipants_SendsChannelIdAndUserId() throws {
+    let expectation = self.expectation(description: "setMembership participants")
+    let sessions = try MockURLSession.mockSession(for: ["datasync_membership_fetch_success"])
+    let pubnub = TestPubNubFactory.make(session: sessions.session)
+
+    pubnub.dataSync.setMembership(
+      id: "general__alice",
+      classVersion: 1,
+      channelId: "general",
+      userId: "alice"
+    ) { _ in
+      expectation.fulfill()
+    }
+
+    wait(for: [expectation], timeout: 1.0)
+
+    let body = try requestBody(sessions.mockSession)
+
+    XCTAssertEqual(body["channelId"]?.stringOptional, "general")
+    XCTAssertEqual(body["userId"]?.stringOptional, "alice")
+  }
+
+  func test_SetMembershipWithoutParticipants_OmitsChannelIdAndUserId() throws {
+    let expectation = self.expectation(description: "setMembership no participants")
+    let sessions = try MockURLSession.mockSession(for: ["datasync_membership_fetch_success"])
+    let pubnub = TestPubNubFactory.make(session: sessions.session)
+
+    pubnub.dataSync.setMembership(id: "general__alice", classVersion: 1) { _ in
+      expectation.fulfill()
+    }
+
+    wait(for: [expectation], timeout: 1.0)
+
+    let body = try requestBody(sessions.mockSession)
+
+    XCTAssertNil(body["channelId"])
+    XCTAssertNil(body["userId"])
+  }
+
   func test_UpdateMembership_DecodesUpdatedMembership() throws {
     let expectation = self.expectation(description: "updateMembership")
     let sessions = try MockURLSession.mockSession(for: ["datasync_membership_fetch_success"])

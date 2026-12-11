@@ -13,7 +13,7 @@ import Foundation
 public extension URLSessionConfiguration {
   /// Default configuration for PubNub URLSessions
   ///
-  /// Sets `Accept-Encoding`, `Content-Type`, and `User-Agent` headers
+  /// Sets `Accept-Encoding`, `Content-Type`, and `User-Agent` headers, and disables the URL cache
   static var pubnub: URLSessionConfiguration {
     let configuration = URLSessionConfiguration.default
 
@@ -21,6 +21,8 @@ public extension URLSessionConfiguration {
       Constant.acceptEncodingHeaderKey: Constant.defaultAcceptEncodingHeader,
       Constant.userAgentHeaderKey: Constant.defaultUserAgentHeader
     ]
+    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+    configuration.urlCache = nil
 
     return configuration
   }
@@ -50,8 +52,6 @@ public extension URLSessionConfiguration {
     let configuration = URLSessionConfiguration.pubnub
     configuration.timeoutIntervalForRequest += Constant.minimumSubscribeRequestTimeout
     configuration.httpMaximumConnectionsPerHost = 1
-    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-    configuration.urlCache = nil
 
     return configuration
   }

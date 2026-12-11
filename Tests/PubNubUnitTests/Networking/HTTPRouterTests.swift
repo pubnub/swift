@@ -34,23 +34,12 @@ final class HTTPRouterTests: XCTestCase {
     XCTAssertNotEqual(request.value(forHTTPHeaderField: Constant.contentTypeHeaderKey), suppliedContentType)
   }
 
-  func test_AsURLRequest_ForNonGetMethods_IgnoresLocalCacheData() throws {
-    let methods: [HTTPMethod] = [.post, .put, .patch, .delete]
+  func test_AsURLRequest_ForAllMethods_IgnoresLocalCacheData() throws {
+    let methods: [HTTPMethod] = [.get, .post, .put, .patch, .delete]
 
     let requests = try methods.map { try BodyRouter(configuration: config, method: $0).asURLRequest.get() }
 
-    XCTAssertEqual(
-      requests.map(\.cachePolicy),
-      [.reloadIgnoringLocalCacheData, .reloadIgnoringLocalCacheData, .reloadIgnoringLocalCacheData, .reloadIgnoringLocalCacheData]
-    )
-  }
-
-  func test_AsURLRequest_ForGetMethod_UsesProtocolCachePolicy() throws {
-    let router = BodyRouter(configuration: config, method: .get)
-
-    let request = try router.asURLRequest.get()
-
-    XCTAssertEqual(request.cachePolicy, .useProtocolCachePolicy)
+    XCTAssertEqual(requests.map(\.cachePolicy), Array(repeating: .reloadIgnoringLocalCacheData, count: methods.count))
   }
 }
 

@@ -327,6 +327,12 @@ public extension HTTPRouter {
         request.httpMethod = method.rawValue
         request.httpBody = data
 
+        // URLSession adds a cached ETag as If-None-Match to any request for the same URL,
+        // which makes the server reject writes, so only GET requests use the URL cache.
+        if method != .get {
+          request.cachePolicy = .reloadIgnoringLocalCacheData
+        }
+
         let hasContentType = additionalHeaders.keys.contains {
           $0.caseInsensitiveCompare(Constant.contentTypeHeaderKey) == .orderedSame
         }

@@ -25,6 +25,10 @@ let package = Package(
     .library(
       name: "PubNubSDK",
       targets: ["PubNubSDK"]
+    ),
+    .library(
+      name: "PubNubServerSDK",
+      targets: ["PubNubServerSDK"]
     )
   ],
   dependencies: [
@@ -44,6 +48,16 @@ let package = Package(
       path: "Tests/PubNubUnitTests",
       resources: [.process("Support/Responses")],
       swiftSettings: [.define("PUBNUB_SPM_TESTS")]
+    ),
+    .target(
+      name: "PubNubServerSDK",
+      dependencies: ["PubNubSDK"],
+      path: "Sources/PubNubServer"
+    ),
+    .testTarget(
+      name: "PubNubServerTests",
+      dependencies: ["PubNubServerSDK"],
+      path: "Tests/PubNubServerUnitTests"
     )
   ],
   swiftLanguageVersions: [.v5]

@@ -10,6 +10,7 @@
 
 import Foundation
 import PubNubSDK
+import PubNubServerSDK
 import XCTest
 
 /// A client a docs test hands to a sample, and the recorder that sees each of its requests.
@@ -83,20 +84,20 @@ extension XCTestCase {
 
 /// Mints Access Manager tokens with the secret key of a secured keyset, through the existing integration helper.
 ///
-/// The Swift SDK has no grant API, so this happens only in test support, never in a sample.
+/// Only a server may hold the secret key, so this happens only in test support, never in a client sample.
 enum DocsTokens {
   private static let everything = ".*"
 
   static let fullAccess = DataSyncGrant(
-    patterns: [
-      "channels": [everything: .dataSyncAll],
-      "groups": [everything: .all],
-      "uuids": [everything: .all],
-      "users": [everything: .dataSyncAll],
-      "datasync:memberships": [everything: .dataSyncAll],
-      "datasync:entities": [everything: .dataSyncAll],
-      "datasync:relationships": [everything: .dataSyncAll]
-    ],
+    patterns: PubNubServer.TokenResources(
+      channels: [everything: .dataSyncAll],
+      groups: [everything: .all],
+      uuids: [everything: .all],
+      dataSyncEntities: [everything: .dataSyncAll],
+      dataSyncRelationships: [everything: .dataSyncAll],
+      dataSyncMemberships: [everything: .dataSyncAll]
+    ),
+    userPatterns: [everything: .dataSyncAll],
     ttl: 60
   )
 
@@ -110,10 +111,12 @@ enum DocsTokens {
 
   static func token(for keys: DocsKeys, secretKey: String, grant: DataSyncGrant) throws -> String {
     try DataSyncTokenGrant.token(
-      origin: keys.origin,
-      secretKey: secretKey,
-      subscribeKey: keys.subscribeKey,
-      publishKey: keys.publishKey,
+      credentials: DataSyncTestCredentials(
+        publishKey: keys.publishKey,
+        subscribeKey: keys.subscribeKey,
+        secretKey: secretKey,
+        origin: keys.origin
+      ),
       grant: grant
     )
   }

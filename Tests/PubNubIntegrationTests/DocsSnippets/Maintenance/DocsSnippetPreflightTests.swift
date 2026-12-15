@@ -28,7 +28,7 @@ final class DocsSnippetPreflightTests: XCTestCase {
     }
 
     // Act
-    let timetoken = try XCTUnwrap(docsSetUp("Message Persistence: publish to \(channel)") { done in
+    let timetoken = try XCTUnwrap(docsSetUp("Message Persistence: publish to \(channel)", retry: .nonIdempotent) { done in
       client.pubnub.publish(channel: channel, message: "preflight", shouldStore: true) { done($0) }
     })
 
@@ -49,7 +49,7 @@ final class DocsSnippetPreflightTests: XCTestCase {
     docsCleanUpAfterTest("Delete-From-History: history of \(channel)") { done in
       client.pubnub.deleteMessageHistory(from: channel) { done($0) }
     }
-    docsSetUp("Delete-From-History: publish to \(channel)") { done in
+    docsSetUp("Delete-From-History: publish to \(channel)", retry: .nonIdempotent) { done in
       client.pubnub.publish(channel: channel, message: "preflight", shouldStore: true) { done($0) }
     }
 
@@ -98,7 +98,7 @@ final class DocsSnippetPreflightTests: XCTestCase {
     }
 
     // Act
-    let added = docsSetUp("Mobile Push: add \(channel) to the device") { done in
+    let added = docsSetUp("Mobile Push: add \(channel) to the device", retry: .nonIdempotent) { done in
       client.pubnub.addAPNSDevicesOnChannels([channel], device: token, on: topic) { done($0) }
     }
     let listed = docsEventually(
@@ -125,7 +125,9 @@ final class DocsSnippetPreflightTests: XCTestCase {
     }
 
     // Act
-    let saved = docsSetUp("App Context: set user metadata \(userId)") { done in
+    let saved = docsSetUp("App Context: set user metadata \(userId)", retry: .create(recover: { done in
+      client.pubnub.fetchUserMetadata(userId) { done($0) }
+    })) { done in
       client.pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: userId, name: "Docs preflight")) { done($0) }
     }
     let removed = docsSetUp("App Context: remove user metadata \(userId)") { done in
@@ -160,7 +162,7 @@ final class DocsSnippetPreflightTests: XCTestCase {
     preflightWait(connected, feature: "Stream Controller")
 
     // Act
-    docsSetUp("Stream Controller: publish to \(target)") { done in
+    docsSetUp("Stream Controller: publish to \(target)", retry: .nonIdempotent) { done in
       client.pubnub.publish(channel: target, message: "preflight") { done($0) }
     }
 
@@ -185,7 +187,7 @@ final class DocsSnippetPreflightTests: XCTestCase {
     }
 
     // Act
-    let upload = try XCTUnwrap(docsSetUp("Files: send \(remoteFilename) to \(channel)") { done in
+    let upload = try XCTUnwrap(docsSetUp("Files: send \(remoteFilename) to \(channel)", retry: .nonIdempotent) { done in
       client.pubnub.send(
         .data(Data("preflight".utf8), contentType: "text/plain"),
         channel: channel,
@@ -251,7 +253,7 @@ final class DocsSnippetPreflightTests: XCTestCase {
     }
 
     // Act
-    let timetoken = docsSetUp("Access Manager: publish to \(channel) with a full-access token") { done in
+    let timetoken = docsSetUp("Access Manager: publish to \(channel) with a full-access token", retry: .nonIdempotent) { done in
       client.pubnub.publish(channel: channel, message: "preflight") { done($0) }
     }
 
@@ -280,7 +282,9 @@ final class DocsSnippetPreflightTests: XCTestCase {
       client.pubnub.dataSync.removeEntity(id: id) { done($0) }
     }
     let payload = PreflightCourse(title: "Preflight", lessonCount: 3, isPublished: false)
-    let created = docsSetUp("DataSync: create course \(id)") { done in
+    let created = docsSetUp("DataSync: create course \(id)", retry: .create(recover: { done in
+      client.pubnub.dataSync.getEntity(id: id) { done($0) }
+    })) { done in
       client.pubnub.dataSync.createEntity(className: "course", classVersion: 1, id: id, status: "draft", payload: payload) {
         done($0)
       }
@@ -295,7 +299,7 @@ final class DocsSnippetPreflightTests: XCTestCase {
     )
     subscription.subscribe()
     preflightWait(connected, feature: "DataSync")
-    docsSetUp("DataSync: update course \(id)") { done in
+    docsSetUp("DataSync: update course \(id)", retry: .nonIdempotent) { done in
       client.pubnub.dataSync.updateEntity(
         id: id,
         operations: [.replace(path: "/payload/isPublished", value: true)]

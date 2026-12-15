@@ -46,11 +46,12 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .datasync)
+    let recorderMark = live.recorder.mark()
     let relationships = docsSetUp("DataSync: the live copy of the sample's configuration lists relationships") { done in
       live.pubnub.dataSync.getRelationships(className: "enrollment", limit: 1) { done($0) }
     }
     XCTAssertNotNil(relationships)
-    docsAssertRecorded("List DataSync Relationships", in: live.recorder)
+    docsAssertRecorded("List DataSync Relationships", in: live.recorder, since: recorderMark)
   }
 
   func test_GetRelationships_EnrollmentClass_PrintsPageOfRelationships() throws {
@@ -72,6 +73,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-relationships
     // Retrieve a page of relationships of your own class
     pubnub.dataSync.getRelationships(className: "enrollment", limit: 20) { result in
@@ -96,7 +98,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
       text.contains("alice-course-swift-basics"),
       "get-relationships did not list alice-course-swift-basics. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Relationships", in: client.recorder)
+    docsAssertRecorded("List DataSync Relationships", in: client.recorder, since: recorderMark)
   }
 
   func test_GetRelationshipsBySide_StudentAlice_PrintsCoursesEnrolled() throws {
@@ -118,6 +120,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-relationships-by-side
     // Retrieve the relationships whose side A is a specific entity
     pubnub.dataSync.getRelationships(
@@ -141,7 +144,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
       text.contains("The courses `student-alice` enrolled in: [\"course-swift-basics\"]"),
       "get-relationships-by-side did not print the course. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Relationships", in: client.recorder)
+    docsAssertRecorded("List DataSync Relationships", in: client.recorder, since: recorderMark)
   }
 
   func test_GetRelationshipsFilterFast_ActiveEnrollments_PrintsMatchingRelationships() throws {
@@ -165,6 +168,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-relationships-filter-fast
     // Filter strongly consistent data, so a relationship you just wrote is matched
     pubnub.dataSync.getRelationships(
@@ -188,7 +192,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
       text.contains("alice-course-swift-basics"),
       "get-relationships-filter-fast did not list alice-course-swift-basics. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Relationships", in: client.recorder)
+    docsAssertRecorded("List DataSync Relationships", in: client.recorder, since: recorderMark)
   }
 
   func test_GetRelationshipsFilter_RoleLikeStudent_PrintsMatchingRelationships() throws {
@@ -214,6 +218,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-relationships-filter
     // Filter eventually consistent data with the full expression language
     pubnub.dataSync.getRelationships(
@@ -237,7 +242,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
       text.contains("alice-course-swift-basics"),
       "get-relationships-filter did not list alice-course-swift-basics. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Relationships", in: client.recorder)
+    docsAssertRecorded("List DataSync Relationships", in: client.recorder, since: recorderMark)
   }
 
   func test_GetRelationshipsPagination_EnrollmentClass_PrintsEachPage() throws {
@@ -259,6 +264,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
 
     // Act
     let pubnub = client.pubnub
+    let recorderMark = client.recorder.mark()
     // snippet.get-relationships-pagination
     // Page through every relationship, passing the cursor of each page into the next request
     func fetchRelationships(cursor: String? = nil) {
@@ -295,7 +301,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
       text.contains("alice-course-swift-basics"),
       "pagination did not list alice-course-swift-basics. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Relationships", in: client.recorder)
+    docsAssertRecorded("List DataSync Relationships", in: client.recorder, since: recorderMark)
   }
 
   func test_GetRelationshipsByEntityB_CourseSwiftBasics_PrintsStudents() throws {
@@ -321,6 +327,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-relationships-by-entity-b
     // Retrieve the relationships whose side B is a specific entity
     pubnub.dataSync.getRelationships(
@@ -344,7 +351,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
       text.contains("The students enrolled in `course-swift-basics`: [\"student-alice\"]"),
       "get-relationships-by-entity-b did not print the student. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Relationships", in: client.recorder)
+    docsAssertRecorded("List DataSync Relationships", in: client.recorder, since: recorderMark)
   }
 
   func test_GetRelationship_StoredPayload_PrintsDecodedDetails() throws {
@@ -366,6 +373,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-relationship
     // Retrieve a single relationship by identifier, and decode its payload into your own type
     pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in
@@ -418,7 +426,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
       text.contains("Their grade: A"),
       "get-relationship did not print the grade. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("Fetch DataSync Relationship", in: client.recorder)
+    docsAssertRecorded("Fetch DataSync Relationship", in: client.recorder, since: recorderMark)
   }
 
   func test_CreateRelationship_EnrollmentClass_CreatesRelationship() throws {
@@ -433,6 +441,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.create-relationship
     // Connect two entities with a relationship of your own class
     pubnub.dataSync.createRelationship(
@@ -465,7 +474,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
       text.contains("The created relationship:"),
       "create-relationship did not print the relationship. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("Create DataSync Relationship", in: client.recorder)
+    docsAssertRecorded("Create DataSync Relationship", in: client.recorder, since: recorderMark)
     let created = docsEventually(
       "Create: alice-course-swift-basics is readable with the sample's sides and class",
       read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
@@ -484,6 +493,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let stale = try XCTUnwrap(readEnrollment(arranger.pubnub, id: "alice-course-swift-basics")).eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-relationship
     // Get the relationship first, so its eTag matches the latest version
     pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in
@@ -515,7 +525,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: alice-course-swift-basics holds 12 completed lessons",
       read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
@@ -559,6 +569,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     let stale = try XCTUnwrap(readEnrollment(arranger.pubnub, id: "alice-course-swift-basics")).eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.update-relationship
     // Get the relationship first, so its eTag matches the latest version
     pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in
@@ -587,7 +598,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: alice-course-swift-basics holds 24 completed lessons",
       read: { done in arranger.pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { done($0) } },
@@ -624,6 +635,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     seedEnrollment(arranger.pubnub, id: "alice-course-swift-basics", details: studentDetails(completedLessons: 12))
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-relationship
     // Get the relationship first, so its eTag matches the latest version
     pubnub.dataSync.getRelationship(id: "alice-course-swift-basics") { result in
@@ -647,7 +659,7 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let gone: Bool? = docsEventually(
       "DataSync: alice-course-swift-basics is removed",
       read: { done in
@@ -671,13 +683,17 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove user student-alice") { done in
       arranger.dataSync.removeUser(id: "student-alice") { done($0.map { _ in () }) }
     }
-    docsSetUp("DataSync: create user student-alice") { done in
+    docsSetUp("DataSync: create user student-alice", retry: .create(recover: { done in
+      arranger.dataSync.getUser(id: "student-alice") { done($0) }
+    })) { done in
       arranger.dataSync.createUser(classVersion: 1, id: "student-alice") { done($0) }
     }
     docsCleanUpAfterTest("DataSync: remove entity course-swift-basics") { done in
       arranger.dataSync.removeEntity(id: "course-swift-basics") { done($0.map { _ in () }) }
     }
-    docsSetUp("DataSync: create course course-swift-basics") { done in
+    docsSetUp("DataSync: create course course-swift-basics", retry: .create(recover: { done in
+      arranger.dataSync.getEntity(id: "course-swift-basics") { done($0) }
+    })) { done in
       arranger.dataSync.createEntity(
         className: "course",
         classVersion: 1,
@@ -694,7 +710,9 @@ final class DataSyncRelationshipsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove relationship \(id)") { done in
       arranger.dataSync.removeRelationship(id: id) { done($0.map { _ in () }) }
     }
-    docsSetUp("DataSync: create enrollment \(id)") { done in
+    docsSetUp("DataSync: create enrollment \(id)", retry: .create(recover: { done in
+      arranger.dataSync.getRelationship(id: id) { done($0) }
+    })) { done in
       arranger.dataSync.createRelationship(
         className: "enrollment",
         classVersion: 1,

@@ -45,7 +45,7 @@ final class EntitiesDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("Entities: remove channel group channelGroupName") { done in
       pubnub.remove(channelGroup: "channelGroupName") { done($0) }
     }
-    docsSetUp("Entities: add channelName to channelGroupName") { done in
+    docsSetUp("Entities: add channelName to channelGroupName", retry: .nonIdempotent) { done in
       pubnub.add(channels: ["channelName"], to: "channelGroupName") { done($0) }
     }
     // Act
@@ -67,7 +67,7 @@ final class EntitiesDocsSnippetTests: XCTestCase {
     }
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
-    docsSetUp("Entities: publish to channelName") { done in
+    docsSetUp("Entities: publish to channelName", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "channelName", message: "docs-snippets-group") { done($0) }
     }
     wait(for: [received], timeout: 15)

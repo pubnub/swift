@@ -44,22 +44,25 @@ extension XCTestCase {
     return result == .completed
   }
 
-  /// Waits for the recorder's last request named `name` (router category or service) and asserts it succeeded.
+  /// Waits for the recorder's requests named `name` (router category or service) that were made after `mark`, and
+  /// asserts they succeeded. Requests recorded before `mark` (setup, retries, polling) are not counted.
   ///
-  /// This is the check that a sample's own call worked, since samples only `print` their result.
+  /// This is the check that a sample's own call worked, since samples only `print` their result. Take `mark` with
+  /// `recorder.mark()` directly before the sample's region.
   @discardableResult
   func docsAssertRecorded(
     _ name: String,
     in recorder: DocsRequestRecorder,
+    since mark: Int,
     count: Int = 1,
     timeout: TimeInterval = 15,
     file: StaticString = #filePath,
     line: UInt = #line
   ) -> [DocsRecordedRequest] {
     let arrived = docsWaitUntil("\(count) \(name) request(s) completed", timeout: timeout) {
-      recorder.records(named: name).count >= count
+      recorder.records(named: name, since: mark).count >= count
     }
-    let matching = recorder.records(named: name)
+    let matching = recorder.records(named: name, since: mark)
     guard arrived else {
       XCTFail("expected \(count) \(name) request(s) within \(timeout)s, recorded:\n\(recorder.summary)", file: file, line: line)
       return matching
@@ -135,20 +138,24 @@ extension XCTestCase {
     let deadline = Date().addingTimeInterval(timeout)
     var streak = 0
     var attempts = 0
-    var last: Result<T, Error>?
+    // The result of the last attempt that was answered in time. Assigned only after a successful wait.
+    var lastAnswered: Result<T, Error>?
 
     while Date() < deadline {
       attempts += 1
+      // Per attempt, so a late answer from a timed-out read writes only its own variable.
+      var attemptResult: Result<T, Error>?
       let answered = XCTestExpectation(description: "\(description), read \(attempts)")
       read { result in
-        last = result
+        attemptResult = result
         answered.fulfill()
       }
       guard XCTWaiter().wait(for: [answered], timeout: min(10, max(1, deadline.timeIntervalSinceNow))) == .completed else {
         streak = 0
         continue
       }
-      if case let .success(value) = last, accept(value) {
+      lastAnswered = attemptResult
+      if case let .success(value) = attemptResult, accept(value) {
         streak += 1
         if streak >= passes {
           return value
@@ -159,7 +166,7 @@ extension XCTestCase {
       docsPause(interval)
     }
 
-    let lastText = last.map { DocsRedact.redact(String(describing: $0)) } ?? "no answer"
+    let lastText = lastAnswered.map { DocsRedact.redact(String(describing: $0)) } ?? "no answer"
     XCTFail(
       "\(description): not \(passes) passing read(s) in a row within \(timeout)s after \(attempts) reads. "
         + "Last: \(lastText). \(describe())",

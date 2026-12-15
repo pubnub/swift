@@ -43,11 +43,12 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_AddAPNSDevicesOnChannels_ChannelSwift_EnablesPushOnChannel() throws {
@@ -58,9 +59,9 @@ final class MobilePushDocsSnippetTests: XCTestCase {
       pubnub.removeAllAPNSPushDevice(for: Data([0x01, 0x02, 0x03, 0x04]), on: "com.app.bundle", environment: .production) { done($0) }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Push").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.add-apns-devices-on-channels
     // Enable APNS push notifications for a device on a provided channel
     pubnub.addAPNSDevicesOnChannels(
@@ -82,7 +83,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The list of channels added for push", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Push", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Push", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("channelSwift"), "MobilePush: the sample printed no channel. Captured: \(DocsRedact.redact(text))")
     _ = docsSettled(
       "MobilePush: the APNS device is on channelSwift",
@@ -100,7 +101,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("MobilePush: APNS2 device registrations of the test token") { done in
       pubnub.removeAllAPNSPushDevice(for: Data([0x01, 0x02, 0x03, 0x04]), on: "com.app.bundle", environment: .production) { done($0) }
     }
-    docsSetUp("MobilePush: enable APNS push for channelSwift") { done in
+    docsSetUp("MobilePush: enable APNS push for channelSwift", retry: .nonIdempotent) { done in
       pubnub.addAPNSDevicesOnChannels(["channelSwift"], device: Data([0x01, 0x02, 0x03, 0x04]), on: "com.app.bundle", environment: .production) { done($0) }
     }
     _ = docsSettled(
@@ -112,9 +113,9 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     )
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Push").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.list-apns-push-channel-registrations
     // Retrieve all channels on which APNS push notification has been enabled using specified device token and topic
     pubnub.listAPNSPushChannelRegistrations(
@@ -135,7 +136,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The list of channels enabled for push", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Push", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Push", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("channelSwift"), "MobilePush: the sample printed no channel. Captured: \(DocsRedact.redact(text))")
   }
 
@@ -146,7 +147,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("MobilePush: APNS2 device registrations of the test token") { done in
       pubnub.removeAllAPNSPushDevice(for: Data([0x01, 0x02, 0x03, 0x04]), on: "com.app.bundle", environment: .production) { done($0) }
     }
-    docsSetUp("MobilePush: enable APNS push for channelSwift") { done in
+    docsSetUp("MobilePush: enable APNS push for channelSwift", retry: .nonIdempotent) { done in
       pubnub.addAPNSDevicesOnChannels(["channelSwift"], device: Data([0x01, 0x02, 0x03, 0x04]), on: "com.app.bundle", environment: .production) { done($0) }
     }
     _ = docsSettled(
@@ -158,9 +159,9 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     )
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Push").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-apns-devices-on-channels
     // Disable APNS push notifications for a device on a provided channel
     pubnub.removeAPNSDevicesOnChannels(
@@ -182,7 +183,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The list of channels disabled for push", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Push", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Push", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("channelSwift"), "MobilePush: the sample printed no channel. Captured: \(DocsRedact.redact(text))")
     let remaining = docsSettled(
       "MobilePush: the APNS device is on no channel",
@@ -201,7 +202,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("MobilePush: APNS2 device registrations of the test token") { done in
       pubnub.removeAllAPNSPushDevice(for: Data([0x01, 0x02, 0x03, 0x04]), on: "com.app.bundle", environment: .production) { done($0) }
     }
-    docsSetUp("MobilePush: enable APNS push for channelSwift") { done in
+    docsSetUp("MobilePush: enable APNS push for channelSwift", retry: .nonIdempotent) { done in
       pubnub.addAPNSDevicesOnChannels(["channelSwift"], device: Data([0x01, 0x02, 0x03, 0x04]), on: "com.app.bundle", environment: .production) { done($0) }
     }
     _ = docsSettled(
@@ -213,9 +214,9 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     )
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Push").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-all-apns-push-device
     // Disable APNS push notifications for a device on all channels
     pubnub.removeAllAPNSPushDevice(
@@ -236,7 +237,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "All channels have been removed for the device token.", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Push", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Push", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("All channels have been removed"), "MobilePush: no removal confirmation. Captured: \(DocsRedact.redact(text))")
     let remaining = docsSettled(
       "MobilePush: the APNS device has no channels",
@@ -256,9 +257,9 @@ final class MobilePushDocsSnippetTests: XCTestCase {
       pubnub.removeAllPushChannelRegistrations(for: Data([0x01, 0x02, 0x03, 0x04])) { done($0) }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Push").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.add-push-channels-registrations
     // Add push notification functionality on provided set of channels
     pubnub.addPushChannelRegistrations(
@@ -278,7 +279,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The list of channels added for push", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Push", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Push", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("channelSwift"), "MobilePush: the sample printed no channel. Captured: \(DocsRedact.redact(text))")
     _ = docsSettled(
       "MobilePush: the device is on channelSwift",
@@ -294,7 +295,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("MobilePush: legacy push registrations of the test token") { done in
       pubnub.removeAllPushChannelRegistrations(for: Data([0x01, 0x02, 0x03, 0x04])) { done($0) }
     }
-    docsSetUp("MobilePush: enable push for channelSwift") { done in
+    docsSetUp("MobilePush: enable push for channelSwift", retry: .nonIdempotent) { done in
       pubnub.addPushChannelRegistrations(["channelSwift"], for: Data([0x01, 0x02, 0x03, 0x04])) { done($0) }
     }
     _ = docsSettled(
@@ -304,9 +305,9 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     )
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Push").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.list-push-channels-registrations
     // Retrieve all channels on which push notification has been enabled using specified device token
     pubnub.listPushChannelRegistrations(
@@ -325,7 +326,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The list of channels enabled for push", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Push", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Push", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("channelSwift"), "MobilePush: the sample printed no channel. Captured: \(DocsRedact.redact(text))")
   }
 
@@ -336,7 +337,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("MobilePush: legacy push registrations of the test token") { done in
       pubnub.removeAllPushChannelRegistrations(for: Data([0x01, 0x02, 0x03, 0x04])) { done($0) }
     }
-    docsSetUp("MobilePush: enable push for channelSwift") { done in
+    docsSetUp("MobilePush: enable push for channelSwift", retry: .nonIdempotent) { done in
       pubnub.addPushChannelRegistrations(["channelSwift"], for: Data([0x01, 0x02, 0x03, 0x04])) { done($0) }
     }
     _ = docsSettled(
@@ -346,9 +347,9 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     )
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Push").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-push-channel-registrations
     // Remove push notification functionality on provided set of channels
     pubnub.removePushChannelRegistrations(
@@ -368,7 +369,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The list of channels disabled for push", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Push", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Push", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("channelSwift"), "MobilePush: the sample printed no channel. Captured: \(DocsRedact.redact(text))")
     let remaining = docsSettled(
       "MobilePush: the device is on no channel",
@@ -385,7 +386,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("MobilePush: legacy push registrations of the test token") { done in
       pubnub.removeAllPushChannelRegistrations(for: Data([0x01, 0x02, 0x03, 0x04])) { done($0) }
     }
-    docsSetUp("MobilePush: enable push for channelSwift") { done in
+    docsSetUp("MobilePush: enable push for channelSwift", retry: .nonIdempotent) { done in
       pubnub.addPushChannelRegistrations(["channelSwift"], for: Data([0x01, 0x02, 0x03, 0x04])) { done($0) }
     }
     _ = docsSettled(
@@ -395,9 +396,9 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     )
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Push").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-all-push-channel-registrations
     // Remove push notification functionality on all channels
     pubnub.removeAllPushChannelRegistrations(
@@ -416,7 +417,7 @@ final class MobilePushDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "All channels have been removed for the device token.", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Push", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Push", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("All channels have been removed"), "MobilePush: no removal confirmation. Captured: \(DocsRedact.redact(text))")
     let remaining = docsSettled(
       "MobilePush: the device has no channels",

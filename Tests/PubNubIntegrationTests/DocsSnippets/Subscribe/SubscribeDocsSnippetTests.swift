@@ -43,11 +43,12 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_BasicUsage_ChannelSubscription_SubscribesToChannel() throws {
@@ -235,7 +236,7 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
     let person = Person(lastName: "Doe", firstName: "Jane", age: 30)
-    docsSetUp("Subscribe: publish a Person to channelName") { done in
+    docsSetUp("Subscribe: publish a Person to channelName", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "channelName", message: person) { done($0) }
     }
     docsWaitForPrint(containing: "Person details: Doe, Jane, 30", in: capture)
@@ -332,10 +333,10 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     // snippet.end
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
-    let messageTimetoken = try XCTUnwrap(docsSetUp("Message Actions: publish a message to channelName") { done in
+    let messageTimetoken = try XCTUnwrap(docsSetUp("Message Actions: publish a message to channelName", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "channelName", message: "docs-snippets-action") { done($0) }
     })
-    addedAction = try XCTUnwrap(docsSetUp("Message Actions: add a reaction to the message") { done in
+    addedAction = try XCTUnwrap(docsSetUp("Message Actions: add a reaction to the message", retry: .nonIdempotent) { done in
       pubnub.addMessageAction(
         channel: "channelName",
         type: "reaction",
@@ -390,7 +391,9 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     // snippet.end
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
-    docsSetUp("App Context: set channel metadata channelName") { done in
+    docsSetUp("App Context: set channel metadata channelName", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("channelName") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "channelName", name: "Docs channel")) { done($0) }
     }
     docsWaitForPrint(containing: "Channel metadata changes detected for channelName", in: capture)
@@ -430,7 +433,7 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     // snippet.end
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
-    let upload = try XCTUnwrap(docsSetUp("Files: send a text file to channelName") { done in
+    let upload = try XCTUnwrap(docsSetUp("Files: send a text file to channelName", retry: .nonIdempotent) { done in
       pubnub.send(
         .data(Data("docs-snippets".utf8), contentType: "text/plain"),
         channel: "channelName",
@@ -462,7 +465,7 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     // snippet.end
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
-    docsSetUp("Subscribe: publish to channelName") { done in
+    docsSetUp("Subscribe: publish to channelName", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "channelName", message: "docs-snippets-events") { done($0) }
     }
     docsWaitForPrint(containing: "Received events:", in: capture)
@@ -506,7 +509,7 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     // snippet.end
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
-    docsSetUp("Subscribe: publish to channelName") { done in
+    docsSetUp("Subscribe: publish to channelName", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "channelName", message: "docs-snippets-event") { done($0) }
     }
     docsWaitForPrint(containing: "Message Received:", in: capture)

@@ -42,11 +42,12 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .datasync)
+    let recorderMark = live.recorder.mark()
     let listed = docsSetUp("DataSync: list with the live copy of the sample's configuration") { done in
       live.pubnub.dataSync.getUsers(limit: 1) { done($0) }
     }
     XCTAssertNotNil(listed)
-    docsAssertRecorded("Data Sync", in: live.recorder)
+    docsAssertRecorded("Data Sync", in: live.recorder, since: recorderMark)
   }
 
   func test_GetUsers_SeededUser_PrintsTheUserList() throws {
@@ -59,9 +60,9 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
       payload: UserProfile(name: "Alice Summers", email: "alice@example.com", loginCount: 12, isEmailVerified: true)
     )
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-users
     // Retrieve a page of users
     pubnub.dataSync.getUsers(limit: 20) { result in
@@ -76,7 +77,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
     XCTAssertTrue(text.contains("id: \"alice\""), "DataSync: the user list has no alice. Captured: \(DocsRedact.redact(text))")
@@ -102,6 +103,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-users-filter-fast
     // Filter strongly consistent data, so a user you just wrote is matched.
     // status is a built-in field that the app sets to "verified" after email verification
@@ -119,7 +121,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The matching users", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -158,6 +160,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-users-filter
     // Filter eventually consistent data with the full expression language.
     // name is the built-in property at /payload/name, and it is fully filterable
@@ -175,7 +178,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The matching users", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -209,9 +212,9 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     )
     XCTAssertNotNil(listed)
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-users-pagination
     // Page through every user, passing the cursor of each page into the next request
     func fetchUsers(cursor: String? = nil) {
@@ -237,7 +240,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "A page of users", in: capture)
     let text = capture.stop()
     XCTAssertTrue(text.contains("id: \"alice\""),
@@ -255,6 +258,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.create-user
     // Create a user whose email is not verified yet
     pubnub.dataSync.createUser(
@@ -278,7 +282,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The created user", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -310,6 +314,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-user
     // Retrieve a single user by identifier, and decode its payload into your own type
     pubnub.dataSync.getUser(id: "alice") { result in
@@ -335,7 +340,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "Their email is verified", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -368,6 +373,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     let stale = seeded.eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-user
     // Get the user first, so its eTag matches the latest version
     pubnub.dataSync.getUser(id: "alice") { result in
@@ -400,7 +406,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: alice holds the verified profile",
       read: { done in arranger.pubnub.dataSync.getUser(id: "alice") { done($0) } },
@@ -447,6 +453,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     let stale = seeded.eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.update-user
     // Get the user first, so its eTag matches the latest version
     pubnub.dataSync.getUser(id: "alice") { result in
@@ -477,7 +484,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: alice holds the patched status and profile",
       read: { done in arranger.pubnub.dataSync.getUser(id: "alice") { done($0) } },
@@ -519,6 +526,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     )
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-user
     // Get the user first, so its eTag matches the latest version
     pubnub.dataSync.getUser(id: "alice") { result in
@@ -542,7 +550,7 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let gone: Bool? = docsEventually(
       "DataSync: alice is removed",
       read: { done in
@@ -571,7 +579,9 @@ final class DataSyncUsersDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove user \(id)") { done in
       pubnub.dataSync.removeUser(id: id) { done($0) }
     }
-    docsSetUp("DataSync: create user \(id)") { done in
+    docsSetUp("DataSync: create user \(id)", retry: .create(recover: { done in
+      pubnub.dataSync.getUser(id: id) { done($0) }
+    })) { done in
       pubnub.dataSync.createUser(classVersion: 1, id: id, status: status, payload: payload) { done($0) }
     }
     return docsEventually(

@@ -43,11 +43,12 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_AddChannels_TwoChannels_AddsThemToGroup() throws {
@@ -60,6 +61,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.add-channels
     // Add channels to a channel group
     pubnub.add(
@@ -78,7 +80,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Channel Group", in: client.recorder)
+    docsAssertRecorded("Channel Group", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The channel-group `SwiftGroup` had the following channels added:"),
       "add-channels did not print the group. Captured: \(DocsRedact.redact(text))"
@@ -98,7 +100,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("Channel Groups: remove channel group family") { done in
       pubnub.remove(channelGroup: "family") { done($0) }
     }
-    docsSetUp("Channel Groups: add two channels to family") { done in
+    docsSetUp("Channel Groups: add two channels to family", retry: .nonIdempotent) { done in
       pubnub.add(channels: ["channelSwift", "otherChannel"], to: "family") { done($0) }
     }
     _ = docsEventually(
@@ -109,6 +111,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.list-channels
     // List the channels in a channel group
     pubnub.listChannels(for: "family") { result in
@@ -124,7 +127,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Channel Group", in: client.recorder)
+    docsAssertRecorded("Channel Group", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The channel-group `family` is made of the following channels:"),
       "list-channels did not print the group. Captured: \(DocsRedact.redact(text))"
@@ -142,7 +145,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("Channel Groups: remove channel group SwiftGroup") { done in
       pubnub.remove(channelGroup: "SwiftGroup") { done($0) }
     }
-    docsSetUp("Channel Groups: add two channels to SwiftGroup") { done in
+    docsSetUp("Channel Groups: add two channels to SwiftGroup", retry: .nonIdempotent) { done in
       pubnub.add(channels: ["channelSwift", "otherChannel"], to: "SwiftGroup") { done($0) }
     }
     _ = docsEventually(
@@ -153,6 +156,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-channels
     // Remove channels from a channel group
     pubnub.remove(
@@ -171,7 +175,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Channel Group", in: client.recorder)
+    docsAssertRecorded("Channel Group", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The channel-group `SwiftGroup` had the following channels removed:"),
       "remove-channels did not print the group. Captured: \(DocsRedact.redact(text))"
@@ -191,7 +195,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("Channel Groups: remove channel group SwiftGroup") { done in
       pubnub.remove(channelGroup: "SwiftGroup") { done($0) }
     }
-    docsSetUp("Channel Groups: add channelSwift to SwiftGroup") { done in
+    docsSetUp("Channel Groups: add channelSwift to SwiftGroup", retry: .nonIdempotent) { done in
       pubnub.add(channels: ["channelSwift"], to: "SwiftGroup") { done($0) }
     }
     _ = docsEventually(
@@ -202,6 +206,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.list-channel-groups
     // List all channel groups
     pubnub.listChannelGroups { result in
@@ -217,7 +222,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Channel Group", in: client.recorder)
+    docsAssertRecorded("Channel Group", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("List of all channel-groups: []"),
       "list-channel-groups did not print the observed empty list. Captured: \(DocsRedact.redact(text))"
@@ -237,7 +242,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("Channel Groups: remove channel group SwiftGroup") { done in
       pubnub.remove(channelGroup: "SwiftGroup") { done($0) }
     }
-    docsSetUp("Channel Groups: add channelSwift to SwiftGroup") { done in
+    docsSetUp("Channel Groups: add channelSwift to SwiftGroup", retry: .nonIdempotent) { done in
       pubnub.add(channels: ["channelSwift"], to: "SwiftGroup") { done($0) }
     }
     _ = docsEventually(
@@ -248,6 +253,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-channel-group
     // Remove a channel group
     pubnub.remove(channelGroup: "SwiftGroup") { result in
@@ -263,7 +269,7 @@ final class ChannelGroupsDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Channel Group", in: client.recorder)
+    docsAssertRecorded("Channel Group", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The channel-group that was removed: SwiftGroup"),
       "remove-channel-group did not print the group. Captured: \(DocsRedact.redact(text))"

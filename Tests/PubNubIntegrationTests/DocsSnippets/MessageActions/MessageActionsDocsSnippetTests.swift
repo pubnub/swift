@@ -43,11 +43,12 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_AddMessageAction_ReactionOnMessage_StoresReaction() throws {
@@ -69,9 +70,9 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     }
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Message Actions").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.add-message-action
     // Add a message action to already existing message published at a specific timetoken
     pubnub.addMessageAction(
@@ -94,7 +95,7 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "Action type reaction added", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Message Actions", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Message Actions", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("smiley_face"), "MessageActions: the sample printed no reaction. Captured: \(DocsRedact.redact(text))")
     let stored = docsSettled(
       "MessageActions: my_channel holds the reaction",
@@ -119,6 +120,7 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     let requests = client.recorder.records(named: "Message Actions").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-message-action
     // Publish a message, add an action to it, then remove that action
     pubnub.publish(channel: "my_channel", message: "Hello, PubNub!") { publishResult in
@@ -160,7 +162,7 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // The sample adds one action and then removes it, so both requests must have succeeded
-    docsAssertRecorded("Message Actions", in: client.recorder, count: requests + 2)
+    docsAssertRecorded("Message Actions", in: client.recorder, since: recorderMark, count: 2)
     XCTAssertTrue(text.contains("was removed from message"), "MessageActions: the removal printed no confirmation. Captured: \(DocsRedact.redact(text))")
     let remaining = docsSettled(
       "MessageActions: my_channel holds no smiley_face reaction after the removal",
@@ -187,10 +189,10 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
         channel: "my_channel", message: action.messageTimetoken, action: action.actionTimetoken
       ) { done($0.map { _ in () }) }
     }
-    let published = try XCTUnwrap(docsSetUp("MessageActions: publish to my_channel") { done in
+    let published = try XCTUnwrap(docsSetUp("MessageActions: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello actions") { done($0) }
     })
-    let added = try XCTUnwrap(docsSetUp("MessageActions: add a reaction to the message") { done in
+    let added = try XCTUnwrap(docsSetUp("MessageActions: add a reaction to the message", retry: .nonIdempotent) { done in
       pubnub.addMessageAction(channel: "my_channel", type: "reaction", value: "smiley_face", messageTimetoken: published) { done($0) }
     })
     createdAction = added
@@ -202,9 +204,9 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     XCTAssertNotNil(listed)
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Message Actions").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-message-actions
     // Fetch all message actions for a channel
     pubnub.fetchMessageActions(channel: "my_channel") { result in
@@ -222,7 +224,7 @@ final class MessageActionsDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The actions for the channel", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("Message Actions", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Message Actions", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("smiley_face"), "MessageActions: the reaction was not printed. Captured: \(DocsRedact.redact(text))")
   }
 }

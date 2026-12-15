@@ -45,11 +45,12 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .datasync)
+    let recorderMark = live.recorder.mark()
     let entities = docsSetUp("DataSync: the live copy of the sample's configuration lists course entities") { done in
       live.pubnub.dataSync.getEntities(className: "course", limit: 1) { done($0) }
     }
     XCTAssertNotNil(entities)
-    docsAssertRecorded("List DataSync Entities", in: live.recorder)
+    docsAssertRecorded("List DataSync Entities", in: live.recorder, since: recorderMark)
   }
 
   func test_GetEntities_CourseClass_PrintsPageOfEntities() throws {
@@ -68,6 +69,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-entities
     // Retrieve a page of entities of your own class
     pubnub.dataSync.getEntities(className: "course", limit: 20) { result in
@@ -89,7 +91,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
       text.contains("course-swift-basics"),
       "get-entities did not list course-swift-basics. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Entities", in: client.recorder)
+    docsAssertRecorded("List DataSync Entities", in: client.recorder, since: recorderMark)
   }
 
   func test_GetEntitiesFilterFast_PublishedCourses_PrintsMatchingEntities() throws {
@@ -112,6 +114,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-entities-filter-fast
     // Filter strongly consistent data, so a entity you just wrote is matched
     pubnub.dataSync.getEntities(
@@ -135,7 +138,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
       text.contains("course-swift-basics"),
       "get-entities-filter-fast did not list course-swift-basics. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Entities", in: client.recorder)
+    docsAssertRecorded("List DataSync Entities", in: client.recorder, since: recorderMark)
   }
 
   func test_GetEntitiesFilter_TitleLikeSwift_PrintsMatchingEntities() throws {
@@ -156,6 +159,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-entities-filter
     // Filter eventually consistent data with the full expression language
     pubnub.dataSync.getEntities(
@@ -179,7 +183,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
       text.contains("course-swift-basics"),
       "get-entities-filter did not list course-swift-basics. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Entities", in: client.recorder)
+    docsAssertRecorded("List DataSync Entities", in: client.recorder, since: recorderMark)
   }
 
   func test_GetEntitiesPagination_CourseClass_PrintsEachPage() throws {
@@ -198,6 +202,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
 
     // Act
     let pubnub = client.pubnub
+    let recorderMark = client.recorder.mark()
     // snippet.get-entities-pagination
     // Page through every entity, passing the cursor of each page into the next request
     func fetchEntities(cursor: String? = nil) {
@@ -231,7 +236,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
       text.contains("course-swift-basics"),
       "pagination did not list course-swift-basics. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("List DataSync Entities", in: client.recorder)
+    docsAssertRecorded("List DataSync Entities", in: client.recorder, since: recorderMark)
   }
 
   func test_GetEntity_StoredPayload_PrintsDecodedDetails() throws {
@@ -248,6 +253,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-entity
     // Retrieve a single entity by identifier, and decode its payload into your own type
     pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
@@ -297,7 +303,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
       text.contains("Its summary: not written yet"),
       "get-entity did not print the summary. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("Fetch DataSync Entity", in: client.recorder)
+    docsAssertRecorded("Fetch DataSync Entity", in: client.recorder, since: recorderMark)
   }
 
   func test_CreateEntity_CourseClass_CreatesEntity() throws {
@@ -311,6 +317,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.create-entity
     // Create an entity of your own class
     pubnub.dataSync.createEntity(
@@ -341,7 +348,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
       text.contains("The created entity:"),
       "create-entity did not print the entity. Captured: \(DocsRedact.redact(text))"
     )
-    docsAssertRecorded("Create DataSync Entity", in: client.recorder)
+    docsAssertRecorded("Create DataSync Entity", in: client.recorder, since: recorderMark)
     let created = docsEventually(
       "Create: course-swift-basics is readable with the sample's class and status",
       read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
@@ -359,6 +366,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     let stale = try XCTUnwrap(readCourse(arranger.pubnub, id: "course-swift-basics")).eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-entity
     // Get the entity first, so its eTag matches the latest version
     pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
@@ -390,7 +398,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: course-swift-basics holds the published course",
       read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
@@ -439,6 +447,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     let stale = try XCTUnwrap(readCourse(arranger.pubnub, id: "course-swift-basics")).eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.update-entity
     // Get the entity first, so its eTag matches the latest version
     pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
@@ -468,7 +477,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: course-swift-basics holds the patched course",
       read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
@@ -515,6 +524,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     let stale = try XCTUnwrap(readCourse(arranger.pubnub, id: "course-swift-basics")).eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.update-entity-multiple-operations
     // Get the entity first, so its eTag matches the latest version
     pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
@@ -547,7 +557,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: course-swift-basics holds every patched field",
       read: { done in arranger.pubnub.dataSync.getEntity(id: "course-swift-basics") { done($0) } },
@@ -598,6 +608,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     seedCourse(arranger.pubnub, id: "course-swift-basics", details: swiftBasics(lessonCount: 24, isPublished: false))
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-entity
     // Get the entity first, so its eTag matches the latest version
     pubnub.dataSync.getEntity(id: "course-swift-basics") { result in
@@ -621,7 +632,7 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let gone: Bool? = docsEventually(
       "DataSync: course-swift-basics is removed",
       read: { done in
@@ -645,7 +656,9 @@ final class DataSyncEntitiesDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove entity \(id)") { done in
       arranger.dataSync.removeEntity(id: id) { done($0.map { _ in () }) }
     }
-    docsSetUp("DataSync: create course \(id)") { done in
+    docsSetUp("DataSync: create course \(id)", retry: .create(recover: { done in
+      arranger.dataSync.getEntity(id: id) { done($0) }
+    })) { done in
       arranger.dataSync.createEntity(
         className: "course",
         classVersion: 1,

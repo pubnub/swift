@@ -42,11 +42,12 @@ final class GettingStartedDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_ConnectionStatus_Subscription_PrintsConnectedStatus() throws {

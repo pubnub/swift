@@ -42,11 +42,12 @@ final class MiscDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_EncryptData_SampleFunction_RoundTripsMessage() throws {
@@ -141,6 +142,7 @@ final class MiscDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.time
     // Retrieves the current server time
     pubnub.time { result in
@@ -156,7 +158,7 @@ final class MiscDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "Current server time: ", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Time", in: client.recorder)
+    docsAssertRecorded("Time", in: client.recorder, since: recorderMark)
     XCTAssertNotNil(
       text.range(of: "Current server time: [0-9]+", options: .regularExpression),
       "Misc: time did not print a timetoken. Captured: \(DocsRedact.redact(text))"

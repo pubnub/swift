@@ -6,7 +6,7 @@ let package = Package(
     name: "pubnub-quickstart",
     platforms: [.macOS(.v11)],
     dependencies: [
-        .package(url: "https://github.com/pubnub/swift.git", from: "11.2.1")
+        .package(url: "https://github.com/pubnub/swift.git", from: "11.2.2")
     ],
     targets: [
         .executableTarget(

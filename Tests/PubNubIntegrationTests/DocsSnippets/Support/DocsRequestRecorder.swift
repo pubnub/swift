@@ -55,6 +55,18 @@ final class DocsRequestRecorder: SessionStream {
     records.filter { $0.category == name || $0.service == name }
   }
 
+  /// The number of records so far. Take it directly before a sample's region and pass it to `docsAssertRecorded(since:)`.
+  func mark() -> Int {
+    lock.lock()
+    defer { lock.unlock() }
+    return storage.count
+  }
+
+  /// The records made after `mark` whose router category or service equals `name`, oldest first.
+  func records(named name: String, since mark: Int) -> [DocsRecordedRequest] {
+    records.dropFirst(mark).filter { $0.category == name || $0.service == name }
+  }
+
   /// A one-line summary of everything recorded, for failure messages.
   var summary: String {
     let all = records

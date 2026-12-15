@@ -43,11 +43,12 @@ final class PresenceDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_HereNow_SubscriberOnChannel_PrintsOccupancyAndOccupant() throws {
@@ -65,6 +66,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     )
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.here-now
     // Get presence information for a channel
     pubnub.hereNow(on: ["my_channel"]) { result in
@@ -90,7 +92,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Presence", in: client.recorder)
+    docsAssertRecorded("Presence", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The occupancy for `my_channel` is "),
       "here-now did not print the occupancy of my_channel. Captured: \(DocsRedact.redact(text))"
@@ -117,6 +119,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     )
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.here-now-2
     // Get presence information for a channel without UUIDs
     pubnub.hereNow(
@@ -137,7 +140,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Presence", in: client.recorder)
+    docsAssertRecorded("Presence", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The occupancy for `my_channel` is "),
       "here-now-2 did not print the occupancy. Captured: \(DocsRedact.redact(text))"
@@ -149,7 +152,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsSetUp("Channel Groups: add my-channel to my-channel-group") { done in
+    docsSetUp("Channel Groups: add my-channel to my-channel-group", retry: .nonIdempotent) { done in
       pubnub.add(channels: ["my-channel"], to: "my-channel-group") { done($0) }
     }
     docsCleanUpAfterTest("Channel Groups: remove channel group my-channel-group") { done in
@@ -166,6 +169,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     )
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.here-now-channel-groups
     // Get presence information for a channel group
     pubnub.hereNow(
@@ -184,7 +188,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Presence", in: client.recorder)
+    docsAssertRecorded("Presence", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("[\"my-channel\":"),
       "here-now-channel-groups did not print my-channel of the group. Captured: \(DocsRedact.redact(text))"
@@ -207,6 +211,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     )
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.where-now
     // Get the channels that a specific UUID is present on
     pubnub.whereNow(for: "my-unique-uuid") { result in
@@ -225,7 +230,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Presence", in: client.recorder)
+    docsAssertRecorded("Presence", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The list of channel identifiers for the UUID `my-unique-uuid`: [\"my-channel\"]"),
       "where-now did not print the channel of the user. Captured: \(DocsRedact.redact(text))"
@@ -240,6 +245,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-presence-state
     // Set the presence state for a channel and channel group
     pubnub.setPresence(
@@ -259,7 +265,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Presence", in: client.recorder)
+    docsAssertRecorded("Presence", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The presence State set as a `JSONCodable`"),
       "set-presence-state did not print the state it set. Captured: \(DocsRedact.redact(text))"
@@ -276,12 +282,13 @@ final class PresenceDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open, userId: "myUniqueUserId")
     let pubnub = client.pubnub
-    docsSetUp("Presence: set the state of myUniqueUserId on channelSwift") { done in
+    docsSetUp("Presence: set the state of myUniqueUserId on channelSwift", retry: .nonIdempotent) { done in
       pubnub.setPresence(state: ["new": "state"], on: ["channelSwift"], and: ["demo"]) { done($0) }
     }
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-presence-state
     // Get the presence state for a channel and channel group
     pubnub.getPresenceState(
@@ -301,7 +308,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Presence", in: client.recorder)
+    docsAssertRecorded("Presence", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The UUID `myUniqueUserId` has the following presence state"),
       "get-presence-state did not print the state. Captured: \(DocsRedact.redact(text))"
@@ -316,6 +323,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-presence-state-decode
     // Get the presence state for a channel and decode it into a Dictionary type
     pubnub.setPresence(
@@ -334,7 +342,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Presence", in: client.recorder)
+    docsAssertRecorded("Presence", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The String value for `New` is: Optional(\"state\")"),
       "get-presence-state-decode did not print the decoded value. Captured: \(DocsRedact.redact(text))"
@@ -348,6 +356,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-presence-state-decode-2
     // Declares the type to decode the state value into
     struct MyPresenceState: JSONCodable {
@@ -371,7 +380,7 @@ final class PresenceDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Presence", in: client.recorder)
+    docsAssertRecorded("Presence", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("MyPresenceState(new: \"state\")"),
       "get-presence-state-decode-2 did not print the decoded object. Captured: \(DocsRedact.redact(text))"

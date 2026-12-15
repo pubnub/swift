@@ -41,11 +41,12 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .datasync)
+    let recorderMark = live.recorder.mark()
     let listed = docsSetUp("DataSync: list with the live copy of the sample's configuration") { done in
       live.pubnub.dataSync.getMemberships(channelId: "general", limit: 1) { done($0) }
     }
     XCTAssertNotNil(listed)
-    docsAssertRecorded("Data Sync", in: live.recorder)
+    docsAssertRecorded("Data Sync", in: live.recorder, since: recorderMark)
   }
 
   func test_GetMemberships_SeededMembership_PrintsTheMembershipList() throws {
@@ -68,9 +69,9 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     )
     XCTAssertNotNil(listed)
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-memberships
     // Retrieve the memberships of a channel
     pubnub.dataSync.getMemberships(channelId: "general", limit: 20) { result in
@@ -85,7 +86,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
     XCTAssertTrue(text.contains("id: \"general-alice\""),
@@ -112,9 +113,9 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     )
     XCTAssertNotNil(listed)
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-user-memberships
     // Retrieve the channels a user belongs to
     pubnub.dataSync.getMemberships(userId: "alice", limit: 20) { result in
@@ -128,7 +129,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "belongs to", in: capture)
     let text = capture.stop()
     XCTAssertTrue(text.contains("belongs to: [\"general\"]"),
@@ -162,6 +163,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-memberships-filter-fast
     // Filter strongly consistent data, so a membership you just wrote is matched.
     // Membership payload fields are never indexed, so the role is stored in the built-in status field
@@ -180,7 +182,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The matching memberships", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -228,6 +230,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-memberships-filter
     // Filter eventually consistent data with the full expression language.
     // status is a built-in field, so it can hold the role and be matched with LIKE
@@ -246,7 +249,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The matching memberships", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -287,9 +290,9 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     )
     XCTAssertNotNil(listed)
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-memberships-pagination
     // Page through every membership, passing the cursor of each page into the next request
     func fetchMemberships(cursor: String? = nil) {
@@ -316,7 +319,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "A page of memberships", in: capture)
     let text = capture.stop()
     XCTAssertTrue(text.contains("id: \"general-alice\""),
@@ -338,6 +341,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.create-membership
     // Add a user to a channel as a moderator. The status holds the role
     pubnub.dataSync.createMembership(
@@ -358,7 +362,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The created membership", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -393,6 +397,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-membership
     // Retrieve a single membership by identifier, and decode its payload into your own type
     pubnub.dataSync.getMembership(id: "general-alice") { result in
@@ -420,7 +425,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "They muted the channel", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -461,6 +466,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     let stale = seeded.eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-membership
     // Get the membership first, so its eTag matches the latest version
     pubnub.dataSync.getMembership(id: "general-alice") { result in
@@ -488,7 +494,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: general-alice holds the member status",
       read: { done in arranger.pubnub.dataSync.getMembership(id: "general-alice") { done($0) } },
@@ -537,6 +543,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     let stale = seeded.eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.update-membership
     // Get the membership first, so its eTag matches the latest version
     pubnub.dataSync.getMembership(id: "general-alice") { result in
@@ -566,7 +573,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: general-alice holds the moderator status",
       read: { done in arranger.pubnub.dataSync.getMembership(id: "general-alice") { done($0) } },
@@ -610,6 +617,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     )
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-membership
     // Get the membership first, so its eTag matches the latest version
     pubnub.dataSync.getMembership(id: "general-alice") { result in
@@ -633,7 +641,7 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let gone: Bool? = docsEventually(
       "DataSync: general-alice is removed",
       read: { done in
@@ -656,7 +664,9 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove user \(id)") { done in
       pubnub.dataSync.removeUser(id: id) { done($0) }
     }
-    docsSetUp("DataSync: create user \(id)") { done in
+    docsSetUp("DataSync: create user \(id)", retry: .create(recover: { done in
+      pubnub.dataSync.getUser(id: id) { done($0) }
+    })) { done in
       pubnub.dataSync.createUser(classVersion: 1, id: id, status: "active", payload: payload) { done($0) }
     }
     let readable = docsEventually(
@@ -672,7 +682,9 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove channel \(id)") { done in
       pubnub.dataSync.removeChannel(id: id) { done($0) }
     }
-    docsSetUp("DataSync: create channel \(id)") { done in
+    docsSetUp("DataSync: create channel \(id)", retry: .create(recover: { done in
+      pubnub.dataSync.getChannel(id: id) { done($0) }
+    })) { done in
       pubnub.dataSync.createChannel(classVersion: 1, id: id, status: "active", payload: payload) { done($0) }
     }
     let readable = docsEventually(
@@ -696,7 +708,9 @@ final class DataSyncMembershipsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove membership \(id)") { done in
       pubnub.dataSync.removeMembership(id: id) { done($0) }
     }
-    docsSetUp("DataSync: create membership \(id)") { done in
+    docsSetUp("DataSync: create membership \(id)", retry: .create(recover: { done in
+      pubnub.dataSync.getMembership(id: id) { done($0) }
+    })) { done in
       pubnub.dataSync.createMembership(
         channelId: channelId,
         userId: userId,

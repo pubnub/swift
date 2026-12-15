@@ -30,7 +30,7 @@ final class SubscribeLegacyDocsSnippetTests: XCTestCase {
       docsCleanUpAfterTest("Subscribe: remove channel group \(group)") { done in
         pubnub.remove(channelGroup: group) { done($0) }
       }
-      docsSetUp("Subscribe: add my_channel to \(group)") { done in
+      docsSetUp("Subscribe: add my_channel to \(group)", retry: .nonIdempotent) { done in
         pubnub.add(channels: ["my_channel"], to: group) { done($0) }
       }
     }
@@ -55,11 +55,12 @@ final class SubscribeLegacyDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_Subscribe_OneChannel_SubscribesToChannel() throws {

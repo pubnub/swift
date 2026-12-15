@@ -26,7 +26,7 @@ final class DocsSnippetDocsCheckTests: XCTestCase {
     let docsRoot = URL(fileURLWithPath: docsPath, isDirectory: true)
     let strict = environment["DOCS_CHECK_STRICT"] == "1"
     guard FileManager.default.fileExists(atPath: docsRoot.path) else {
-      XCTFail("docs repo not found at \(docsRoot.path); set DOCS_REPO to a docs checkout")
+      XCTFail("docs repo not found at \(docsRoot.path); pass docs_repo: to the docs_snippets_docs_check lane")
       return
     }
     let coverage = try DocsManifest.loadCoverage()

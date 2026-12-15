@@ -42,11 +42,12 @@ final class PublishDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_Publish_TextMessage_StoresTextWithCustomMessageType() throws {
@@ -58,6 +59,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     }
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.publish
     // Publish a message to a channel
     pubnub.publish(
@@ -75,7 +77,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Publish", in: client.recorder)
+    docsAssertRecorded("Publish", in: client.recorder, since: recorderMark)
     let stored = storedMessages(on: "my-channel", in: pubnub, "Publish: my-channel holds the text message") { messages in
       messages.contains { $0.payload.codableValue.stringOptional == "Hello from PubNub Swift SDK" }
     }
@@ -92,6 +94,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     }
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.publish-dictionary
     /// Publish payload JSON equivalent to:
     ///
@@ -115,7 +118,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Publish", in: client.recorder)
+    docsAssertRecorded("Publish", in: client.recorder, since: recorderMark)
     let stored = storedMessages(on: "my_channel", in: pubnub, "Publish: my_channel holds the dictionary payload") { messages in
       messages.contains { ($0.payload.codableValue.dictionaryOptional?["greeting"] as? String) == "hello" }
     }
@@ -142,6 +145,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     }
 
     // snippet.end
+    let recorderMark = client.recorder.mark()
     // snippet.publish-custom-type
     /// Publish payload JSON equivalent to:
     ///
@@ -165,7 +169,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Publish", in: client.recorder)
+    docsAssertRecorded("Publish", in: client.recorder, since: recorderMark)
     let stored = storedMessages(on: "my_channel", in: pubnub, "Publish: my_channel holds the custom type payload") { messages in
       messages.contains { (try? $0.payload.decode(Message.self))?.greeting == "hello" }
     }
@@ -201,6 +205,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     }
 
     // snippet.end
+    let recorderMark = client.recorder.mark()
     // snippet.publish-mixed
     /// Publish payload JSON equivalent to:
     ///
@@ -227,7 +232,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Publish", in: client.recorder)
+    docsAssertRecorded("Publish", in: client.recorder, since: recorderMark)
     let stored = storedMessages(on: "my_channel", in: pubnub, "Publish: my_channel holds the nested payload") { messages in
       messages.contains { (try? $0.payload.decode(CustomMessage.self))?.greeting == "hello" }
     }
@@ -248,6 +253,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     }
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.publish-apns-message
     // Publish a message to a channel with APNS and FCM payloads
     let pushMessage = PubNubPushMessage(
@@ -283,7 +289,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Publish", in: client.recorder)
+    docsAssertRecorded("Publish", in: client.recorder, since: recorderMark)
     let stored = storedMessages(on: "my-channel", in: pubnub, "Publish: my-channel holds the push message") { messages in
       messages.contains { $0.payload.codableValue.dictionaryOptional?["pn_apns"] != nil }
     }
@@ -301,6 +307,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fire
     // Publish a message to PubNub Functions Event Handlers
     pubnub.fire(
@@ -320,7 +327,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     let text = capture.stop()
 
     // Assert
-    docsAssertRecorded("Fire", in: client.recorder)
+    docsAssertRecorded("Fire", in: client.recorder, since: recorderMark)
     XCTAssertNotNil(
       text.range(of: "Message Successfully Published at: [0-9]+", options: .regularExpression),
       "Publish: fire did not print a timetoken. Captured: \(DocsRedact.redact(text))"
@@ -344,6 +351,7 @@ final class PublishDocsSnippetTests: XCTestCase {
     // Act
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
+    let recorderMark = client.recorder.mark()
     // snippet.signal
     // Send a signal to a channel
     pubnub.signal(
@@ -362,7 +370,7 @@ final class PublishDocsSnippetTests: XCTestCase {
 
     // Assert
     wait(for: [signalled], timeout: 15)
-    docsAssertRecorded("Signal", in: client.recorder)
+    docsAssertRecorded("Signal", in: client.recorder, since: recorderMark)
     XCTAssertEqual(received?.payload.codableValue.stringOptional, "Hello from PubNub Swift SDK")
     XCTAssertEqual(received?.customMessageType, "text-message-signalled")
   }

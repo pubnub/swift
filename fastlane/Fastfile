@@ -101,6 +101,7 @@ lane :docs_snippets_docs_check do |options|
   UI.user_error!("docs_snippets_docs_check: DOCS_REPO is not set, pass docs_repo:<path> or set DOCS_REPO to a checkout of the docs repository") if docs_repo.empty?
 
   ENV['TEST_RUNNER_DOCS_REPO'] = File.expand_path(docs_repo)
+  ENV['TEST_RUNNER_DOCS_CHECK_STRICT'] = ENV['DOCS_CHECK_STRICT'] if ENV['DOCS_CHECK_STRICT']
   docs_snippets_scan(['DocsSnippetDocsCheckTests'])
 end
 
@@ -270,7 +271,8 @@ def docs_snippets_acquire_lock
   timeout_minutes = Integer(ENV.fetch('LIVE_LOCK_TIMEOUT_MIN', '45'), exception: false)
   UI.user_error!("docs-snippets: LIVE_LOCK_TIMEOUT_MIN must be a whole number of minutes") if timeout_minutes.nil? || timeout_minutes < 1
 
-  file = File.open(path, File::CREAT | File::RDWR)
+  file = File.open(path, File::CREAT | File::RDONLY, 0o666)
+  File.chmod(0o666, path) rescue nil
   started = Time.now
   next_report = 0
   loop do

@@ -73,6 +73,7 @@ extension XCTestCase {
     // Registered first, so it runs after every cleanup the test registers later (teardown blocks run newest first).
     addTeardownBlock {
       pubnub.removeAllListeners()
+      pubnub.removeAllStatusListeners()
       pubnub.unsubscribeAll()
       pubnub.disconnect()
     }

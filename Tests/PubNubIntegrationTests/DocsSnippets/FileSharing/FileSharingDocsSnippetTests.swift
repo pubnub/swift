@@ -44,11 +44,12 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_SendFile_LocalTextFile_UploadsFileWithContentLength() throws {
@@ -126,7 +127,7 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     let directory = try scratchDirectory()
     let picture = directory.appendingPathComponent("cat_picture.jpg")
     try Data("file contents".utf8).write(to: picture)
-    let sent = try XCTUnwrap(docsSetUp("FileSharing: upload cat_picture.jpg to my_channel") { done in
+    let sent = try XCTUnwrap(docsSetUp("FileSharing: upload cat_picture.jpg to my_channel", retry: .nonIdempotent) { done in
       pubnub.send(.file(url: picture), channel: "my_channel", remoteFilename: "cat_picture.jpg") { _ in
       } completion: { done($0) }
     })
@@ -282,7 +283,7 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     }
 
     // Upload the 5 MB payload, so there is a download large enough to cancel while it runs
-    let sent = try XCTUnwrap(docsSetUp("FileSharing: upload the 5 MB payload as large-example.bin") { done in
+    let sent = try XCTUnwrap(docsSetUp("FileSharing: upload the 5 MB payload as large-example.bin", retry: .nonIdempotent) { done in
       pubnub.send(.data(payload, contentType: "application/octet-stream"), channel: "my_channel", remoteFilename: "large-example.bin") { _ in
       } completion: { done($0) }
     })
@@ -378,9 +379,9 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     let client = try docsClient(.open)
     let pubnub = client.pubnub
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "File Management").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-file
     // Remove a File from a channel
     pubnub.remove(
@@ -398,7 +399,7 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("File Management", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("File Management", in: client.recorder, since: recorderMark)
     let removed = docsWaitForPrint(containing: "was removed from", in: capture)
     let text = capture.stop()
 
@@ -413,9 +414,9 @@ final class FileSharingDocsSnippetTests: XCTestCase {
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "Publish").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.publish-file-request
     // Assume this is a File that you want to publish to a channel
     let someFile = PubNubLocalFileBase(
@@ -445,7 +446,7 @@ final class FileSharingDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Publish", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("Publish", in: client.recorder, since: recorderMark)
     let published = docsWaitForPrint(containing: "File Successfully Published at", in: capture)
     let text = capture.stop()
 

@@ -43,11 +43,12 @@ final class AppContextDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_AllUserMetadata_SeededUser_ListsTheUserMetadata() throws {
@@ -57,7 +58,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("App Context: user metadata some-id") { done in
       pubnub.removeUserMetadata("some-id") { done($0) }
     }
-    docsSetUp("App Context: set user metadata some-id") { done in
+    docsSetUp("App Context: set user metadata some-id", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata("some-id") { done($0) }
+    })) { done in
       pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "some-id", name: "Some User")) { done($0) }
     }
     _ = docsSettled("App Context: the user list shows some-id", read: { done in
@@ -66,9 +69,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       page.users.contains { $0.metadataId == "some-id" }
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Get All Metadata by UUIDs").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.all-user-metadata
     // Retrieve all user metadata
     pubnub.allUserMetadata { result in
@@ -85,7 +88,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Get All Metadata by UUIDs", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Get All Metadata by UUIDs", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The user metadata objects:"),
       "App Context: no user list printed: \(DocsRedact.redact(text))"
@@ -103,7 +106,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("App Context: user metadata some-id") { done in
       pubnub.removeUserMetadata("some-id") { done($0) }
     }
-    docsSetUp("App Context: set user metadata some-id") { done in
+    docsSetUp("App Context: set user metadata some-id", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata("some-id") { done($0) }
+    })) { done in
       pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "some-id", name: "Some User")) { done($0) }
     }
     _ = docsSettled("App Context: fetch returns some-id", read: { done in
@@ -112,9 +117,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       metadata.metadataId == "some-id"
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Fetch Metadata for a UUID").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-user-metadata
     // Retrieve user metadata for a specific identifier
     pubnub.fetchUserMetadata("some-id") { result in
@@ -130,7 +135,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The metadata for", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Fetch Metadata for a UUID", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Fetch Metadata for a UUID", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The metadata for `some-id`:"),
       "App Context: fetch printed no metadata: \(DocsRedact.redact(text))"
@@ -145,9 +150,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       pubnub.removeUserMetadata("some-id") { done($0) }
     }
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Set Metadata for a UUID").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-user-metadata
     // Set user metadata for a specific identifier
     let userMetadataToSet = PubNubUserMetadataBase(
@@ -169,7 +174,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The metadata for", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Set Metadata for a UUID", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Set Metadata for a UUID", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The metadata for `some-id`:"),
       "App Context: set printed no metadata: \(DocsRedact.redact(text))"
@@ -188,7 +193,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("App Context: user metadata some-id") { done in
       pubnub.removeUserMetadata("some-id") { done($0) }
     }
-    docsSetUp("App Context: set user metadata some-id") { done in
+    docsSetUp("App Context: set user metadata some-id", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata("some-id") { done($0) }
+    })) { done in
       pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "some-id", name: "Some User")) { done($0) }
     }
     _ = docsSettled("App Context: fetch returns some-id", read: { done in
@@ -197,9 +204,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       metadata.metadataId == "some-id"
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Remove Metadata from a UUID").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-user-metadata
     // Remove user metadata for a specific identifier
     pubnub.removeUserMetadata("some-id") { result in
@@ -215,7 +222,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The metadata has been removed", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Remove Metadata from a UUID", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Remove Metadata from a UUID", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The metadata has been removed for the identifier `some-id`"),
       "App Context: remove printed no confirmation: \(DocsRedact.redact(text))"
@@ -241,7 +248,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("App Context: channel metadata some-channel-id") { done in
       pubnub.removeChannelMetadata("some-channel-id") { done($0) }
     }
-    docsSetUp("App Context: set channel metadata some-channel-id") { done in
+    docsSetUp("App Context: set channel metadata some-channel-id", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("some-channel-id") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "some-channel-id", name: "Channel Name")) { done($0) }
     }
     _ = docsSettled("App Context: the channel list shows some-channel-id", read: { done in
@@ -250,9 +259,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       page.channels.contains { $0.metadataId == "some-channel-id" }
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Get All Metadata for Channels").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.all-channel-metadata
     // Retrieve all channel metadata
     pubnub.allChannelMetadata { result in
@@ -269,7 +278,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Get All Metadata for Channels", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Get All Metadata for Channels", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The channel metadata objects"),
       "App Context: no channel list printed: \(DocsRedact.redact(text))"
@@ -287,7 +296,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("App Context: channel metadata some-channel-id") { done in
       pubnub.removeChannelMetadata("some-channel-id") { done($0) }
     }
-    docsSetUp("App Context: set channel metadata some-channel-id") { done in
+    docsSetUp("App Context: set channel metadata some-channel-id", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("some-channel-id") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "some-channel-id", name: "Channel Name")) { done($0) }
     }
     _ = docsSettled("App Context: fetch returns some-channel-id", read: { done in
@@ -296,9 +307,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       metadata.metadataId == "some-channel-id"
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Fetch Metadata for a Channel").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-channel-metadata
     // Retrieve channel metadata for a specific identifier
     pubnub.fetchChannelMetadata("some-channel-id") { result in
@@ -314,7 +325,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The metadata for", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Fetch Metadata for a Channel", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Fetch Metadata for a Channel", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The metadata for `some-channel-id`:"),
       "App Context: fetch printed no metadata: \(DocsRedact.redact(text))"
@@ -329,9 +340,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       pubnub.removeChannelMetadata("some-channel-id") { done($0) }
     }
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Set Metadata for a Channel").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-channel-metadata
     // Set channel metadata for a specific identifier
     let channelMetadataToSet = PubNubChannelMetadataBase(
@@ -352,7 +363,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The metadata for", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Set Metadata for a Channel", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Set Metadata for a Channel", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The metadata for `some-channel-id`:"),
       "App Context: set printed no metadata: \(DocsRedact.redact(text))"
@@ -372,9 +383,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       pubnub.removeChannelMetadata("yourChannelMetadataId") { done($0) }
     }
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Set Metadata for a Channel").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.update-existing-channel-metadata
     // Simulates a reference to already fetched channel metadata
     var existingChannelMetadata = PubNubChannelMetadataBase(
@@ -403,7 +414,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "Did successfully set channel metadata", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Set Metadata for a Channel", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Set Metadata for a Channel", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("Did successfully set channel metadata with yourChannelMetadataId"),
       "App Context: update printed no confirmation: \(DocsRedact.redact(text))"
@@ -422,7 +433,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("App Context: channel metadata some-channel-id") { done in
       pubnub.removeChannelMetadata("some-channel-id") { done($0) }
     }
-    docsSetUp("App Context: set channel metadata some-channel-id") { done in
+    docsSetUp("App Context: set channel metadata some-channel-id", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("some-channel-id") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "some-channel-id", name: "Channel Name")) { done($0) }
     }
     _ = docsSettled("App Context: fetch returns some-channel-id", read: { done in
@@ -431,9 +444,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       metadata.metadataId == "some-channel-id"
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Remove Metadata from a Channel").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-channel-metadata
     // Remove channel metadata for a specific identifier
     pubnub.removeChannelMetadata("some-channel-id") { result in
@@ -449,7 +462,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The metadata has been removed", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Remove Metadata from a Channel", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Remove Metadata from a Channel", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The metadata has been removed for the channel `some-channel-id`"),
       "App Context: remove printed no confirmation: \(DocsRedact.redact(text))"
@@ -484,13 +497,19 @@ final class AppContextDocsSnippetTests: XCTestCase {
         channels: [PubNubMembershipMetadataBase(userMetadataId: "some-user-id", channelMetadataId: "my_channel")]
       ) { done($0) }
     }
-    docsSetUp("App Context: set user metadata some-user-id") { done in
+    docsSetUp("App Context: set user metadata some-user-id", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata("some-user-id") { done($0) }
+    })) { done in
       pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "some-user-id")) { done($0) }
     }
-    docsSetUp("App Context: set channel metadata my_channel") { done in
+    docsSetUp("App Context: set channel metadata my_channel", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("my_channel") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "My Channel")) { done($0) }
     }
-    docsSetUp("App Context: set membership of some-user-id in my_channel") { done in
+    docsSetUp("App Context: set membership of some-user-id in my_channel", retry: .create(recover: { done in
+      pubnub.fetchMemberships(userId: "some-user-id") { done($0) }
+    })) { done in
       pubnub.setMemberships(
         userId: "some-user-id",
         channels: [PubNubMembershipMetadataBase(userMetadataId: "some-user-id", channelMetadataId: "my_channel")]
@@ -502,9 +521,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       page.memberships.contains { $0.channelMetadataId == "my_channel" }
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Fetch the Membership Metadata for a UUID").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-memberships
     // Retrieve channel memberships for a specific user identifier
     pubnub.fetchMemberships(userId: "some-user-id") { result in
@@ -521,7 +540,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Fetch the Membership Metadata for a UUID", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Fetch the Membership Metadata for a UUID", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The channel memberships for the userId:"),
       "App Context: fetch printed no membership list: \(DocsRedact.redact(text))"
@@ -554,16 +573,24 @@ final class AppContextDocsSnippetTests: XCTestCase {
         ]
       ) { done($0) }
     }
-    docsSetUp("App Context: set user metadata someUserId") { done in
+    docsSetUp("App Context: set user metadata someUserId", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata("someUserId") { done($0) }
+    })) { done in
       pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "someUserId")) { done($0) }
     }
-    docsSetUp("App Context: set channel metadata my_channel") { done in
+    docsSetUp("App Context: set channel metadata my_channel", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("my_channel") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "Zulu")) { done($0) }
     }
-    docsSetUp("App Context: set channel metadata my_channel_2") { done in
+    docsSetUp("App Context: set channel metadata my_channel_2", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("my_channel_2") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel_2", name: "Alpha")) { done($0) }
     }
-    docsSetUp("App Context: set memberships of someUserId") { done in
+    docsSetUp("App Context: set memberships of someUserId", retry: .create(recover: { done in
+      pubnub.fetchMemberships(userId: "someUserId") { done($0) }
+    })) { done in
       pubnub.setMemberships(
         userId: "someUserId",
         channels: [
@@ -581,6 +608,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     let before = client.recorder.records(named: "Fetch the Membership Metadata for a UUID").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-memberships-sort
     // Retrieve channel memberships for a specific user identifier and sort them by name
     pubnub.fetchMemberships(
@@ -600,7 +628,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Fetch the Membership Metadata for a UUID", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Fetch the Membership Metadata for a UUID", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("List of channel memberships:"),
       "App Context: sorted fetch printed no list: \(DocsRedact.redact(text))"
@@ -629,9 +657,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       ) { done($0) }
     }
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Set the Membership Metadata for a UUID").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-memberships
     let membershipToSet = PubNubMembershipMetadataBase(
       userMetadataId: "my_user",
@@ -656,7 +684,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Set the Membership Metadata for a UUID", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Set the Membership Metadata for a UUID", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The channel memberships for the userId:"),
       "App Context: set printed no membership list: \(DocsRedact.redact(text))"
@@ -684,13 +712,19 @@ final class AppContextDocsSnippetTests: XCTestCase {
         channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
       ) { done($0) }
     }
-    docsSetUp("App Context: set user metadata my_user") { done in
+    docsSetUp("App Context: set user metadata my_user", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata("my_user") { done($0) }
+    })) { done in
       pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "my_user")) { done($0) }
     }
-    docsSetUp("App Context: set channel metadata my_channel") { done in
+    docsSetUp("App Context: set channel metadata my_channel", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("my_channel") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "My Channel")) { done($0) }
     }
-    docsSetUp("App Context: set membership of my_user in my_channel") { done in
+    docsSetUp("App Context: set membership of my_user in my_channel", retry: .create(recover: { done in
+      pubnub.fetchMemberships(userId: "my_user") { done($0) }
+    })) { done in
       pubnub.setMemberships(
         userId: "my_user",
         channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
@@ -702,9 +736,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       page.memberships.contains { $0.channelMetadataId == "my_channel" }
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Set the Membership Metadata for a UUID").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-memberships
     let membershipToRemove = PubNubMembershipMetadataBase(
       userMetadataId: "my_user",
@@ -729,7 +763,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Set the Membership Metadata for a UUID", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Set the Membership Metadata for a UUID", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The channel memberships for the userId:"),
       "App Context: remove printed no membership list: \(DocsRedact.redact(text))"
@@ -757,13 +791,19 @@ final class AppContextDocsSnippetTests: XCTestCase {
         channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel_id")]
       ) { done($0) }
     }
-    docsSetUp("App Context: set user metadata my_user") { done in
+    docsSetUp("App Context: set user metadata my_user", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata("my_user") { done($0) }
+    })) { done in
       pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "my_user")) { done($0) }
     }
-    docsSetUp("App Context: set channel metadata my_channel_id") { done in
+    docsSetUp("App Context: set channel metadata my_channel_id", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("my_channel_id") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel_id", name: "My Channel")) { done($0) }
     }
-    docsSetUp("App Context: set membership of my_user in my_channel_id") { done in
+    docsSetUp("App Context: set membership of my_user in my_channel_id", retry: .create(recover: { done in
+      pubnub.fetchMemberships(userId: "my_user") { done($0) }
+    })) { done in
       pubnub.setMemberships(
         userId: "my_user",
         channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel_id")]
@@ -775,9 +815,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       page.memberships.contains { $0.userMetadataId == "my_user" }
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Fetch the Membership Metadata of a Channel").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-members
     // Retrieve members for a specific channel
     pubnub.fetchMembers(channel: "my_channel_id") { result in
@@ -794,7 +834,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Fetch the Membership Metadata of a Channel", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Fetch the Membership Metadata of a Channel", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The user members for the channel:"),
       "App Context: fetch printed no member list: \(DocsRedact.redact(text))"
@@ -822,9 +862,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       ) { done($0) }
     }
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Set the Membership Metadata of a Channel").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-members
     let userToSet = PubNubMembershipMetadataBase(
       userMetadataId: "my_user",
@@ -849,7 +889,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Set the Membership Metadata of a Channel", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Set the Membership Metadata of a Channel", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The user members for the channel:"),
       "App Context: set printed no member list: \(DocsRedact.redact(text))"
@@ -877,13 +917,19 @@ final class AppContextDocsSnippetTests: XCTestCase {
         channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
       ) { done($0) }
     }
-    docsSetUp("App Context: set user metadata my_user") { done in
+    docsSetUp("App Context: set user metadata my_user", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata("my_user") { done($0) }
+    })) { done in
       pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "my_user")) { done($0) }
     }
-    docsSetUp("App Context: set channel metadata my_channel") { done in
+    docsSetUp("App Context: set channel metadata my_channel", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata("my_channel") { done($0) }
+    })) { done in
       pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "My Channel")) { done($0) }
     }
-    docsSetUp("App Context: set member my_user of my_channel") { done in
+    docsSetUp("App Context: set member my_user of my_channel", retry: .create(recover: { done in
+      pubnub.fetchMembers(channel: "my_channel") { done($0) }
+    })) { done in
       pubnub.setMembers(
         channel: "my_channel",
         users: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
@@ -895,9 +941,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
       page.memberships.contains { $0.userMetadataId == "my_user" }
     })
     let capture = docsCaptureStdout()
-    let before = client.recorder.records(named: "Set the Membership Metadata of a Channel").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-members
     let memberToRemove = PubNubMembershipMetadataBase(
       userMetadataId: "my_user",
@@ -922,7 +968,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Assert
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Set the Membership Metadata of a Channel", in: client.recorder, count: before + 1)
+    docsAssertRecorded("Set the Membership Metadata of a Channel", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("The user members of the channel:"),
       "App Context: remove printed no member list: \(DocsRedact.redact(text))"

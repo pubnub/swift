@@ -42,11 +42,12 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .datasync)
+    let recorderMark = live.recorder.mark()
     let listed = docsSetUp("DataSync: list with the live copy of the sample's configuration") { done in
       live.pubnub.dataSync.getChannels(limit: 1) { done($0) }
     }
     XCTAssertNotNil(listed)
-    docsAssertRecorded("Data Sync", in: live.recorder)
+    docsAssertRecorded("Data Sync", in: live.recorder, since: recorderMark)
   }
 
   func test_GetChannels_SeededChannel_PrintsTheChannelList() throws {
@@ -59,9 +60,9 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
       payload: ChannelDetails(name: "General", topic: "Company-wide announcements", retentionDays: 30, type: "public")
     )
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-channels
     // Retrieve a page of channels
     pubnub.dataSync.getChannels(limit: 20) { result in
@@ -76,7 +77,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The next page used for pagination", in: capture)
     let text = capture.stop()
     XCTAssertTrue(text.contains("id: \"general\""),
@@ -106,6 +107,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-channels-filter-fast
     // Filter strongly consistent data, so a channel you just wrote is matched.
     // type is a built-in field, which the app sets to "public" or "private"
@@ -123,7 +125,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The matching channels", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -165,6 +167,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-channels-filter
     // Filter eventually consistent data with the full expression language.
     // name is the built-in property at /payload/name, so the channel name carries the subject
@@ -182,7 +185,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The matching channels", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -216,9 +219,9 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     )
     XCTAssertNotNil(listed)
     let capture = docsCaptureStdout()
-    let baseline = client.recorder.records(named: "Data Sync").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-channels-pagination
     // Page through every channel, passing the cursor of each page into the next request
     func fetchChannels(cursor: String? = nil) {
@@ -244,7 +247,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: baseline + 1)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "A page of channels", in: capture)
     let text = capture.stop()
     XCTAssertTrue(text.contains("id: \"general\""),
@@ -263,6 +266,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.create-channel
     // Create a public channel. The type is "public" or "private"
     pubnub.dataSync.createChannel(
@@ -286,7 +290,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "The created channel", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -323,6 +327,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     let capture = docsCaptureStdout()
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.get-channel
     // Retrieve a single channel by identifier, and decode its payload into your own type
     pubnub.dataSync.getChannel(id: "general") { result in
@@ -348,7 +353,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
     docsWaitForPrint(containing: "and its type is", in: capture)
     let text = capture.stop()
     XCTAssertTrue(
@@ -380,6 +385,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     let stale = seeded.eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.set-channel
     // Get the channel first, so its eTag matches the latest version
     pubnub.dataSync.getChannel(id: "general") { result in
@@ -412,7 +418,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: general holds the public details",
       read: { done in arranger.pubnub.dataSync.getChannel(id: "general") { done($0) } },
@@ -463,6 +469,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     let stale = seeded.eTag
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.update-channel
     // Get the channel first, so its eTag matches the latest version
     pubnub.dataSync.getChannel(id: "general") { result in
@@ -492,7 +499,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let stored = docsSettled(
       "DataSync: general holds the patched type",
       read: { done in arranger.pubnub.dataSync.getChannel(id: "general") { done($0) } },
@@ -538,6 +545,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     )
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.remove-channel
     // Get the channel first, so its eTag matches the latest version
     pubnub.dataSync.getChannel(id: "general") { result in
@@ -561,7 +569,7 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("Data Sync", in: client.recorder, count: 2)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark, count: 2)
     let gone: Bool? = docsEventually(
       "DataSync: general is removed",
       read: { done in
@@ -585,7 +593,9 @@ final class DataSyncChannelsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove channel \(id)") { done in
       pubnub.dataSync.removeChannel(id: id) { done($0) }
     }
-    docsSetUp("DataSync: create channel \(id)") { done in
+    docsSetUp("DataSync: create channel \(id)", retry: .create(recover: { done in
+      pubnub.dataSync.getChannel(id: id) { done($0) }
+    })) { done in
       pubnub.dataSync.createChannel(classVersion: 1, id: id, status: "active", payload: payload) { done($0) }
     }
     return docsEventually(

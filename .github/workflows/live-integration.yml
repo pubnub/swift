@@ -50,10 +50,12 @@ on:
 # One live run at a time for the whole workflow: the docs snippet tests use fixed resource names on shared keysets, so
 # the jobs of two runs must never interleave. This group never cancels in progress, because that would also cancel the
 # run of another pull request. A new push to a pull request cancels the older live runs of the same pull request
-# through cancel-superseded-live-runs.yml (a run that waits for this group cannot cancel itself). Runs that get no
-# live jobs (draft or fork pull requests) take one group per pull request, so they never wait for or replace a pending
-# live run. A new push cancels the older run of that group, so repeated pushes keep at most one such run per pull
-# request.
+# through cancel-superseded-live-runs.yml (a run that waits for this group cannot cancel itself). GitHub keeps only one
+# pending run per concurrency group: when a run is in progress and another is waiting, a third run that joins the group
+# replaces the waiting one, which is cancelled and not started again. Start it again with "Re-run all jobs" on that run,
+# or push to its pull request. Runs that get no live jobs (draft or fork pull requests) take one group per pull request,
+# so they never wait for or replace a pending live run. A new push cancels the older run of that group, so repeated
+# pushes keep at most one such run per pull request.
 concurrency:
   group: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.pull_request.head.repo.full_name != github.repository)) && format('swift-live-tests-no-live-{0}', github.ref) || 'swift-docs-snippets-live' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft || github.event.pull_request.head.repo.full_name != github.repository) }}
@@ -165,8 +167,9 @@ jobs:
           key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-spm-
-      # Secrets are set per step below, never on the job, so the build never sees them. The lane runs the janitor before
-      # the group's tests and again after them.
+      # Secrets are set only on the steps below, never on the job, so checkout, Ruby setup and the cache never see them.
+      # The test step builds and runs the pull request's code with them. The lane runs the janitor before the group's
+      # tests and again after them.
       - name: Docs samples (janitor on)
         env:
           PUBLISH_KEY: ${{ secrets.SDK_DOCS_OPEN_PUBLISH_KEY }}

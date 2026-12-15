@@ -45,11 +45,12 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_FetchMessageHistory_StoredMessage_PrintsPayload() throws {
@@ -59,16 +60,16 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("History: message history of my_channel") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello history") { done($0) }
     }
     settledMessages(on: "my_channel", in: pubnub, "History: my_channel holds the message") { messages in
       messages.contains { $0.payload.codableValue.stringOptional == "Hello history" }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-message-history
     // Retrieve messages from a channel
     pubnub.fetchMessageHistory(for: ["my_channel"]) { result in
@@ -93,7 +94,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "Message payload: ", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("Hello history"), "History: the sample printed no stored payload. Captured: \(DocsRedact.redact(text))")
   }
 
@@ -104,16 +105,16 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("History: message history of my_channel") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello history") { done($0) }
     }
     settledMessages(on: "my_channel", in: pubnub, "History: my_channel holds the message") { messages in
       messages.contains { $0.payload.codableValue.stringOptional == "Hello history" }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-message-history-end
     // Retrieve messages that are newer or equal to a specific timetoken
     pubnub.fetchMessageHistory(
@@ -141,7 +142,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "Message payload: ", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("Hello history"), "History: the message newer than end was not printed. Captured: \(DocsRedact.redact(text))")
   }
 
@@ -152,16 +153,16 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("History: message history of my_channel") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello history") { done($0) }
     }
     settledMessages(on: "my_channel", in: pubnub, "History: my_channel holds the message") { messages in
       messages.contains { $0.payload.codableValue.stringOptional == "Hello history" }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-message-history-start
     // Retrieve messages older than a specific timetoken (exclusive).
     // Exclusive means that the message associated with the `13406746780720711` timetoken will be excluded from the result.
@@ -187,7 +188,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     // snippet.end
 
     // Assert
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     let text = capture.stop()
 
     XCTAssertFalse(text.contains("Message payload: "), "History: a message newer than start was returned. Captured: \(DocsRedact.redact(text))")
@@ -200,16 +201,16 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("History: message history of channelSwift") { done in
       pubnub.deleteMessageHistory(from: "channelSwift") { done($0) }
     }
-    docsSetUp("History: publish to channelSwift") { done in
+    docsSetUp("History: publish to channelSwift", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "channelSwift", message: "Hello limit") { done($0) }
     }
     settledMessages(on: "channelSwift", in: pubnub, "History: channelSwift holds the message") { messages in
       messages.contains { $0.payload.codableValue.stringOptional == "Hello limit" }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-message-history-limit
     // Retrieve messages from multiple channels with a limit on the number of messages returned
     pubnub.fetchMessageHistory(
@@ -234,7 +235,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "Channel `channelSwift` has the following messages", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("Hello limit"), "History: channelSwift printed no stored message. Captured: \(DocsRedact.redact(text))")
   }
 
@@ -245,16 +246,16 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("History: message history of my_channel") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello meta") { done($0) }
     }
     settledMessages(on: "my_channel", in: pubnub, "History: my_channel holds the message") { messages in
       messages.contains { $0.payload.codableValue.stringOptional == "Hello meta" }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-message-history-include-meta
     // Retrieve messages from a channel with metadata
     pubnub.fetchMessageHistory(
@@ -284,7 +285,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "Metadata: ", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("Payload: Hello meta") || text.contains("Hello meta"), "History: the payload was not printed. Captured: \(DocsRedact.redact(text))")
   }
 
@@ -295,10 +296,10 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("History: message history of my_channel") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    let published = try XCTUnwrap(docsSetUp("History: publish to my_channel") { done in
+    let published = try XCTUnwrap(docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello actions") { done($0) }
     })
-    docsSetUp("History: add a reaction to the message") { done in
+    docsSetUp("History: add a reaction to the message", retry: .nonIdempotent) { done in
       pubnub.addMessageAction(
         channel: "my_channel", type: "reaction", value: "smiley_face", messageTimetoken: published
       ) { done($0) }
@@ -312,9 +313,9 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     )
 
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.fetch-message-history-include-actions
     // Retrieve messages from a channel with actions
     pubnub.fetchMessageHistory(
@@ -342,7 +343,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "Actions: ", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("smiley_face"), "History: the reaction was not printed. Captured: \(DocsRedact.redact(text))")
   }
 
@@ -356,16 +357,16 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsSetUp("History: clear my_channel before the test") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello history") { done($0) }
     }
     settledMessages(on: "my_channel", in: pubnub, "History: my_channel holds the message") { messages in
       messages.contains { $0.payload.codableValue.stringOptional == "Hello history" }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.delete-message-history
     // Delete all messages from a channel
     pubnub.deleteMessageHistory(
@@ -384,7 +385,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The message deletion was successful", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("The message deletion was successful"), "History: no deletion confirmation. Captured: \(DocsRedact.redact(text))")
     let remaining = docsEventually(
       "History: my_channel is empty after the deletion",
@@ -404,16 +405,16 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsSetUp("History: clear my_channel before the test") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello history") { done($0) }
     }
     settledMessages(on: "my_channel", in: pubnub, "History: my_channel holds the message") { messages in
       messages.contains { $0.payload.codableValue.stringOptional == "Hello history" }
     }
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.delete-specific-message-from-history
     // Delete a specific message from a channel
     pubnub.deleteMessageHistory(
@@ -434,7 +435,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The message deletion was successful", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("The message deletion was successful"), "History: no deletion confirmation. Captured: \(DocsRedact.redact(text))")
     let kept = settledMessages(on: "my_channel", in: pubnub, "History: the message outside the range is kept") { messages in
       messages.count == 1 && messages.contains { $0.payload.codableValue.stringOptional == "Hello history" }
@@ -452,7 +453,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsSetUp("History: clear my_channel before the test") { done in
       pubnub.deleteMessageHistory(from: "my_channel") { done($0) }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello count") { done($0) }
     }
     _ = docsSettled(
@@ -461,9 +462,9 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
       accept: { $0["my_channel"] == 1 }
     )
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.message-counts
     // Retrieve the message count for a channel
     pubnub.messageCounts(channels: ["my_channel"]) { result in
@@ -482,7 +483,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     docsWaitForPrint(containing: "The current message count for `my_channel` is 1", in: capture)
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("`my_channel` is 1"), "History: the count was not printed. Captured: \(DocsRedact.redact(text))")
   }
 
@@ -498,11 +499,11 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
         pubnub.deleteMessageHistory(from: channel) { done($0) }
       }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello count") { done($0) }
     }
     for index in 1...2 {
-      docsSetUp("History: publish \(index) to other_channel") { done in
+      docsSetUp("History: publish \(index) to other_channel", retry: .nonIdempotent) { done in
         pubnub.publish(channel: "other_channel", message: "Hello count \(index)") { done($0) }
       }
     }
@@ -512,9 +513,9 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
       accept: { $0["my_channel"] == 1 && $0["other_channel"] == 2 && $0["their_channel"] == 0 }
     )
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.message-counts-multiple-channels
     // Retrieve the message count for multiple channels
     pubnub.messageCounts(
@@ -538,7 +539,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     }
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("`my_channel` is 1"), "History: my_channel count not printed. Captured: \(DocsRedact.redact(text))")
     XCTAssertTrue(text.contains("`other_channel` is 2"), "History: other_channel count not printed. Captured: \(DocsRedact.redact(text))")
     XCTAssertTrue(text.contains("`their_channel` is 0"), "History: their_channel count not printed. Captured: \(DocsRedact.redact(text))")
@@ -556,11 +557,11 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
         pubnub.deleteMessageHistory(from: channel) { done($0) }
       }
     }
-    docsSetUp("History: publish to my_channel") { done in
+    docsSetUp("History: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "Hello count") { done($0) }
     }
     for index in 1...2 {
-      docsSetUp("History: publish \(index) to other_channel") { done in
+      docsSetUp("History: publish \(index) to other_channel", retry: .nonIdempotent) { done in
         pubnub.publish(channel: "other_channel", message: "Hello count \(index)") { done($0) }
       }
     }
@@ -572,9 +573,9 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
       accept: { $0["my_channel"] == 1 && $0["other_channel"] == 2 && $0["their_channel"] == 0 }
     )
     let capture = docsCaptureStdout()
-    let requests = client.recorder.records(named: "History").count
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.message-counts-multiple-channels-different-timetokens
     // Retrieve the message count for multiple channels with different timetokens
     pubnub.messageCounts(
@@ -601,7 +602,7 @@ final class MessagePersistenceDocsSnippetTests: XCTestCase {
     }
     let text = capture.stop()
 
-    docsAssertRecorded("History", in: client.recorder, count: requests + 1)
+    docsAssertRecorded("History", in: client.recorder, since: recorderMark)
     XCTAssertTrue(text.contains("`my_channel` is 1"), "History: my_channel count not printed. Captured: \(DocsRedact.redact(text))")
     XCTAssertTrue(text.contains("`other_channel` is 2"), "History: other_channel count not printed. Captured: \(DocsRedact.redact(text))")
     XCTAssertTrue(text.contains("`their_channel` is 0"), "History: their_channel count not printed. Captured: \(DocsRedact.redact(text))")

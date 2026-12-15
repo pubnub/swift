@@ -47,11 +47,12 @@ final class ConfigurationDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     XCTAssertEqual(pubnub.configuration.heartbeatInterval, 100)
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_CryptoModuleAesCbc_EncryptedLiveCopy_ReadsBackDecryptedMessage() throws {
@@ -147,11 +148,12 @@ final class ConfigurationDocsSnippetTests: XCTestCase {
       AutomaticRetry(policy: .linear(delay: 4), excluded: [.messageSend])
     )
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy with the automatic retry configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_ConfigPublishKeyNil_NilPublishKey_ReportsNoPublishKey() throws {
@@ -172,11 +174,12 @@ final class ConfigurationDocsSnippetTests: XCTestCase {
     XCTAssertNil(pubnub.configuration.publishKey)
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     let live = try docsLiveCopy(of: config, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the configuration without a publish key") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_FilterExpression_SetExpression_ReportsFilterExpression() throws {
@@ -217,11 +220,12 @@ final class ConfigurationDocsSnippetTests: XCTestCase {
   /// Publishes `text` through the encrypting `live` client, then reads the channel's history until the message shows.
   /// Returns the stored message as the history decrypts it. The caller asserts its text.
   private func publishAndReadBack(_ text: String, through live: DocsClient, on channel: String) -> PubNubMessage? {
-    let published = docsSetUp("Publish: encrypted message on \(channel)") { done in
+    let recorderMark = live.recorder.mark()
+    let published = docsSetUp("Publish: encrypted message on \(channel)", retry: .nonIdempotent) { done in
       live.pubnub.publish(channel: channel, message: text) { done($0) }
     }
     XCTAssertNotNil(published)
-    docsAssertRecorded("Publish", in: live.recorder)
+    docsAssertRecorded("Publish", in: live.recorder, since: recorderMark)
 
     let history = docsEventually(
       "Configuration: \(channel) holds the decrypted message",

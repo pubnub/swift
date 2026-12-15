@@ -43,11 +43,12 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .pam)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   func test_ParseTokenDataSync_GrantedEntity_PrintsTheEntityPermissions() throws {
@@ -169,10 +170,11 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
       grantedToken,
       "Access Manager: set(token:) did not store the granted token"
     )
+    let recorderMark = client.recorder.mark()
     let listed = docsSetUp("Access Manager: DataSync users with the granted token") { done in
       pubnub.dataSync.getUsers(limit: 1) { done($0) }
     }
     XCTAssertNotNil(listed)
-    docsAssertRecorded("Data Sync", in: client.recorder)
+    docsAssertRecorded("Data Sync", in: client.recorder, since: recorderMark)
   }
 }

@@ -34,7 +34,7 @@ final class ListenersLegacyDocsSnippetTests: XCTestCase {
       docsCleanUpAfterTest("Subscribe: remove channel group \(group)") { done in
         pubnub.remove(channelGroup: group) { done($0) }
       }
-      docsSetUp("Subscribe: add my_channel to \(group)") { done in
+      docsSetUp("Subscribe: add my_channel to \(group)", retry: .nonIdempotent) { done in
         pubnub.add(channels: ["my_channel"], to: group) { done($0) }
       }
     }
@@ -59,11 +59,12 @@ final class ListenersLegacyDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "demo")
     XCTAssertEqual(pubnub.configuration.userId, "myUniqueUserId")
     let live = try docsLiveCopy(of: pubnub.configuration, role: .open)
+    let recorderMark = live.recorder.mark()
     let timetoken = docsSetUp("Time: the live copy of the sample's configuration") { done in
       live.pubnub.time { done($0) }
     }
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Time", in: live.recorder)
+    docsAssertRecorded("Time", in: live.recorder, since: recorderMark)
   }
 
   // The batch sample is one switch over every event type, so the method exceeds the complexity limit.
@@ -233,7 +234,7 @@ final class ListenersLegacyDocsSnippetTests: XCTestCase {
     pubnub.subscribe(to: ["my_channel"])
     wait(for: [connected], timeout: 15)
     docsWaitForPrint(containing: "Status Received:", in: capture)
-    docsSetUp("Listeners: publish to my_channel") { done in
+    docsSetUp("Listeners: publish to my_channel", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "docs-snippets-listener") { done($0) }
     }
     docsWaitForPrint(containing: "Sent by: docs-snippets-user.", in: capture)
@@ -286,7 +287,7 @@ final class ListenersLegacyDocsSnippetTests: XCTestCase {
     pubnub.add(listener)
     pubnub.subscribe(to: ["my_channel"])
     wait(for: [connected], timeout: 15)
-    docsSetUp("Listeners: publish to my_channel for the replaced handler") { done in
+    docsSetUp("Listeners: publish to my_channel for the replaced handler", retry: .nonIdempotent) { done in
       pubnub.publish(channel: "my_channel", message: "docs-snippets-handler") { done($0) }
     }
 

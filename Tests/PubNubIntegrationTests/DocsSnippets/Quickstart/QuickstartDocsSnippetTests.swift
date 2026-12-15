@@ -27,7 +27,8 @@ final class QuickstartDocsSnippetTests: XCTestCase {
     }
 
     // Act
-    let timetoken = docsSetUp("Publish: the live copy of the quickstart configuration") { done in
+    let recorderMark = live.recorder.mark()
+    let timetoken = docsSetUp("Publish: the live copy of the quickstart configuration", retry: .nonIdempotent) { done in
       live.pubnub.publish(channel: "quickstart-channel", message: "Hello, PubNub!") { done($0) }
     }
 
@@ -36,7 +37,7 @@ final class QuickstartDocsSnippetTests: XCTestCase {
     XCTAssertEqual(pubnub.configuration.subscribeKey, "YOUR_SUBSCRIBE_KEY")
     XCTAssertEqual(pubnub.configuration.userId, "YOUR_USER_ID")
     XCTAssertNotNil(timetoken)
-    docsAssertRecorded("Publish", in: live.recorder)
+    docsAssertRecorded("Publish", in: live.recorder, since: recorderMark)
   }
 
   func test_QuickstartPublishAndQuickstartSubscribe_ConnectedSubscriber_PrintsReceivedMessage() throws {
@@ -50,6 +51,7 @@ final class QuickstartDocsSnippetTests: XCTestCase {
     let connected = docsExpectConnected(pubnub, channels: ["quickstart-channel"])
 
     // Act
+    let recorderMark = client.recorder.mark()
     // snippet.quickstart-publish
     func publishMessage() {
         pubnub.publish(channel: "quickstart-channel", message: ["text": "Hello, PubNub!"]) { result in
@@ -81,7 +83,7 @@ final class QuickstartDocsSnippetTests: XCTestCase {
     wait(for: [connected], timeout: 15)
     docsWaitForPrint(containing: "Message received: Hello, PubNub!", in: capture)
     let text = capture.stop()
-    docsAssertRecorded("Publish", in: client.recorder)
+    docsAssertRecorded("Publish", in: client.recorder, since: recorderMark)
     XCTAssertTrue(
       text.contains("Message received: Hello, PubNub!"),
       "Quickstart: the subscriber did not print the published message. Captured: \(DocsRedact.redact(text))"

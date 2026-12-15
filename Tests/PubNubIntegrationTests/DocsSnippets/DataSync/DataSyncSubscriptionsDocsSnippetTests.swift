@@ -193,7 +193,9 @@ final class DataSyncSubscriptionsDocsSnippetTests: XCTestCase {
     docsCleanUpAfterTest("DataSync: remove entity \(id)") { done in
       arranger.dataSync.removeEntity(id: id) { done($0.map { _ in () }) }
     }
-    docsSetUp("DataSync: create course \(id)") { done in
+    docsSetUp("DataSync: create course \(id)", retry: .create(recover: { done in
+      arranger.dataSync.getEntity(id: id) { done($0) }
+    })) { done in
       arranger.dataSync.createEntity(
         className: "course",
         classVersion: 1,

@@ -35,14 +35,40 @@ enum DocsRetry {
   }
 }
 
+/// How `docsSetUp` repeats a failed attempt. The policy depends on whether repeating the call can run it twice.
+enum DocsSetUpRetry<Value> {
+  /// Retries 5xx, 429, timeouts and lost connections. For reads and deletes, which repeat safely.
+  case transient
+  /// Retries like `.transient`. On attempt 2 or later, a 409 conflict means an earlier attempt already created the
+  /// object, so `recover` reads it back and that read is the setup's result.
+  case create(recover: (@escaping (Result<Value, Error>) -> Void) -> Void)
+  /// Retries only 429, which the server answers before it runs the request. Any other failure fails the setup at once,
+  /// so a publish, a send or a create never runs twice.
+  case nonIdempotent
+
+  /// Whether this policy repeats the call after `error`.
+  func retries(after error: Error) -> Bool {
+    switch self {
+    case .transient, .create:
+      return DocsRetry.isTransient(error)
+    case .nonIdempotent:
+      return error.pubNubError?.reason == .tooManyRequests
+    }
+  }
+}
+
 extension XCTestCase {
-  /// Runs a setup operation, retrying transient failures up to `attempts` times. Fails the test on any other error.
+  /// Runs a setup operation, repeating failed attempts up to `attempts` times as `retry` allows. Fails the test otherwise.
   /// Only for arrange and cleanup code outside the markers.
+  ///
+  /// `timeout` is per attempt and must be above the SDK request timeout (60 s for `URLSessionConfiguration.default`),
+  /// so a slow answer from the SDK arrives before the wait gives up and a retry starts.
   @discardableResult
   func docsSetUp<T>(
     _ label: String,
     attempts: Int = 4,
-    timeout: TimeInterval = 15,
+    timeout: TimeInterval = 70,
+    retry: DocsSetUpRetry<T> = .transient,
     file: StaticString = #filePath,
     line: UInt = #line,
     operation: @escaping (@escaping (Result<T, Error>) -> Void) -> Void
@@ -56,13 +82,24 @@ extension XCTestCase {
         done.fulfill()
       }
       guard XCTWaiter().wait(for: [done], timeout: timeout) == .completed, let outcome else {
+        if case .nonIdempotent = retry {
+          // No answer does not mean the call did not run, so it is not repeated.
+          XCTFail("\(label) got no answer within \(timeout)s, and it is not repeated", file: file, line: line)
+          return nil
+        }
         lastError = URLError(.timedOut)
         continue
       }
       switch outcome {
       case let .success(value):
         return value
-      case let .failure(error) where DocsRetry.isTransient(error) && attempt < attempts:
+      case let .failure(error) where attempt > 1 && isConflict(error):
+        guard case let .create(recover) = retry else {
+          XCTFail("\(label) failed: \(DocsRedact.redact(String(describing: error)))", file: file, line: line)
+          return nil
+        }
+        return docsReadBackAfterConflict(label, recover: recover, timeout: timeout, file: file, line: line)
+      case let .failure(error) where retry.retries(after: error) && attempt < attempts:
         let redacted = DocsRedact.redact(String(describing: error))
         print("docs-snippets: \(label) attempt \(attempt) failed transiently, retrying: \(redacted)")
         lastError = error
@@ -75,6 +112,42 @@ extension XCTestCase {
     let lastRedacted = DocsRedact.redact(String(describing: lastError))
     XCTFail("\(label) failed after \(attempts) attempts: \(lastRedacted)", file: file, line: line)
     return nil
+  }
+
+  private func isConflict(_ error: Error) -> Bool {
+    error.pubNubError?.reason == .conflict
+  }
+
+  /// Reads the object back after a 409 on a retried create. The read's value stands for the create's result.
+  private func docsReadBackAfterConflict<T>(
+    _ label: String,
+    recover: (@escaping (Result<T, Error>) -> Void) -> Void,
+    timeout: TimeInterval,
+    file: StaticString,
+    line: UInt
+  ) -> T? {
+    var outcome: Result<T, Error>?
+    let done = XCTestExpectation(description: "\(label), read back after a conflict")
+    recover { result in
+      outcome = result
+      done.fulfill()
+    }
+    guard XCTWaiter().wait(for: [done], timeout: timeout) == .completed, let outcome else {
+      XCTFail("\(label): the read back after a 409 conflict got no answer within \(timeout)s", file: file, line: line)
+      return nil
+    }
+    switch outcome {
+    case let .success(value):
+      print("docs-snippets: \(label) already existed after an earlier attempt, read back")
+      return value
+    case let .failure(error):
+      XCTFail(
+        "\(label): the read back after a 409 conflict failed: \(DocsRedact.redact(String(describing: error)))",
+        file: file,
+        line: line
+      )
+      return nil
+    }
   }
 
   /// Registers a cleanup that runs when the test ends, whatever the outcome, newest first and before clients stop.

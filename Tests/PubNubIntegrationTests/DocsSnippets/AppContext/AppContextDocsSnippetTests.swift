@@ -55,14 +55,8 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata some-id") { done in
-      pubnub.removeUserMetadata("some-id") { done($0) }
-    }
-    docsSetUp("App Context: set user metadata some-id", retry: .create(recover: { done in
-      pubnub.fetchUserMetadata("some-id") { done($0) }
-    })) { done in
-      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "some-id", name: "Some User")) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "some-id")
+    seedUserMetadata(pubnub, id: "some-id", name: "Some User")
     _ = docsSettled("App Context: the user list shows some-id", read: { done in
       pubnub.allUserMetadata { done($0) }
     }, accept: { page in
@@ -103,14 +97,8 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata some-id") { done in
-      pubnub.removeUserMetadata("some-id") { done($0) }
-    }
-    docsSetUp("App Context: set user metadata some-id", retry: .create(recover: { done in
-      pubnub.fetchUserMetadata("some-id") { done($0) }
-    })) { done in
-      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "some-id", name: "Some User")) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "some-id")
+    seedUserMetadata(pubnub, id: "some-id", name: "Some User")
     _ = docsSettled("App Context: fetch returns some-id", read: { done in
       pubnub.fetchUserMetadata("some-id") { done($0) }
     }, accept: { metadata in
@@ -146,9 +134,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata some-id") { done in
-      pubnub.removeUserMetadata("some-id") { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "some-id")
     let capture = docsCaptureStdout()
 
     // Act
@@ -190,14 +176,8 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata some-id") { done in
-      pubnub.removeUserMetadata("some-id") { done($0) }
-    }
-    docsSetUp("App Context: set user metadata some-id", retry: .create(recover: { done in
-      pubnub.fetchUserMetadata("some-id") { done($0) }
-    })) { done in
-      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "some-id", name: "Some User")) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "some-id")
+    seedUserMetadata(pubnub, id: "some-id", name: "Some User")
     _ = docsSettled("App Context: fetch returns some-id", read: { done in
       pubnub.fetchUserMetadata("some-id") { done($0) }
     }, accept: { metadata in
@@ -245,14 +225,8 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: channel metadata some-channel-id") { done in
-      pubnub.removeChannelMetadata("some-channel-id") { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata some-channel-id", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("some-channel-id") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "some-channel-id", name: "Channel Name")) { done($0) }
-    }
+    cleanUpChannelMetadata(pubnub, id: "some-channel-id")
+    seedChannelMetadata(pubnub, id: "some-channel-id", name: "Channel Name")
     _ = docsSettled("App Context: the channel list shows some-channel-id", read: { done in
       pubnub.allChannelMetadata { done($0) }
     }, accept: { page in
@@ -293,14 +267,8 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: channel metadata some-channel-id") { done in
-      pubnub.removeChannelMetadata("some-channel-id") { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata some-channel-id", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("some-channel-id") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "some-channel-id", name: "Channel Name")) { done($0) }
-    }
+    cleanUpChannelMetadata(pubnub, id: "some-channel-id")
+    seedChannelMetadata(pubnub, id: "some-channel-id", name: "Channel Name")
     _ = docsSettled("App Context: fetch returns some-channel-id", read: { done in
       pubnub.fetchChannelMetadata("some-channel-id") { done($0) }
     }, accept: { metadata in
@@ -336,9 +304,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: channel metadata some-channel-id") { done in
-      pubnub.removeChannelMetadata("some-channel-id") { done($0) }
-    }
+    cleanUpChannelMetadata(pubnub, id: "some-channel-id")
     let capture = docsCaptureStdout()
 
     // Act
@@ -379,9 +345,7 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: channel metadata yourChannelMetadataId") { done in
-      pubnub.removeChannelMetadata("yourChannelMetadataId") { done($0) }
-    }
+    cleanUpChannelMetadata(pubnub, id: "yourChannelMetadataId")
     let capture = docsCaptureStdout()
 
     // Act
@@ -430,14 +394,8 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: channel metadata some-channel-id") { done in
-      pubnub.removeChannelMetadata("some-channel-id") { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata some-channel-id", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("some-channel-id") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "some-channel-id", name: "Channel Name")) { done($0) }
-    }
+    cleanUpChannelMetadata(pubnub, id: "some-channel-id")
+    seedChannelMetadata(pubnub, id: "some-channel-id", name: "Channel Name")
     _ = docsSettled("App Context: fetch returns some-channel-id", read: { done in
       pubnub.fetchChannelMetadata("some-channel-id") { done($0) }
     }, accept: { metadata in
@@ -485,36 +443,12 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata some-user-id") { done in
-      pubnub.removeUserMetadata("some-user-id") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: channel metadata my_channel") { done in
-      pubnub.removeChannelMetadata("my_channel") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: membership of some-user-id in my_channel") { done in
-      pubnub.removeMemberships(
-        userId: "some-user-id",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "some-user-id", channelMetadataId: "my_channel")]
-      ) { done($0) }
-    }
-    docsSetUp("App Context: set user metadata some-user-id", retry: .create(recover: { done in
-      pubnub.fetchUserMetadata("some-user-id") { done($0) }
-    })) { done in
-      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "some-user-id")) { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata my_channel", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("my_channel") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "My Channel")) { done($0) }
-    }
-    docsSetUp("App Context: set membership of some-user-id in my_channel", retry: .create(recover: { done in
-      pubnub.fetchMemberships(userId: "some-user-id") { done($0) }
-    })) { done in
-      pubnub.setMemberships(
-        userId: "some-user-id",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "some-user-id", channelMetadataId: "my_channel")]
-      ) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "some-user-id")
+    cleanUpChannelMetadata(pubnub, id: "my_channel")
+    cleanUpMemberships(pubnub, userId: "some-user-id", channelIds: ["my_channel"])
+    seedUserMetadata(pubnub, id: "some-user-id")
+    seedChannelMetadata(pubnub, id: "my_channel", name: "My Channel")
+    seedMemberships(pubnub, userId: "some-user-id", channelIds: ["my_channel"])
     _ = docsSettled("App Context: the membership list shows my_channel", read: { done in
       pubnub.fetchMemberships(userId: "some-user-id") { done($0) }
     }, accept: { page in
@@ -555,50 +489,14 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata someUserId") { done in
-      pubnub.removeUserMetadata("someUserId") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: channel metadata my_channel") { done in
-      pubnub.removeChannelMetadata("my_channel") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: channel metadata my_channel_2") { done in
-      pubnub.removeChannelMetadata("my_channel_2") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: memberships of someUserId") { done in
-      pubnub.removeMemberships(
-        userId: "someUserId",
-        channels: [
-          PubNubMembershipMetadataBase(userMetadataId: "someUserId", channelMetadataId: "my_channel"),
-          PubNubMembershipMetadataBase(userMetadataId: "someUserId", channelMetadataId: "my_channel_2")
-        ]
-      ) { done($0) }
-    }
-    docsSetUp("App Context: set user metadata someUserId", retry: .create(recover: { done in
-      pubnub.fetchUserMetadata("someUserId") { done($0) }
-    })) { done in
-      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "someUserId")) { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata my_channel", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("my_channel") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "Zulu")) { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata my_channel_2", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("my_channel_2") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel_2", name: "Alpha")) { done($0) }
-    }
-    docsSetUp("App Context: set memberships of someUserId", retry: .create(recover: { done in
-      pubnub.fetchMemberships(userId: "someUserId") { done($0) }
-    })) { done in
-      pubnub.setMemberships(
-        userId: "someUserId",
-        channels: [
-          PubNubMembershipMetadataBase(userMetadataId: "someUserId", channelMetadataId: "my_channel"),
-          PubNubMembershipMetadataBase(userMetadataId: "someUserId", channelMetadataId: "my_channel_2")
-        ]
-      ) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "someUserId")
+    cleanUpChannelMetadata(pubnub, id: "my_channel")
+    cleanUpChannelMetadata(pubnub, id: "my_channel_2")
+    cleanUpMemberships(pubnub, userId: "someUserId", channelIds: ["my_channel", "my_channel_2"])
+    seedUserMetadata(pubnub, id: "someUserId")
+    seedChannelMetadata(pubnub, id: "my_channel", name: "Zulu")
+    seedChannelMetadata(pubnub, id: "my_channel_2", name: "Alpha")
+    seedMemberships(pubnub, userId: "someUserId", channelIds: ["my_channel", "my_channel_2"])
     _ = docsSettled("App Context: the sorted memberships list both channels", read: { done in
       pubnub.fetchMemberships(userId: "someUserId", sort: [.init(property: .object(.name))]) { done($0) }
     }, accept: { page in
@@ -644,18 +542,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata my_user") { done in
-      pubnub.removeUserMetadata("my_user") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: channel metadata my_channel") { done in
-      pubnub.removeChannelMetadata("my_channel") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: membership of my_user in my_channel") { done in
-      pubnub.removeMemberships(
-        userId: "my_user",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
-      ) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "my_user")
+    cleanUpChannelMetadata(pubnub, id: "my_channel")
+    cleanUpMemberships(pubnub, userId: "my_user", channelIds: ["my_channel"])
     let capture = docsCaptureStdout()
 
     // Act
@@ -700,36 +589,12 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata my_user") { done in
-      pubnub.removeUserMetadata("my_user") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: channel metadata my_channel") { done in
-      pubnub.removeChannelMetadata("my_channel") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: membership of my_user in my_channel") { done in
-      pubnub.removeMemberships(
-        userId: "my_user",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
-      ) { done($0) }
-    }
-    docsSetUp("App Context: set user metadata my_user", retry: .create(recover: { done in
-      pubnub.fetchUserMetadata("my_user") { done($0) }
-    })) { done in
-      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "my_user")) { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata my_channel", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("my_channel") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "My Channel")) { done($0) }
-    }
-    docsSetUp("App Context: set membership of my_user in my_channel", retry: .create(recover: { done in
-      pubnub.fetchMemberships(userId: "my_user") { done($0) }
-    })) { done in
-      pubnub.setMemberships(
-        userId: "my_user",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
-      ) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "my_user")
+    cleanUpChannelMetadata(pubnub, id: "my_channel")
+    cleanUpMemberships(pubnub, userId: "my_user", channelIds: ["my_channel"])
+    seedUserMetadata(pubnub, id: "my_user")
+    seedChannelMetadata(pubnub, id: "my_channel", name: "My Channel")
+    seedMemberships(pubnub, userId: "my_user", channelIds: ["my_channel"])
     _ = docsSettled("App Context: my_user holds the membership in my_channel", read: { done in
       pubnub.fetchMemberships(userId: "my_user") { done($0) }
     }, accept: { page in
@@ -779,36 +644,12 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata my_user") { done in
-      pubnub.removeUserMetadata("my_user") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: channel metadata my_channel_id") { done in
-      pubnub.removeChannelMetadata("my_channel_id") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: membership of my_user in my_channel_id") { done in
-      pubnub.removeMemberships(
-        userId: "my_user",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel_id")]
-      ) { done($0) }
-    }
-    docsSetUp("App Context: set user metadata my_user", retry: .create(recover: { done in
-      pubnub.fetchUserMetadata("my_user") { done($0) }
-    })) { done in
-      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "my_user")) { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata my_channel_id", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("my_channel_id") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel_id", name: "My Channel")) { done($0) }
-    }
-    docsSetUp("App Context: set membership of my_user in my_channel_id", retry: .create(recover: { done in
-      pubnub.fetchMemberships(userId: "my_user") { done($0) }
-    })) { done in
-      pubnub.setMemberships(
-        userId: "my_user",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel_id")]
-      ) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "my_user")
+    cleanUpChannelMetadata(pubnub, id: "my_channel_id")
+    cleanUpMemberships(pubnub, userId: "my_user", channelIds: ["my_channel_id"])
+    seedUserMetadata(pubnub, id: "my_user")
+    seedChannelMetadata(pubnub, id: "my_channel_id", name: "My Channel")
+    seedMemberships(pubnub, userId: "my_user", channelIds: ["my_channel_id"])
     _ = docsSettled("App Context: my_channel_id lists my_user as a member", read: { done in
       pubnub.fetchMembers(channel: "my_channel_id") { done($0) }
     }, accept: { page in
@@ -849,18 +690,9 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata my_user") { done in
-      pubnub.removeUserMetadata("my_user") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: channel metadata my_channel") { done in
-      pubnub.removeChannelMetadata("my_channel") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: membership of my_user in my_channel") { done in
-      pubnub.removeMemberships(
-        userId: "my_user",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
-      ) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "my_user")
+    cleanUpChannelMetadata(pubnub, id: "my_channel")
+    cleanUpMemberships(pubnub, userId: "my_user", channelIds: ["my_channel"])
     let capture = docsCaptureStdout()
 
     // Act
@@ -905,36 +737,12 @@ final class AppContextDocsSnippetTests: XCTestCase {
     // Arrange
     let client = try docsClient(.open)
     let pubnub = client.pubnub
-    docsCleanUpAfterTest("App Context: user metadata my_user") { done in
-      pubnub.removeUserMetadata("my_user") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: channel metadata my_channel") { done in
-      pubnub.removeChannelMetadata("my_channel") { done($0) }
-    }
-    docsCleanUpAfterTest("App Context: membership of my_user in my_channel") { done in
-      pubnub.removeMemberships(
-        userId: "my_user",
-        channels: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
-      ) { done($0) }
-    }
-    docsSetUp("App Context: set user metadata my_user", retry: .create(recover: { done in
-      pubnub.fetchUserMetadata("my_user") { done($0) }
-    })) { done in
-      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: "my_user")) { done($0) }
-    }
-    docsSetUp("App Context: set channel metadata my_channel", retry: .create(recover: { done in
-      pubnub.fetchChannelMetadata("my_channel") { done($0) }
-    })) { done in
-      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: "my_channel", name: "My Channel")) { done($0) }
-    }
-    docsSetUp("App Context: set member my_user of my_channel", retry: .create(recover: { done in
-      pubnub.fetchMembers(channel: "my_channel") { done($0) }
-    })) { done in
-      pubnub.setMembers(
-        channel: "my_channel",
-        users: [PubNubMembershipMetadataBase(userMetadataId: "my_user", channelMetadataId: "my_channel")]
-      ) { done($0) }
-    }
+    cleanUpUserMetadata(pubnub, id: "my_user")
+    cleanUpChannelMetadata(pubnub, id: "my_channel")
+    cleanUpMemberships(pubnub, userId: "my_user", channelIds: ["my_channel"])
+    seedUserMetadata(pubnub, id: "my_user")
+    seedChannelMetadata(pubnub, id: "my_channel", name: "My Channel")
+    seedMembers(pubnub, channel: "my_channel", userId: "my_user")
     _ = docsSettled("App Context: my_channel lists my_user as a member", read: { done in
       pubnub.fetchMembers(channel: "my_channel") { done($0) }
     }, accept: { page in
@@ -978,5 +786,77 @@ final class AppContextDocsSnippetTests: XCTestCase {
     }, accept: { page in
       !page.memberships.contains { $0.userMetadataId == "my_user" }
     })
+  }
+}
+
+// MARK: - Arrange and cleanup helpers
+
+/// Test setup and teardown for the App Context samples. Each helper takes the ids the test uses, so the test method
+/// still shows its inputs. Nothing here holds state between tests.
+private extension AppContextDocsSnippetTests {
+  /// Removes the user metadata `id` after the test, whatever the outcome.
+  func cleanUpUserMetadata(_ pubnub: PubNub, id: String) {
+    docsCleanUpAfterTest("App Context: user metadata \(id)") { done in
+      pubnub.removeUserMetadata(id) { done($0) }
+    }
+  }
+
+  /// Removes the channel metadata `id` after the test, whatever the outcome.
+  func cleanUpChannelMetadata(_ pubnub: PubNub, id: String) {
+    docsCleanUpAfterTest("App Context: channel metadata \(id)") { done in
+      pubnub.removeChannelMetadata(id) { done($0) }
+    }
+  }
+
+  /// Removes the memberships of `userId` in each of `channelIds` after the test, whatever the outcome.
+  func cleanUpMemberships(_ pubnub: PubNub, userId: String, channelIds: [String]) {
+    docsCleanUpAfterTest("App Context: memberships of \(userId)") { done in
+      pubnub.removeMemberships(
+        userId: userId,
+        channels: channelIds.map { PubNubMembershipMetadataBase(userMetadataId: userId, channelMetadataId: $0) }
+      ) { done($0) }
+    }
+  }
+
+  /// Sets the user metadata `id`, with `name` when given. A retry after a conflict reads the stored metadata back.
+  func seedUserMetadata(_ pubnub: PubNub, id: String, name: String? = nil) {
+    docsSetUp("App Context: set user metadata \(id)", retry: .create(recover: { done in
+      pubnub.fetchUserMetadata(id) { done($0) }
+    })) { done in
+      pubnub.setUserMetadata(PubNubUserMetadataBase(metadataId: id, name: name)) { done($0) }
+    }
+  }
+
+  /// Sets the channel metadata `id` with `name`. A retry after a conflict reads the stored metadata back.
+  func seedChannelMetadata(_ pubnub: PubNub, id: String, name: String) {
+    docsSetUp("App Context: set channel metadata \(id)", retry: .create(recover: { done in
+      pubnub.fetchChannelMetadata(id) { done($0) }
+    })) { done in
+      pubnub.setChannelMetadata(PubNubChannelMetadataBase(metadataId: id, name: name)) { done($0) }
+    }
+  }
+
+  /// Sets the memberships of `userId` in each of `channelIds`. A retry after a conflict reads them back.
+  func seedMemberships(_ pubnub: PubNub, userId: String, channelIds: [String]) {
+    docsSetUp("App Context: set memberships of \(userId)", retry: .create(recover: { done in
+      pubnub.fetchMemberships(userId: userId) { done($0) }
+    })) { done in
+      pubnub.setMemberships(
+        userId: userId,
+        channels: channelIds.map { PubNubMembershipMetadataBase(userMetadataId: userId, channelMetadataId: $0) }
+      ) { done($0) }
+    }
+  }
+
+  /// Sets `userId` as a member of `channel`. A retry after a conflict reads the members back.
+  func seedMembers(_ pubnub: PubNub, channel: String, userId: String) {
+    docsSetUp("App Context: set member \(userId) of \(channel)", retry: .create(recover: { done in
+      pubnub.fetchMembers(channel: channel) { done($0) }
+    })) { done in
+      pubnub.setMembers(
+        channel: channel,
+        users: [PubNubMembershipMetadataBase(userMetadataId: userId, channelMetadataId: channel)]
+      ) { done($0) }
+    }
   }
 }

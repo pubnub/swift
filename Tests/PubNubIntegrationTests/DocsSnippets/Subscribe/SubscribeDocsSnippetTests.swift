@@ -333,7 +333,10 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     // snippet.end
     subscription.subscribe()
     wait(for: [connected], timeout: 15)
-    let messageTimetoken = try XCTUnwrap(docsSetUp("Message Actions: publish a message to channelName", retry: .nonIdempotent) { done in
+    let messageTimetoken = try XCTUnwrap(docsSetUp(
+      "Message Actions: publish a message to channelName",
+      retry: .nonIdempotent
+    ) { done in
       pubnub.publish(channel: "channelName", message: "docs-snippets-action") { done($0) }
     })
     addedAction = try XCTUnwrap(docsSetUp("Message Actions: add a reaction to the message", retry: .nonIdempotent) { done in

@@ -3,7 +3,6 @@
 # PubNub Swift SDK
 
 [![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fpubnub%2Fswift%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/pubnub/swift)
-[![CocoaPods Compatible](https://img.shields.io/cocoapods/v/PubNubSwift.svg)](https://cocoapods.org/pods/PubNubSwift)
 [![Swift Package Manager compatible](https://img.shields.io/badge/Swift%20Package%20Manager-compatible-brightgreen.svg)](https://github.com/apple/swift-package-manager)
 [![Carthage Compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
 
@@ -28,6 +27,18 @@ In Xcode, choose File > Add Package Dependencies and add:
 ```text
 https://github.com/pubnub/swift.git
 ```
+
+Swift Package Manager is the recommended installation method.
+
+### CocoaPods
+
+Use this method only in existing CocoaPods projects. CocoaPods Trunk has been read-only since December 2, 2026, so new PubNubSwift versions are no longer published there. The last version on Trunk is 11.2.0. Install later versions from this repository by tag. Add the following to the application's Podfile, replacing `<version>` with a [release tag](https://github.com/pubnub/swift/tags):
+
+```ruby
+pod 'PubNubSwift', :git => 'https://github.com/pubnub/swift.git', :tag => '<version>'
+```
+
+A Podfile line such as `pod 'PubNubSwift', '~> 11.2'` resolves against Trunk and never installs a version later than 11.2.0. A Git source installs exactly the tag you set, so version ranges don't apply. To upgrade, change `:tag` to the new version and run `pod install`.
 
 For other installation methods, see [environment setup](https://www.pubnub.com/docs/sdks/swift#setup).
 

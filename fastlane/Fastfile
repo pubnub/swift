@@ -339,15 +339,6 @@ def docs_snippets_executed_count(output)
   counts.empty? ? 0 : counts.last.to_i
 end
 
-desc "Lints a release using Cocoapods"
-lane :lint_cocoapods do
-  pod_lib_lint(
-    podspec: 'PubNubSwift.podspec',
-    verbose: false,
-    allow_warnings: true
-  )
-end
-
 desc "Lints a release using Swift Package Manager"
 lane :lint_swift_package_manager do
   Dir.chdir("..") do

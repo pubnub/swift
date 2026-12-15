@@ -77,14 +77,6 @@ Runs the docs snippet janitor class live (removes the live test resources)
 
 Runs the docs snippet preflight class live (checks the keysets before a run)
 
-### lint_cocoapods
-
-```sh
-[bundle exec] fastlane lint_cocoapods
-```
-
-Lints a release using Cocoapods
-
 ### lint_swift_package_manager
 
 ```sh

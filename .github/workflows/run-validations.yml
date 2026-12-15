@@ -43,9 +43,6 @@ jobs:
     name: Validate package managers
     runs-on:
       group: macos-gh
-    strategy:
-      matrix:
-        managers: [CocoaPods, Swift Package Manager]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -72,8 +69,8 @@ jobs:
           key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-spm-
-      - name: ${{ matrix.managers }} validation
-        run: bundle exec fastlane lint_$(echo ${{ matrix.managers }} | tr '[:upper:]' '[:lower:]' | tr ' ' '_')
+      - name: Swift Package Manager validation
+        run: bundle exec fastlane lint_swift_package_manager
       - name: Cancel workflow runs for commit on error
         if: failure()
         uses: ./.github/.release/actions/actions/utils/fast-jobs-failure

@@ -327,6 +327,12 @@ public extension HTTPRouter {
         request.httpMethod = method.rawValue
         request.httpBody = data
 
+        // PubNub responses must never come from the URL cache. A cached response can stand in for
+        // a repeated GET (such as a publish) without it reaching the server, and URLSession adds a
+        // cached ETag as If-None-Match to writes for the same URL, which the server rejects with 412.
+        // Setting this per request also covers sessions created from a custom configuration.
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+
         let hasContentType = additionalHeaders.keys.contains {
           $0.caseInsensitiveCompare(Constant.contentTypeHeaderKey) == .orderedSame
         }

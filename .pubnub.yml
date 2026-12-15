@@ -1,9 +1,16 @@
 ---
 name: swift
 scm: github.com/pubnub/swift
-version: "11.2.1"
+version: "11.2.2"
 schema: 1
 changelog:
+  - date: 2026-12-11
+    version: 11.2.2
+    changes:
+      - type: bug
+        text: "Disable URL cache for all requests. Responses no longer use or revalidate against the URL cache, fixing 412 Precondition Failed errors on writes after GET and preventing identical requests from receiving cached responses."
+      - type: improvement
+        text: "Remove CocoaPods from Validations and Release workflows."
   - date: 2026-12-03
     version: 11.2.1
     changes:
@@ -923,7 +930,7 @@ sdks:
           - distribution-type: source
             distribution-repository: GitHub release
             package-name: PubNub
-            location: https://github.com/pubnub/swift/archive/refs/tags/11.2.1.zip
+            location: https://github.com/pubnub/swift/archive/refs/tags/11.2.2.zip
             supported-platforms:
               supported-operating-systems:
                 macOS:
@@ -1036,7 +1043,7 @@ sdks:
           - distribution-type: package
             distribution-repository: CocoaPods
             package-name: PubNubSwift
-            location: https://cocoapods.org/pods/PubNubSwift
+            location: https://github.com/pubnub/swift.git
             supported-platforms:
               supported-operating-systems:
                 macOS:

@@ -35,7 +35,7 @@ public struct PubNubError: Error {
 
   // MARK: - Nested Objects
 
-  enum CorrelationIdentifier: Hashable {
+  package enum CorrelationIdentifier: Hashable {
     case pubnub(UUID)
     case session(UUID)
     case request(UUID)
@@ -231,7 +231,7 @@ public struct PubNubError: Error {
 
   // MARK: - Init
 
-  init(
+  package init(
     _ reason: Reason,
     router: HTTPRouter? = nil,
     coorelation identifiers: [CorrelationIdentifier] = [],

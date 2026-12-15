@@ -89,6 +89,22 @@ public extension RequestOperator {
   }
 }
 
+// MARK: - Synchronous Signer
+
+/// An appended request operator that can also sign a request synchronously
+///
+/// File downloads don't go through a session's operators: `PubNub.generateFileDownloadURL(channel:fileId:filename:)`
+/// returns its URL directly, and `PubNub.download(file:toFileURL:resumeData:downloadTask:completion:)` starts it on
+/// `fileURLSession`. A `PubNub` created through `init(configuration:logger:appendingRequestOperator:)` with an
+/// operator that conforms signs those URLs with it. `package` so the Server SDK's Signing operator can conform.
+package protocol SynchronousRequestSigner {
+  /// Returns `request` signed as it will be sent
+  ///
+  /// - Parameter request: The request to sign
+  /// - Throws: The error that prevented Signing; the request must not be sent unsigned
+  func signed(_ request: URLRequest) throws -> URLRequest
+}
+
 // MARK: - Multiplexor Operator
 
 /// A complex `RequestOperator` that can contain 1-N other `RequestOperator`s

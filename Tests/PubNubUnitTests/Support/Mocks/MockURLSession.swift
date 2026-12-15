@@ -210,11 +210,21 @@ class MockURLSession: URLSessionReplaceable {
 
   struct InternalState {
     var tasks = [URLSessionTask]()
+    var downloadTaskURLs = [URL]()
+    var downloadTaskResumeData = [Data]()
   }
 
   var state = Atomic(InternalState())
   var tasks: [URLSessionTask] {
     return state.lockedRead { $0.tasks }
+  }
+  /// The URLs that download tasks were created for, in order
+  var downloadTaskURLs: [URL] {
+    return state.lockedRead { $0.downloadTaskURLs }
+  }
+  /// The resume data that download tasks were created from, in order
+  var downloadTaskResumeData: [Data] {
+    return state.lockedRead { $0.downloadTaskResumeData }
   }
 
   var responseForDataTask: ((MockURLSessionDataTask, Int) -> (MockURLSessionDataTask?))?
@@ -362,6 +372,7 @@ class MockURLSession: URLSessionReplaceable {
   }
 
   func downloadTask(with url: URL) -> URLSessionDownloadTask {
+    state.lockedWrite { $0.downloadTaskURLs.append(url) }
     guard let task = state.lockedWrite({ $0.tasks.popLast() }),
           let downloadTask = task as? MockURLSessionDownloadTask else {
       fatalError("Task not found for matching request \(url)")
@@ -370,6 +381,7 @@ class MockURLSession: URLSessionReplaceable {
   }
 
   func downloadTask(withResumeData resumeData: Data) -> URLSessionDownloadTask {
+    state.lockedWrite { $0.downloadTaskResumeData.append(resumeData) }
     guard let task = state.lockedWrite({ $0.tasks.popLast() }),
           let downloadTask = task as? URLSessionDownloadTask else {
       fatalError("Task not found for matching request \(resumeData)")

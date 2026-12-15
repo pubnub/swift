@@ -54,6 +54,7 @@ class DependencyContainer {
   init(instanceID: UUID = UUID(), configuration: PubNubConfiguration) {
     register(value: configuration, forKey: PubNubConfigurationDependencyKey.self)
     register(value: instanceID, forKey: PubNubInstanceIDDependencyKey.self)
+    register(key: AppendedRequestOperatorDependencyKey.self, scope: .container)
     register(key: PubNubLoggerDependencyKey.self, scope: .weak)
     register(key: FileURLSessionManagerDependencyKey.self, scope: .weak)
     register(key: FileURLSessionDependencyKey.self, scope: .weak)
@@ -162,6 +163,10 @@ extension DependencyContainer {
     configuration.automaticRetry
   }
 
+  fileprivate var appendedRequestOperator: RequestOperator? {
+    self[AppendedRequestOperatorDependencyKey.self]
+  }
+
   fileprivate var instanceIDOperator: RequestOperator? {
     configuration.useInstanceId ? InstanceIdOperator(instanceID: instanceID.uuidString) : nil
   }
@@ -199,6 +204,14 @@ struct PubNubInstanceIDDependencyKey: DependencyKey {
 
 // MARK: - HTTPSessions
 
+// The operator appended last to the default operator chain of the sessions the container builds itself.
+// Sessions supplied by the caller are left untouched.
+struct AppendedRequestOperatorDependencyKey: DependencyKey {
+  static func value(from container: DependencyContainer) -> RequestOperator? {
+    nil
+  }
+}
+
 extension DependencyKey where Value == SessionReplaceable {
   @discardableResult
   static func updateSession(
@@ -222,7 +235,11 @@ struct DefaultHTTPSessionDependencyKey: DependencyKey {
   }
 
   static func onValueResolved(value: SessionReplaceable, in container: DependencyContainer) {
-    updateSession(session: value, with: [container.automaticRetry].compactMap { $0 }, and: container.logger)
+    updateSession(
+      session: value,
+      with: [container.automaticRetry, container.appendedRequestOperator].compactMap { $0 },
+      and: container.logger
+    )
   }
 }
 
@@ -236,7 +253,11 @@ struct HTTPSubscribeSessionDependencyKey: DependencyKey {
   }
 
   static func onValueResolved(value: SessionReplaceable, in container: DependencyContainer) {
-    updateSession(session: value, with: [container.instanceIDOperator].compactMap { $0 }, and: container.logger)
+    updateSession(
+      session: value,
+      with: [container.instanceIDOperator, container.appendedRequestOperator].compactMap { $0 },
+      and: container.logger
+    )
   }
 }
 
@@ -255,7 +276,11 @@ struct HTTPPresenceSessionDependencyKey: DependencyKey {
     )
   }
   static func onValueResolved(value: SessionReplaceable, in container: DependencyContainer) {
-    updateSession(session: value, with: [container.instanceIDOperator].compactMap { $0 }, and: container.logger)
+    updateSession(
+      session: value,
+      with: [container.instanceIDOperator, container.appendedRequestOperator].compactMap { $0 },
+      and: container.logger
+    )
   }
 }
 

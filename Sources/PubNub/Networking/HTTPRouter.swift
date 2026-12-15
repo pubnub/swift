@@ -214,7 +214,8 @@ public extension HTTPRouter {
     return AnyJSONResponseDecoder().decodeError(router: self, request: request, response: response, for: data)
   }
 
-  internal var defaultQueryItems: [URLQueryItem] {
+  // `package` so Server SDK routers identify themselves like Core SDK routers
+  package var defaultQueryItems: [URLQueryItem] {
     var pnSDKURLQueryItem = Constant.pnSDKURLQueryItem
 
     if !configuration.consumerIdentifiers.isEmpty, let pnsdk = pnSDKURLQueryItem.value {

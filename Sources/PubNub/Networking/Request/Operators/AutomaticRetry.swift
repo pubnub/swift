@@ -155,7 +155,11 @@ public struct AutomaticRetry: RequestOperator, Hashable {
     dueTo error: Error,
     completion: @escaping (Result<TimeInterval, Error>) -> Void
   ) {
-    guard request.retryCount < retryLimit, shouldRetry(response: request.urlResponse, error: error) else {
+    guard
+      !(request.router is AutomaticRetryExemptRouter),
+      request.retryCount < retryLimit,
+      shouldRetry(response: request.urlResponse, error: error)
+    else {
       completion(.failure(error))
       return
     }
@@ -263,3 +267,11 @@ private extension AutomaticRetry {
     return validatedRetryLimit
   }
 }
+
+// MARK: - Exempt routers
+
+/// A router whose requests `AutomaticRetry` never retries, whichever endpoints it excludes or session it runs on
+///
+/// `package` so the Server SDK can keep Grant Token and Revoke Token out of automatic retry without adding an
+/// `AutomaticRetry.Endpoint` case.
+package protocol AutomaticRetryExemptRouter: HTTPRouter {}

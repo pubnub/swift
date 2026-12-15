@@ -4,7 +4,7 @@ This file provides guidance to AI coding tools working in this repository.
 
 ## Scope
 
-This repository contains the official PubNub Swift SDK. The main supported public SDK surface is `PubNubSDK`.
+This repository contains the official PubNub Swift SDK. The main supported public SDK surface is `PubNubSDK` (the Core SDK). The optional `PubNubServerSDK` (the Server SDK) depends on it.
 
 Prefer guidance in this file over assumptions from source layout alone. If repository structure and this file disagree, update this file as part of the change.
 
@@ -13,6 +13,8 @@ Prefer guidance in this file over assumptions from source layout alone. If repos
 - The primary public entry point is `PubNub` in `Sources/PubNub/PubNub.swift`.
 - Client configuration is provided through `PubNubConfiguration`.
 - The Swift Package Manager product imported by clients is `PubNubSDK`.
+- The Server SDK's sources are in `Sources/PubNubServer/`, and its Swift Package Manager product is `PubNubServerSDK`. It ships through SPM and Carthage only; the podspec builds the Core SDK alone.
+- Core SDK declarations the Server SDK needs use `package` access, so they stay out of the public API. Every build of the Core SDK needs a Swift package name: SPM sets one itself, the `PubNubSDK` and `PubNubServerSDK` Xcode targets set `SWIFT_PACKAGE_NAME = PubNubSDK`, and the podspec sets it in `pod_target_xcconfig`. A new framework target that uses `package` declarations needs the same setting.
 
 ## Coding Standards
 
@@ -32,6 +34,10 @@ To write, change, or review a unit or integration test, use the `swift-test-writ
 
 - SwiftPM test target `PubNubTests`; also part of `PubNub.xcodeproj`, which is what CI runs.
 - Helpers in `Tests/PubNubUnitTests/Support/`.
+
+### Server SDK Unit Tests (`Tests/PubNubServerUnitTests/`)
+
+- SwiftPM test target `PubNubServerTests`; also an Xcode target of the same name, run by the `PubNub` scheme.
 
 ### Integration Tests (`Tests/PubNubIntegrationTests/`)
 
@@ -59,9 +65,12 @@ Use the smallest relevant validation step first. For unit tests that is `swift t
 ```bash
 swift build
 swift test --filter <TestClassName>
+xcodebuild build -project PubNub.xcodeproj -scheme PubNubServerSDK -destination 'platform=macOS' MACOSX_DEPLOYMENT_TARGET=12.0
 xcodebuild test -project PubNub.xcodeproj -scheme PubNub -destination 'platform=macOS' -only-testing:PubNubTests/<TestClassName> MACOSX_DEPLOYMENT_TARGET=12.0
 swiftlint
 ```
+
+For Server SDK tests, use `-only-testing:PubNubServerTests/<TestClassName>` with the `PubNub` scheme.
 
 `test_Constant_PubnubSwiftSDKVersion_MatchesBundleVersion` is skipped under `swift test`; only Xcode builds carry the bundle version.
 
@@ -86,7 +95,7 @@ To write, change, or review DocC comments on public API, use the `swift-docc-aut
 
 The code samples that the docs embed live in the docs snippet tests, `Tests/PubNubIntegrationTests/DocsSnippets/{Area}/`. Each sample is a region of a live test, and the docs extract the region text from the file on `master`.
 
-- Use only released public `PubNubSDK` APIs and follow the closest sample in the same area.
+- Use only public `PubNubSDK` and `PubNubServerSDK` APIs: released ones, or ones added in the same change. Follow the closest sample in the same area.
 - A region starts with `// snippet.<id>` and ends with `// snippet.end`. It sits in a `test_` method and is followed by assertions, or it sits at file scope in a `*Declarations.swift` file with a `// lint: used-by <test>` line. The only file-scope region allowed in a `*Tests.swift` file is the compile-only `import` region at the top, so the docs can embed `import`, `pubnub` and the sample from one file. `Offline/LintMarkers.swift` holds the full rule list.
 - Preserve region boundaries and existing ids: the docs embed them by id. Use `// snippet.hide` / `// snippet.show` for scaffolding that must not appear in the extracted text.
 - A region's text is what readers copy from the docs. Change it only on purpose, and check the docs page that embeds it.

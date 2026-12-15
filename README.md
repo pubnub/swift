@@ -136,6 +136,55 @@ For a complete application, see the [getting started guide](https://www.pubnub.c
 | Check channel occupancy | [Presence](https://www.pubnub.com/docs/sdks/swift/api-reference/presence) |
 | Read message history | [Message Persistence](https://www.pubnub.com/docs/sdks/swift/api-reference/storage-and-playback) |
 
+## Server SDK
+
+The optional `PubNubServerSDK` library runs Access Manager's administrative operations from Swift. A `PubNubServer` client holds the keyset's secret key, signs every request it sends, grants tokens, and revokes them.
+
+Use it in a Swift backend, or in a trusted internal tool that only your own team installs. Never use it in an app you distribute to end users: anyone who extracts the secret key from the app gets full access to the keyset. Client apps link only `PubNubSDK` and get their tokens from your backend.
+
+### Install the Server SDK
+
+Add the same package, and link the `PubNubServerSDK` product to the target alongside `PubNubSDK`. Carthage builds a `PubNubServerSDK` framework too. The CocoaPods pod contains only `PubNubSDK`.
+
+### Grant a token
+
+Grant Token needs Access Manager enabled on the keyset. Read the secret key from the environment or a secrets store instead of writing it in code:
+
+```swift
+import Foundation
+import PubNubSDK
+import PubNubServerSDK
+
+guard let secretKey = ProcessInfo.processInfo.environment["PUBNUB_SECRET_KEY"], !secretKey.isEmpty else {
+  fatalError("Set PUBNUB_SECRET_KEY to the Secret Key of your keyset")
+}
+
+let server = PubNubServer(
+  configuration: PubNubConfiguration(
+    publishKey: "YOUR_PUBLISH_KEY",
+    subscribeKey: "YOUR_SUBSCRIBE_KEY",
+    userId: "my-backend"
+  ),
+  secretKey: secretKey
+)
+
+// Grants "hello-world-user" read and write access to "hello_world" for 15 minutes
+server.grantToken(
+  ttl: 15,
+  authorizedUserId: "hello-world-user",
+  resources: PubNubServer.TokenResources(channels: ["hello_world": [.read, .write]])
+) { result in
+  switch result {
+  case let .success(token):
+    print("Send this token to the client: \(token)")
+  case let .failure(error):
+    print("Grant Token failed: \(error)")
+  }
+}
+```
+
+The client sets the token with `pubnub.set(token: token)`. To invalidate a token before its TTL expires, call `server.revokeToken(token)`; this also needs token revoke enabled on the keyset. Use `server.pubnub` for every other operation: it works like a `PubNub` client, and its requests are signed.
+
 ## Build with an AI coding assistant
 
 The [PubNub MCP server](https://www.pubnub.com/docs/ai/pubnub-mcp-server) gives an AI coding assistant access to PubNub SDK documentation and PubNub APIs. Connect the assistant to the hosted server at `https://mcp.pubnub.com`, or run `npx @pubnub/mcp@latest` locally.
@@ -144,7 +193,7 @@ The [server repository](https://github.com/pubnub/pubnub-mcp-server) has setup s
 
 ## Before production
 
-Use [Access Manager](https://www.pubnub.com/docs/sdks/swift/api-reference/access-manager) to grant each client the permissions it needs. Keep the secret key on your backend. Never include it in a distributed client.
+Use [Access Manager](https://www.pubnub.com/docs/sdks/swift/api-reference/access-manager) to grant each client the permissions it needs. Keep the secret key on your backend. Never include it in a distributed client. To grant tokens from a Swift backend, use the [Server SDK](#server-sdk).
 
 Create one PubNub client and reuse it for the lifetime of the user/session. Keep strong references to active subscriptions and call `subscription.unsubscribe()` when an individual subscription is no longer needed.
 
@@ -157,6 +206,7 @@ Live delivery through PubNub SDKs is at-most-once. A subscriber can miss message
 | Xcode reports `No such module 'PubNubSDK'` | Add the Swift package to the correct application target and link the `PubNubSDK` product. See the [Swift SDK setup](https://www.pubnub.com/docs/sdks/swift). |
 | A publish succeeds but no message appears | Check the message handler, subscription readiness, keyset, and channel name. |
 | Callbacks are duplicated after recreating a SwiftUI view | Keep PubNub and its subscriptions in an owning model/service instead of constructing them from a repeatedly evaluated SwiftUI `body`. See [Publish & Subscribe](https://www.pubnub.com/docs/sdks/swift/api-reference/publish-and-subscribe). |
+| Revoke Token fails with "Token revocation is disabled" | Enable token revoke in the keyset's Access Manager settings in the [Admin Portal](https://admin.pubnub.com/). |
 | Extra clients or duplicate messages during development | Do not create subscriptions from repeated SwiftUI view rendering. Own the PubNub client and subscriptions in a model/application object and unsubscribe during lifecycle cleanup. |
 
 For setup help, see [troubleshooting](https://www.pubnub.com/docs/sdks/swift). Check [network status](https://status.pubnub.com/) for service incidents.

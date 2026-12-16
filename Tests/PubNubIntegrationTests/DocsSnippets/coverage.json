@@ -1498,6 +1498,13 @@
     "role": "open",
     "test": "test_OnPresence_SecondClientJoins_PrintsOccupantsJoined"
   },
+  "Subscribe/SubscribeDocsSnippetTests.swift#on-presence-event-action": {
+    "file": "Subscribe/SubscribeDocsSnippetTests.swift",
+    "id": "on-presence-event-action",
+    "mode": "live",
+    "role": "open",
+    "test": "test_OnPresenceEventAction_SecondClientJoins_PrintsSingleJoin"
+  },
   "Subscribe/SubscribeDocsSnippetTests.swift#pubnub": {
     "file": "Subscribe/SubscribeDocsSnippetTests.swift",
     "id": "pubnub",

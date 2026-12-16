@@ -305,7 +305,9 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     let pubnub = client.pubnub
     let subscription = pubnub.channel("channelName").subscription(options: ReceivePresenceEvents())
     let connected = docsExpectConnected(pubnub, channels: ["channelName"])
-    let second = try docsClient(.open, userId: "docs-snippets-second")
+    // A user id no other test uses, so it can't still be present from an earlier test
+    let secondUserId = "docs-snippets-event-action"
+    let second = try docsClient(.open, userId: secondUserId)
     let secondSubscription = second.pubnub.channel("channelName").subscription(options: ReceivePresenceEvents())
     let secondConnected = docsExpectConnected(second.pubnub, channels: ["channelName"])
     let capture = docsCaptureStdout()
@@ -331,12 +333,12 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     secondSubscription.subscribe()
     wait(for: [secondConnected], timeout: 15)
     docsWaitForPrint("on-presence-event-action: a single join names the second client", in: capture) { text in
-      text.components(separatedBy: "\n").contains { $0.hasPrefix("Single join at") && $0.contains("docs-snippets-second") }
+      text.components(separatedBy: "\n").contains { $0.hasPrefix("Single join at") && $0.contains(secondUserId) }
     }
     let text = capture.stop()
 
     // Assert
-    let secondJoin = text.components(separatedBy: "\n").filter { $0.contains("docs-snippets-second") }
+    let secondJoin = text.components(separatedBy: "\n").filter { $0.contains(secondUserId) }
     XCTAssertTrue(
       secondJoin.contains { $0.hasPrefix("Single join at") },
       "on-presence-event-action did not report the second client's join as a single join. Captured: \(DocsRedact.redact(text))"

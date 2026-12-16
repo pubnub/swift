@@ -1,0 +1,38 @@
+// snippet.quickstart-complete
+import Foundation
+import PubNubSDK
+
+// Replace YOUR_PUBLISH_KEY and YOUR_SUBSCRIBE_KEY with your keyset's keys,
+// and YOUR_USER_ID with a unique ID for this client
+let pubnub = PubNub(configuration: PubNubConfiguration(
+    publishKey: "YOUR_PUBLISH_KEY",
+    subscribeKey: "YOUR_SUBSCRIBE_KEY",
+    userId: "YOUR_USER_ID"
+))
+
+let subscription = pubnub.channel("quickstart-channel").subscription()
+
+subscription.onMessage = { message in
+    if let text = message.payload[rawValue: "text"] as? String {
+        print("Message received: \(text)")
+    }
+}
+
+pubnub.onConnectionStateChange = { newStatus in
+    if case .connected = newStatus {
+        publishMessage()
+    }
+}
+
+subscription.subscribe()
+
+func publishMessage() {
+    pubnub.publish(channel: "quickstart-channel", message: ["text": "Hello, PubNub!"]) { result in
+        if case let .failure(error) = result {
+            print("Publish failed: \(error.localizedDescription)")
+        }
+    }
+}
+
+RunLoop.main.run()
+// snippet.end

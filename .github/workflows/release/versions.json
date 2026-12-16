@@ -11,5 +11,8 @@
   ],
   "Sources/PubNub/Helpers/Constants.swift": [
     { "pattern": "pubnubSwiftSDKVersion\\:.+\"((\\d+\\.?){2,})\"$", "cleared": true }
+  ],
+  "Tests/PubNubIntegrationTests/DocsSnippets/Quickstart/Fixtures/quickstart-package.swift.txt": [
+    { "pattern": "from: \\\"((\\d+\\.?){2,})\\\"", "cleared": true }
   ]
 }

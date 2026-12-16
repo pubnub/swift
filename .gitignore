@@ -88,3 +88,6 @@ fastlane/test_output
 
 .vscode/
 buildServer.json
+
+## Local keys
+.env.local

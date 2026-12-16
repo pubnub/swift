@@ -15,17 +15,24 @@ import PubNubSDK
 
 struct DataSyncGrant {
   let patterns: [String: [String: PAMPermission]]
+  let resources: [String: [String: PAMPermission]]
   let meta: [String: Any]
   let ttl: Int
+  /// The authorized user of the grant, sent as `permissions.uuid`. Omitted from the request body when `nil`.
+  let authorizedUserId: String?
 
   init(
     patterns: [String: [String: PAMPermission]],
+    resources: [String: [String: PAMPermission]] = [:],
     meta: [String: Any] = [:],
-    ttl: Int = 60
+    ttl: Int = 60,
+    authorizedUserId: String? = nil
   ) {
     self.patterns = patterns
+    self.resources = resources
     self.meta = meta
     self.ttl = ttl
+    self.authorizedUserId = authorizedUserId
   }
 }
 
@@ -91,11 +98,15 @@ extension DataSyncGrant {
 
 extension DataSyncGrant {
   func requestBody() throws -> String {
-    let permissions: [String: Any] = [
-      "resources": [String: Any](),
+    var permissions: [String: Any] = [
+      "resources": resources.mapValues { $0.mapValues { Int($0.rawValue) } },
       "patterns": patterns.mapValues { $0.mapValues { Int($0.rawValue) } },
       "meta": meta
     ]
+    // The authorized user of a v3 grant goes inside `permissions` as `uuid`.
+    if let authorizedUserId {
+      permissions["uuid"] = authorizedUserId
+    }
     let payload: [String: Any] = [
       "ttl": ttl,
       "permissions": permissions

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>DocsOpenPublishKey</key>
+	<string></string>
+	<key>DocsOpenSubscribeKey</key>
+	<string></string>
+	<key>DocsPamPublishKey</key>
+	<string></string>
+	<key>DocsPamSubscribeKey</key>
+	<string></string>
+	<key>DocsPamSecretKey</key>
+	<string></string>
+	<key>DocsDataSyncPublishKey</key>
+	<string></string>
+	<key>DocsDataSyncSubscribeKey</key>
+	<string></string>
+	<key>DocsDataSyncSecretKey</key>
+	<string></string>
+	<key>DocsOrigin</key>
+	<string></string>
+</dict>
+</plist>

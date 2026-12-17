@@ -173,10 +173,38 @@ public extension Array where Element == PubNubPresenceChangeAction {
   }
 }
 
+/// The kind of presence event that PubNub delivered.
+///
+/// A single-user event and an ``interval`` event can carry the same ``PubNubPresenceChangeAction`` values,
+/// so use this value to tell them apart.
+public enum PubNubPresenceEventAction: String, Codable, Hashable {
+  /// A user joined the channel.
+  case join
+  /// A user explicitly left the channel.
+  case leave
+  /// A user's presence on the channel timed out.
+  case timeout
+  /// A user changed their presence state on the channel.
+  case stateChange = "state-change"
+  /// A summary of the users who joined, left, or timed out since the previous interval event.
+  ///
+  /// PubNub sends interval events instead of single-user events while the channel's occupancy exceeds
+  /// the keyset's Announce Max setting. An interval event can list a single user, so it can't be recognized
+  /// from ``PubNubPresenceChange/actions`` alone.
+  case interval
+}
+
 /// A protocol that represents a PubNub Precence changeset
 public protocol PubNubPresenceChange {
   /// One or more presence change that took place
   var actions: [PubNubPresenceChangeAction] { get }
+  /// The kind of presence event that PubNub delivered, or `nil` if it isn't known.
+  ///
+  /// Check for ``PubNubPresenceEventAction/interval`` to tell an interval summary apart from a single join,
+  /// leave, or timeout that produces the same ``actions``.
+  ///
+  /// The default implementation returns `nil`.
+  var eventAction: PubNubPresenceEventAction? { get }
   /// Occupance of the channel at the time of the event
   var occupancy: Int { get }
   /// The timetoken of the presence change
@@ -197,6 +225,10 @@ public protocol PubNubPresenceChange {
 }
 
 public extension PubNubPresenceChange {
+  var eventAction: PubNubPresenceEventAction? {
+    nil
+  }
+
   /// Converts this protocol into a custom type
   /// - Parameter into: The explicit type for the returned value
   /// - Returns: The protocol intiailized as a custom type
@@ -223,6 +255,8 @@ public extension PubNubPresenceChange {
 /// The default implementation of the `PubNubPresenceChange` protocol
 public struct PubNubPresenceChangeBase: PubNubPresenceChange, Hashable {
   public var actions: [PubNubPresenceChangeAction]
+  /// The kind of presence event that PubNub delivered, or `nil` if it isn't known.
+  public var eventAction: PubNubPresenceEventAction?
   /// Occupance of the channel at the time of the event
   public var occupancy: Int
   /// The timetoken of the presence change
@@ -245,6 +279,7 @@ public struct PubNubPresenceChangeBase: PubNubPresenceChange, Hashable {
   public init(from other: PubNubPresenceChange) throws {
     self.init(
       actions: other.actions,
+      eventAction: other.eventAction,
       occupancy: other.occupancy,
       timetoken: other.timetoken,
       refreshHereNow: other.refreshHereNow,
@@ -294,6 +329,7 @@ public struct PubNubPresenceChangeBase: PubNubPresenceChange, Hashable {
 
     self.init(
       actions: actions,
+      eventAction: payload.actionEvent,
       occupancy: payload.occupancy,
       timetoken: payload.timestamp,
       refreshHereNow: payload.refreshHereNow,
@@ -304,7 +340,7 @@ public struct PubNubPresenceChangeBase: PubNubPresenceChange, Hashable {
     )
   }
 
-  /// Base init for each property
+  /// Base init for each property, with an unknown ``eventAction``
   public init(
     actions: [PubNubPresenceChangeAction],
     occupancy: Int,
@@ -315,7 +351,33 @@ public struct PubNubPresenceChangeBase: PubNubPresenceChange, Hashable {
     published: Timetoken? = nil,
     metadata: JSONCodable? = nil
   ) {
+    self.init(
+      actions: actions,
+      eventAction: nil,
+      occupancy: occupancy,
+      timetoken: timetoken,
+      refreshHereNow: refreshHereNow,
+      channel: channel,
+      subscription: subscription,
+      published: published,
+      metadata: metadata
+    )
+  }
+
+  /// Base init for each property
+  public init(
+    actions: [PubNubPresenceChangeAction],
+    eventAction: PubNubPresenceEventAction?,
+    occupancy: Int,
+    timetoken: Timetoken,
+    refreshHereNow: Bool,
+    channel: String,
+    subscription: String? = nil,
+    published: Timetoken? = nil,
+    metadata: JSONCodable? = nil
+  ) {
     self.actions = actions
+    self.eventAction = eventAction
     self.occupancy = occupancy
     self.timetoken = timetoken
     self.refreshHereNow = refreshHereNow

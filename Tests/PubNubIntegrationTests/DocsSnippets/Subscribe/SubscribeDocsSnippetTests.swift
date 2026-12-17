@@ -299,6 +299,56 @@ final class SubscribeDocsSnippetTests: XCTestCase {
     )
   }
 
+  func test_OnPresenceEventAction_SecondClientJoins_PrintsSingleJoin() throws {
+    // Arrange
+    let client = try docsClient(.open)
+    let pubnub = client.pubnub
+    let subscription = pubnub.channel("channelName").subscription(options: ReceivePresenceEvents())
+    let connected = docsExpectConnected(pubnub, channels: ["channelName"])
+    // A user id no other test uses, so it can't still be present from an earlier test
+    let secondUserId = "docs-snippets-event-action"
+    let second = try docsClient(.open, userId: secondUserId)
+    let secondSubscription = second.pubnub.channel("channelName").subscription(options: ReceivePresenceEvents())
+    let secondConnected = docsExpectConnected(second.pubnub, channels: ["channelName"])
+    let capture = docsCaptureStdout()
+
+    // Act
+    // snippet.on-presence-event-action
+    // Tell an interval summary apart from a single join, leave, timeout, or state change
+    subscription.onPresence = { presenceChange in
+      if presenceChange.eventAction == .interval {
+        if presenceChange.refreshHereNow {
+          print("Too many changes to list at \(presenceChange.timetoken): call hereNow for the occupants")
+        } else {
+          print("Changes since the previous interval at \(presenceChange.timetoken): \(presenceChange.actions)")
+        }
+      } else {
+        let event = presenceChange.eventAction?.rawValue ?? "change"
+        print("Single \(event) at \(presenceChange.timetoken): \(presenceChange.actions)")
+      }
+    }
+    // snippet.end
+    subscription.subscribe()
+    wait(for: [connected], timeout: 15)
+    secondSubscription.subscribe()
+    wait(for: [secondConnected], timeout: 15)
+    docsWaitForPrint("on-presence-event-action: a single join names the second client", in: capture) { text in
+      text.components(separatedBy: "\n").contains { $0.hasPrefix("Single join at") && $0.contains(secondUserId) }
+    }
+    let text = capture.stop()
+
+    // Assert
+    let secondJoin = text.components(separatedBy: "\n").filter { $0.contains(secondUserId) }
+    XCTAssertTrue(
+      secondJoin.contains { $0.hasPrefix("Single join at") },
+      "on-presence-event-action did not report the second client's join as a single join. Captured: \(DocsRedact.redact(text))"
+    )
+    XCTAssertFalse(
+      secondJoin.contains { $0.hasPrefix("Changes since the previous interval") },
+      "on-presence-event-action reported the second client's join as an interval. Captured: \(DocsRedact.redact(text))"
+    )
+  }
+
   func test_OnMessageAction_AddedAction_PrintsAddedMessageAction() throws {
     // Arrange
     let client = try docsClient(.open)

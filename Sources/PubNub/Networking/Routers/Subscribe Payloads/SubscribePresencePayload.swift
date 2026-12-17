@@ -16,26 +16,12 @@ struct SubscribePresencePayload: Codable {
   let state: AnyJSON?
   let uuid: String?
 
-  let actionEvent: Action
+  let actionEvent: PubNubPresenceEventAction
   let refreshHereNow: Bool
 
   let join: [String]
   let leave: [String]
   let timeout: [String]
-
-  /// The type of presence change that occurred
-  enum Action: String, Codable, Hashable {
-    /// Another user has joined the channel
-    case join
-    /// Another user has explicitly left the channel
-    case leave
-    /// Another user has timed out on the channel and has left
-    case timeout
-    /// A user has updated their state
-    case stateChange = "state-change"
-    /// Multiple presence changes have taken place in a single response
-    case interval
-  }
 
   enum CodingKeys: String, CodingKey {
     case action
@@ -54,7 +40,7 @@ struct SubscribePresencePayload: Codable {
   }
 
   public init(
-    actionEvent: Action,
+    actionEvent: PubNubPresenceEventAction,
     occupancy: Int,
     uuid: String?,
     timestamp: Timetoken,
@@ -78,7 +64,7 @@ struct SubscribePresencePayload: Codable {
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
 
-    actionEvent = try container.decode(Action.self, forKey: .action)
+    actionEvent = try container.decode(PubNubPresenceEventAction.self, forKey: .action)
     occupancy = try container.decode(Int.self, forKey: .occupancy)
     timestamp = try container.decode(Timetoken.self, forKey: .timestamp)
     refreshHereNow = try container.decodeIfPresent(Bool.self, forKey: .refreshHereNow) ?? false

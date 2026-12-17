@@ -49,6 +49,84 @@ extension SubscribeRouterTests {
       .leave(uuids: ["234vq2343-7c95-40f5-8d71-125765b6f561", "42vvsge39-7c95-40f5-8d71-25234165142"])
     ])
   }
+
+  func test_Subscribe_WithSingleUserJoin_ReportsJoinEventAction() throws {
+    let payload = presencePayload(["action": "join", "timestamp": 1_591_737_604, "occupancy": 2, "uuid": "user-a"])
+
+    let presence = try XCTUnwrap(payload.asPubNubEvent()?.presence)
+
+    XCTAssertEqual(presence.eventAction, .join)
+    XCTAssertEqual(presence.actions, [.join(uuids: ["user-a"])])
+  }
+
+  func test_Subscribe_WithSingleUserLeave_ReportsLeaveEventAction() throws {
+    let payload = presencePayload(["action": "leave", "timestamp": 1_591_737_604, "occupancy": 1, "uuid": "user-a"])
+
+    let presence = try XCTUnwrap(payload.asPubNubEvent()?.presence)
+
+    XCTAssertEqual(presence.eventAction, .leave)
+    XCTAssertEqual(presence.actions, [.leave(uuids: ["user-a"])])
+  }
+
+  func test_Subscribe_WithSingleUserTimeout_ReportsTimeoutEventAction() throws {
+    let payload = presencePayload(["action": "timeout", "timestamp": 1_591_737_604, "occupancy": 1, "uuid": "user-a"])
+
+    let presence = try XCTUnwrap(payload.asPubNubEvent()?.presence)
+
+    XCTAssertEqual(presence.eventAction, .timeout)
+    XCTAssertEqual(presence.actions, [.timeout(uuids: ["user-a"])])
+  }
+
+  func test_Subscribe_WithStateChange_ReportsStateChangeEventAction() throws {
+    let payload = presencePayload([
+      "action": "state-change", "timestamp": 1_591_737_604, "occupancy": 1, "uuid": "user-a", "data": ["mood": "happy"]
+    ])
+
+    let presence = try XCTUnwrap(payload.asPubNubEvent()?.presence)
+
+    XCTAssertEqual(presence.eventAction, .stateChange)
+    XCTAssertEqual(presence.actions, [.stateChange(uuid: "user-a", state: ["mood": "happy"])])
+  }
+
+  func test_Subscribe_WithOneUserIntervalJoin_ReportsIntervalEventAction() throws {
+    let payload = presencePayload(["action": "interval", "timestamp": 1_591_737_604, "occupancy": 2, "join": ["user-a"]])
+
+    let presence = try XCTUnwrap(payload.asPubNubEvent()?.presence)
+
+    // Same `actions` as a single-user join: only `eventAction` tells them apart
+    XCTAssertEqual(presence.eventAction, .interval)
+    XCTAssertEqual(presence.actions, [.join(uuids: ["user-a"])])
+  }
+
+  func test_Subscribe_WithOneUserIntervalLeave_ReportsIntervalEventAction() throws {
+    let payload = presencePayload(["action": "interval", "timestamp": 1_591_737_604, "occupancy": 1, "leave": ["user-a"]])
+
+    let presence = try XCTUnwrap(payload.asPubNubEvent()?.presence)
+
+    XCTAssertEqual(presence.eventAction, .interval)
+    XCTAssertEqual(presence.actions, [.leave(uuids: ["user-a"])])
+  }
+
+  func test_Subscribe_WithOneUserIntervalTimeout_ReportsIntervalEventAction() throws {
+    let event = try decodeEvent(from: "subscription_presence_interval")
+
+    let presence = try XCTUnwrap(event.presence)
+
+    XCTAssertEqual(presence.eventAction, .interval)
+    XCTAssertEqual(presence.actions, [.timeout(uuids: ["otherSub"])])
+  }
+
+  func test_Subscribe_WithHereNowRefreshInterval_ReportsIntervalEventActionWithoutActions() throws {
+    let payload = presencePayload([
+      "action": "interval", "timestamp": 1_591_737_604, "occupancy": 120, "here_now_refresh": true
+    ])
+
+    let presence = try XCTUnwrap(payload.asPubNubEvent()?.presence)
+
+    XCTAssertEqual(presence.eventAction, .interval)
+    XCTAssertTrue(presence.refreshHereNow)
+    XCTAssertEqual(presence.actions, [])
+  }
 }
 
 // MARK: - Unrecognized Message Types
@@ -105,6 +183,12 @@ extension SubscribeRouterTests {
 }
 
 // MARK: Helpers
+
+private extension SubscribeRouterTests {
+  func presencePayload(_ presence: [String: Any]) -> SubscribeMessagePayload {
+    generateMessage(with: .presence, channel: "\(testChannel)-pnpres", payload: AnyJSON(presence))
+  }
+}
 
 private extension PubNubEvent {
 

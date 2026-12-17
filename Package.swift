@@ -43,7 +43,6 @@ let package = Package(
       dependencies: ["PubNubSDK"],
       path: "Tests/PubNubUnitTests",
       resources: [.process("Support/Responses")],
-      // Tells ImportTestResource.swift to load fixtures from `Bundle.module`.
       swiftSettings: [.define("PUBNUB_SPM_TESTS")]
     )
   ],

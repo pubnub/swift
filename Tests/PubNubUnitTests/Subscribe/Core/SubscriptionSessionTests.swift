@@ -102,6 +102,42 @@ class SubscriptionSessionTests: XCTestCase {
 
   // MARK: - Overlapping Subscriptions
 
+  func test_UnsubscribeLastPresenceSubscription_RetainsOnlySharedChannel() throws {
+    let client = try makePresenceClient()
+    let channel = client.channel("room")
+    let messages = channel.subscription()
+    let presence = channel.subscription(options: ReceivePresenceEvents())
+    messages.subscribe()
+    defer { messages.unsubscribe() }
+    presence.subscribe()
+    XCTAssertEqual(Set(client.subscribedChannels), ["room", "room-pnpres"])
+
+    presence.unsubscribe()
+
+    XCTAssertEqual(client.subscribedChannels, ["room"])
+  }
+
+  func test_UnsubscribeLastPresenceSubscription_RetainsOnlySharedChannelGroup() throws {
+    let client = try makePresenceClient()
+    let group = client.channelGroup("rooms")
+    let messages = group.subscription()
+    let presence = group.subscription(options: ReceivePresenceEvents())
+    messages.subscribe()
+    defer { messages.unsubscribe() }
+    presence.subscribe()
+    XCTAssertEqual(Set(client.subscribedChannelGroups), ["rooms", "rooms-pnpres"])
+
+    presence.unsubscribe()
+
+    XCTAssertEqual(client.subscribedChannelGroups, ["rooms"])
+  }
+
+  private func makePresenceClient() throws -> PubNub {
+    let sessions = try MockURLSession.mockSession(for: ["subscription_handshake_success", "cancelled"])
+    let session = try XCTUnwrap(sessions.session)
+    return PubNub(configuration: config, session: session, subscribeSession: session)
+  }
+
   func testSubscriptionSession_UnsubscribeRetainsNameHeldByAnotherSubscription() throws {
     let mockResponses = ["subscription_handshake_success", "cancelled"]
     let subscriptionSession = try mockSubscriptionSession(with: mockResponses, and: config)

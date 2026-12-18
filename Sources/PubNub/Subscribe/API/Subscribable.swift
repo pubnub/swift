@@ -77,11 +77,6 @@ struct SubscriptionTopology: Hashable {
     channels.isEmpty && channelGroups.isEmpty
   }
 
-  // Whether any name is shared with `other` within the same list
-  func intersects(_ other: SubscriptionTopology) -> Bool {
-    !Set(channels).isDisjoint(with: other.channels) || !Set(channelGroups).isDisjoint(with: other.channelGroups)
-  }
-
   static func + (lhs: Self, rhs: Self) -> Self {
     Self(
       channels: lhs.channels + rhs.channels,

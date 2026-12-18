@@ -251,37 +251,25 @@ extension SubscriptionSession {
     )
   }
 
-  // Returns a boolean indicating whether there are subscription objects that subscribe to at least one name in common with the given subscription
-  func hasOverlappingSubscriptions(
-    for subscription: Subscription,
-    excluding excludedUUIDs: Set<UUID> = []
-  ) -> Bool {
-    let remainingSubscriptions = strategy.listeners.allObjects.compactMap {
-      $0 as? BaseSubscriptionListenerAdapter
-    }.filter {
-      // Exclude the subscriptions being removed and the internal global events listener
-      $0.uuid != subscription.uuid && !excludedUUIDs.contains($0.uuid) && $0.uuid != globalEventsListener.uuid
-    }
-    let matchingSubscriptions = remainingSubscriptions.compactMap {
-     $0.receiver
-    }.filter {
-      $0.subscriptionTopology.intersects(subscription.subscriptionTopology)
-    }
-
-    return !matchingSubscriptions.isEmpty
-  }
-
   // Returns the names that no longer have any subscription keeping them in the Subscribe loop
   private func resolveTopologyToUnsubscribe(from subscriptions: [Subscription]) -> SubscriptionTopology {
     let uuidsBeingRemoved = Set(subscriptions.map { $0.uuid })
+    var retainedChannels = Set<String>()
+    var retainedGroups = Set<String>()
 
-    return subscriptions.reduce(SubscriptionTopology.empty) { accumulatedResult, subscription in
-      if hasOverlappingSubscriptions(for: subscription, excluding: uuidsBeingRemoved) {
-        return accumulatedResult
-      } else {
-        return accumulatedResult + subscription.subscriptionTopology
+    for case let adapter as BaseSubscriptionListenerAdapter in strategy.listeners.allObjects {
+      guard adapter.uuid != globalEventsListener.uuid, !uuidsBeingRemoved.contains(adapter.uuid),
+            let topology = adapter.receiver?.subscriptionTopology else {
+        continue
       }
+      retainedChannels.formUnion(topology.channels)
+      retainedGroups.formUnion(topology.channelGroups)
     }
+
+    return SubscriptionTopology(
+      channels: subscriptions.flatMap { $0.subscriptionTopology.channels }.filter { !retainedChannels.contains($0) },
+      channelGroups: subscriptions.flatMap { $0.subscriptionTopology.channelGroups }.filter { !retainedGroups.contains($0) }
+    )
   }
 }
 

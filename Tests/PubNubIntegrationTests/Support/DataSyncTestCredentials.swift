@@ -16,6 +16,13 @@ struct DataSyncTestCredentials {
   let secretKey: String
   let origin: String
 
+  init(publishKey: String, subscribeKey: String, secretKey: String, origin: String) {
+    self.publishKey = publishKey
+    self.subscribeKey = subscribeKey
+    self.secretKey = secretKey
+    self.origin = origin
+  }
+
   init(bundle: Bundle) {
     let infoDictionary = Self.infoDictionary(from: bundle)
 

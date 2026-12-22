@@ -1,6 +1,6 @@
 # Unit tests
 
-Use this reference for tests in `Tests/PubNubUnitTests/`. The shared rules in `SKILL.md` remain authoritative.
+Use this reference for tests in `Tests/PubNubUnitTests/` (Core SDK) and `Tests/PubNubServerUnitTests/` (Server SDK). The shared rules in `SKILL.md` remain authoritative.
 
 ## Start from observable behavior
 
@@ -158,10 +158,12 @@ func test_Time_WithSuccessfulResponse_ReturnsTimetoken() throws {
 
 Keep JSON response fixtures in `Tests/PubNubUnitTests/Support/Responses/{Feature}/`, one fixture per scenario. Refer to each fixture by name. Expected values in assertions must not be derived from the fixture.
 
+Server SDK endpoint tests have no `TestPubNubFactory`, and `PubNubServer` takes no session. Create the session with `makeStubSession` from `Tests/PubNubServerUnitTests/Support/`, which answers with an inline status code and single-line body (or a `URLError`), and pass it to the public API as the `customSession` of a `PubNub.RequestConfiguration`.
+
 ## Repository integration
 
 - Use `@testable import PubNubSDK` only when the test needs internal access.
 - Reuse `Support/Factories/`, `Support/Helpers/`, and `Support/Mocks/` before adding helpers.
 - Keep unit tests and fixtures working under both SwiftPM and Xcode.
-- When adding or moving a file, ensure it belongs to the SwiftPM `PubNubTests` target and the `PubNubTests` Xcode target.
+- When adding or moving a file, ensure it belongs to the matching SwiftPM and Xcode test target: `PubNubTests` for `Tests/PubNubUnitTests/`, `PubNubServerTests` for `Tests/PubNubServerUnitTests/`.
 - Validate first with `swift test --filter <TestClassName>`. Use the Xcode validation from `AGENTS.md` when its conditions apply.

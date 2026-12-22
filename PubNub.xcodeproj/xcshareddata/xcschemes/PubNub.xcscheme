@@ -38,6 +38,13 @@
             BlueprintName = "PubNubSDK"
             ReferencedContainer = "container:PubNub.xcodeproj">
          </BuildableReference>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "26BEE399FC95328BFE69AD87"
+            BuildableName = "PubNubServerSDK.framework"
+            BlueprintName = "PubNubServerSDK"
+            ReferencedContainer = "container:PubNub.xcodeproj">
+         </BuildableReference>
       </CodeCoverageTargets>
       <Testables>
          <TestableReference
@@ -61,6 +68,16 @@
                BlueprintIdentifier = "3558069D23145749005CDD92"
                BuildableName = "PubNubIntTests.xctest"
                BlueprintName = "PubNubIntegration"
+               ReferencedContainer = "container:PubNub.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "BB61A2615C4934E28F0F53DC"
+               BuildableName = "PubNubServerTests.xctest"
+               BlueprintName = "PubNubServerTests"
                ReferencedContainer = "container:PubNub.xcodeproj">
             </BuildableReference>
          </TestableReference>

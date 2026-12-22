@@ -25,6 +25,7 @@ PBXPROJ="$ROOT/PubNub.xcodeproj/project.pbxproj"
 # Contract tests are CI-managed and intentionally not covered
 case "$FILE_PATH" in
   "$ROOT"/Tests/PubNubUnitTests/*) TARGET="PubNubTests" ;;
+  "$ROOT"/Tests/PubNubServerUnitTests/*) TARGET="PubNubServerTests" ;;
   "$ROOT"/Tests/PubNubIntegrationTests/*) TARGET="PubNubIntegration" ;;
   *) exit 0 ;;
 esac

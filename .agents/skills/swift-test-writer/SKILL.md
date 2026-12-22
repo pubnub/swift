@@ -7,7 +7,7 @@ description: Write, change, or review a unit or integration XCTest in the PubNub
 
 Writes unit and integration tests for this repository. It assists the author; it does not replace review.
 
-Scope: `Tests/PubNubUnitTests/` and `Tests/PubNubIntegrationTests/`. Never write or change `Tests/PubNubContractTests/` (CI-managed Cucumberish).
+Scope: `Tests/PubNubUnitTests/`, `Tests/PubNubServerUnitTests/` and `Tests/PubNubIntegrationTests/`. Never write or change `Tests/PubNubContractTests/` (CI-managed Cucumberish).
 
 ## Rules
 

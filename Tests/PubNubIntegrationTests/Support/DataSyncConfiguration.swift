@@ -36,18 +36,11 @@ func dataSyncSubscribeConfiguration(from bundle: Bundle) throws -> PubNubConfigu
   try dataSyncConfiguration(granting: .userChannelMembershipSubscribe, from: bundle)
 }
 
-/// A configuration carrying a freshly granted token for `grant`.
+/// A configuration carrying a Token, issued through the Server SDK, for `grant`.
 private func dataSyncConfiguration(granting grant: DataSyncGrant, from bundle: Bundle) throws -> PubNubConfiguration {
-  let credentials = DataSyncTestCredentials(
-    bundle: bundle
-  )
-  let authToken = try DataSyncTokenGrant.token(
-    origin: credentials.origin,
-    secretKey: credentials.secretKey,
-    subscribeKey: credentials.subscribeKey,
-    publishKey: credentials.publishKey,
-    grant: grant
-  )
+  let credentials = DataSyncTestCredentials(bundle: bundle)
+  let authToken = try DataSyncTokenGrant.token(credentials: credentials, grant: grant)
+
   return PubNubConfiguration(
     publishKey: credentials.publishKey,
     subscribeKey: credentials.subscribeKey,

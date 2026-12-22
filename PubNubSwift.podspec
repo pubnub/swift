@@ -22,7 +22,10 @@ The PubNub Real-Time Network. Build real-time apps quickly and scale them global
   s.swift_version = '5.9'
 
   s.module_name = 'PubNubSDK'
-  s.source_files = 'Sources/**/*.swift'
+  # Core SDK only: the Server SDK (Sources/PubNubServer) is not distributed through CocoaPods.
+  s.source_files = 'Sources/PubNub/**/*.swift'
+  # The Core SDK uses `package` access, which needs a Swift package name to compile.
+  s.pod_target_xcconfig = { 'SWIFT_PACKAGE_NAME' => 'PubNubSDK' }
   
   s.resource_bundles = { "PubNubSwift" => ["Sources/PubNub/PrivacyInfo.xcprivacy"]}
 

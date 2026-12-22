@@ -16,6 +16,7 @@ import PubNubSDK
 // snippet.end
 // lint: compile-only the sample's import, compiled with the test target
 
+import PubNubServerSDK
 import XCTest
 
 /// Live tests for the Access Manager samples of the docs.
@@ -61,8 +62,7 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
       for: keys,
       secretKey: try XCTUnwrap(keys.secretKey, "Access Manager: no secret key for the datasync keyset"),
       grant: DataSyncGrant(
-        patterns: [:],
-        resources: ["datasync:entities": [entityId: PAMPermission.dataSyncAll]],
+        resources: PubNubServer.TokenResources(dataSyncEntities: [entityId: .dataSyncAll]),
         ttl: 90
       )
     )
@@ -70,8 +70,7 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
 
     // Act
     // snippet.parse-token-data-sync
-    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
-    // grant call and passes the token string to the app
+    // grantedToken comes from your server, which makes the grant call and passes the token string to the app
     if let token = pubnub.parse(token: grantedToken) {
       print("Entity permissions: \(token.resources.dataSyncEntities)")
       print("Membership permissions: \(token.resources.dataSyncMemberships)")
@@ -103,6 +102,7 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
       secretKey: try XCTUnwrap(keys.secretKey, "Access Manager: no secret key for the pam keyset"),
       grant: DataSyncGrant(
         patterns: DocsTokens.fullAccess.patterns,
+        userPatterns: DocsTokens.fullAccess.userPatterns,
         ttl: 90,
         authorizedUserId: pubnub.configuration.userId
       )
@@ -111,8 +111,7 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
 
     // Act
     // snippet.parse-token
-    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
-    // grant call and passes the token string to the app
+    // grantedToken comes from your server, which makes the grant call and passes the token string to the app
     if let token = pubnub.parse(token: grantedToken) {
       print("The token authorizes \(String(describing: token.authorizedUUID))")
       print("The token was issued at \(token.timestamp) with a ttl of \(token.ttl)")
@@ -148,7 +147,11 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
     let grantedToken = try DocsTokens.token(
       for: keys,
       secretKey: try XCTUnwrap(keys.secretKey, "Access Manager: no secret key for the datasync keyset"),
-      grant: DataSyncGrant(patterns: DocsTokens.fullAccess.patterns, ttl: 90)
+      grant: DataSyncGrant(
+        patterns: DocsTokens.fullAccess.patterns,
+        userPatterns: DocsTokens.fullAccess.userPatterns,
+        ttl: 90
+      )
     )
     XCTAssertNotEqual(
       pubnub.configuration.authToken,
@@ -158,8 +161,7 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
 
     // Act
     // snippet.set-token
-    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
-    // grant call and passes the token string to the app
+    // grantedToken comes from your server, which makes the grant call and passes the token string to the app
     // Store the token, so the client sends it with its requests
     pubnub.set(token: grantedToken)
     // snippet.end

@@ -10,6 +10,7 @@
 
 import Foundation
 import PubNubSDK
+import PubNubServerSDK
 import XCTest
 
 /// A client a docs test hands to a sample, and the recorder that sees each of its requests.
@@ -55,6 +56,29 @@ extension XCTestCase {
     return makeTrackedClient(configuration: live, role: role)
   }
 
+  /// Builds the `server` a Server SDK sample uses, on the live keyset of `role`. It holds no token, so only the
+  /// Signature authorizes its requests. The client is stopped when the test ends.
+  func docsServer(_ role: DocsRole, userId: String = "docs-snippets-user") throws -> PubNubServer {
+    try docsLiveServer(of: PubNubConfiguration(publishKey: nil, subscribeKey: "", userId: userId), role: role)
+  }
+
+  /// A live twin of a server client a sample built itself with `"demo"` keys. See ``docsLiveCopy(of:role:)``.
+  func docsLiveServer(of configuration: PubNubConfiguration, role: DocsRole) throws -> PubNubServer {
+    let keys = try DocsEnvironment.keys(for: role)
+    var live = configuration
+    live.publishKey = keys.publishKey
+    live.subscribeKey = keys.subscribeKey
+    live.origin = keys.origin
+    let server = PubNubServer(
+      configuration: live,
+      secretKey: try XCTUnwrap(keys.secretKey, "docs-snippets: no secret key for the \(role.rawValue) keyset")
+    )
+    addTeardownBlock {
+      server.pubnub.disconnect()
+    }
+    return server
+  }
+
   private func makeTrackedClient(configuration: PubNubConfiguration, role: DocsRole) -> DocsClient {
     let recorder = DocsRequestRecorder()
     let sessionConfiguration = URLSessionConfiguration.pubnub
@@ -83,20 +107,20 @@ extension XCTestCase {
 
 /// Mints Access Manager tokens with the secret key of a secured keyset, through the existing integration helper.
 ///
-/// The Swift SDK has no grant API, so this happens only in test support, never in a sample.
+/// Only a server may hold the secret key, so this happens only in test support, never in a client sample.
 enum DocsTokens {
   private static let everything = ".*"
 
   static let fullAccess = DataSyncGrant(
-    patterns: [
-      "channels": [everything: .dataSyncAll],
-      "groups": [everything: .all],
-      "uuids": [everything: .all],
-      "users": [everything: .dataSyncAll],
-      "datasync:memberships": [everything: .dataSyncAll],
-      "datasync:entities": [everything: .dataSyncAll],
-      "datasync:relationships": [everything: .dataSyncAll]
-    ],
+    patterns: PubNubServer.TokenResources(
+      channels: [everything: .dataSyncAll],
+      groups: [everything: .all],
+      uuids: [everything: .all],
+      dataSyncEntities: [everything: .dataSyncAll],
+      dataSyncRelationships: [everything: .dataSyncAll],
+      dataSyncMemberships: [everything: .dataSyncAll]
+    ),
+    userPatterns: [everything: .dataSyncAll],
     ttl: 60
   )
 
@@ -110,10 +134,12 @@ enum DocsTokens {
 
   static func token(for keys: DocsKeys, secretKey: String, grant: DataSyncGrant) throws -> String {
     try DataSyncTokenGrant.token(
-      origin: keys.origin,
-      secretKey: secretKey,
-      subscribeKey: keys.subscribeKey,
-      publishKey: keys.publishKey,
+      credentials: DataSyncTestCredentials(
+        publishKey: keys.publishKey,
+        subscribeKey: keys.subscribeKey,
+        secretKey: secretKey,
+        origin: keys.origin
+      ),
       grant: grant
     )
   }

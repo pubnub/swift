@@ -526,10 +526,18 @@ public extension PubNub {
       ), category: .pubNub
     )
 
-    return try FileManagementRouter(
+    let url = try FileManagementRouter(
       .fetchURL(channel: channel, fileId: fileId, filename: filename),
       configuration: configuration
     ).asURL.get()
+
+    guard let synchronousRequestSigner else {
+      return url
+    }
+    guard let signedURL = try synchronousRequestSigner.signed(URLRequest(url: url)).url else {
+      throw PubNubError(.requestMutatorFailure, additional: ["Signing removed the file download URL"])
+    }
+    return signedURL
   }
 
   /// The type of file download task

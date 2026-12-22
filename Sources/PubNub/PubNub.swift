@@ -30,6 +30,8 @@ public class PubNub {
   let subscription: SubscriptionSession
   // Container that holds current Presence states for given channels/channel groups
   let presenceStateContainer: PubNubPresenceStateContainer
+  /// Signs the file download URLs that no session's operators see, when the appended request operator can
+  let synchronousRequestSigner: SynchronousRequestSigner?
 
   /// Creates a PubNub session with the specified configuration
   ///
@@ -46,6 +48,49 @@ public class PubNub {
     fileSession: URLSessionReplaceable? = nil,
     logger: PubNubLogger = PubNubLogger.defaultLogger()
   ) {
+    self.init(
+      configuration: configuration,
+      session: session,
+      subscribeSession: subscribeSession,
+      fileSession: fileSession,
+      logger: logger,
+      appendedRequestOperator: nil
+    )
+  }
+
+  /// Creates a PubNub session whose built-in sessions run `requestOperator` last on every request
+  ///
+  /// The operator applies to the built-in REST, subscribe and presence sessions. It follows every other default
+  /// operator of each session, including the one that adds `instanceid`, so it sees each request as it will be sent.
+  /// It does not apply to a custom session passed in a `PubNub.RequestConfiguration`.
+  ///
+  /// - Parameters:
+  ///   - configuration: The default configurations that will be used
+  ///   - logger: The logger to be used for the PubNub SDK
+  ///   - requestOperator: The operator to run last on every request of the built-in sessions
+  package convenience init(
+    configuration: PubNubConfiguration,
+    logger: PubNubLogger = PubNubLogger.defaultLogger(),
+    appendingRequestOperator requestOperator: RequestOperator
+  ) {
+    self.init(
+      configuration: configuration,
+      session: nil,
+      subscribeSession: nil,
+      fileSession: nil,
+      logger: logger,
+      appendedRequestOperator: requestOperator
+    )
+  }
+
+  private convenience init(
+    configuration: PubNubConfiguration,
+    session: SessionReplaceable?,
+    subscribeSession: SessionReplaceable?,
+    fileSession: URLSessionReplaceable?,
+    logger: PubNubLogger,
+    appendedRequestOperator: RequestOperator?
+  ) {
     let container = DependencyContainer(instanceID: UUID(), configuration: configuration)
     let loggerWithInstanceId = logger.clone(withPubNubInstanceId: container.instanceID)
 
@@ -53,6 +98,7 @@ public class PubNub {
     container.register(value: session, forKey: DefaultHTTPSessionDependencyKey.self)
     container.register(value: subscribeSession, forKey: HTTPSubscribeSessionDependencyKey.self)
     container.register(value: fileSession, forKey: FileURLSessionDependencyKey.self)
+    container.register(value: appendedRequestOperator, forKey: AppendedRequestOperatorDependencyKey.self)
 
     self.init(container: container)
   }
@@ -65,6 +111,7 @@ public class PubNub {
     self.networkSession = container.defaultHTTPSession
     self.fileURLSession = container.fileURLSession
     self.presenceStateContainer = container.presenceStateContainer
+    self.synchronousRequestSigner = container[AppendedRequestOperatorDependencyKey.self] as? SynchronousRequestSigner
 
     logger.debug(
       .customObject(LogMessageContent.CustomObject(

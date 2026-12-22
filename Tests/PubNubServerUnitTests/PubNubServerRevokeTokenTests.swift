@@ -133,6 +133,41 @@ extension PubNubServerRevokeTokenTests {
   }
 }
 
+// MARK: - Custom configuration
+
+extension PubNubServerRevokeTokenTests {
+  func test_RevokeToken_WithCustomConfigurationOfAnotherPublishKey_CompletesWithInvalidArguments() {
+    let revokeExpect = XCTestExpectation(description: "Revoke Token response")
+    let server = makeServer()
+    let session = makeStubSession(
+      statusCode: 200,
+      body: #"{"status":200,"data":{"message":"Success"},"service":"Access Manager"}"#
+    )
+
+    server.revokeToken(
+      "p0F2AkF0Gl_token",
+      custom: PubNub.RequestConfiguration(
+        customSession: session,
+        customConfiguration: PubNubConfiguration(
+          publishKey: "other-pub-key",
+          subscribeKey: "sub-key",
+          userId: "server-user"
+        )
+      )
+    ) { result in
+      switch result {
+      case .success:
+        XCTFail("Revoke Token unexpectedly succeeded")
+      case let .failure(error):
+        XCTAssertEqual(error.pubNubError?.reason, .invalidArguments)
+      }
+      revokeExpect.fulfill()
+    }
+
+    wait(for: [revokeExpect], timeout: 1.0)
+  }
+}
+
 // MARK: - Automatic retry
 
 extension PubNubServerRevokeTokenTests {

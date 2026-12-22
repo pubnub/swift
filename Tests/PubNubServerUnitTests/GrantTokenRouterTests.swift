@@ -18,12 +18,14 @@ final class GrantTokenRouterTests: XCTestCase {
     subscribeKey: "sub-key",
     userId: "server-user"
   )
+  private let signingKeys = SigningKeys(publishKey: "pub-key", secretKeyExists: true)
+  private let signingKeysWithoutSecretKey = SigningKeys(publishKey: "pub-key", secretKeyExists: false)
 
   func test_GrantToken_WithChannelResources_BuildsPostToGrantPath() throws {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": [.read, .write]]),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -38,7 +40,7 @@ final class GrantTokenRouterTests: XCTestCase {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": [.read, .write]]),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -60,7 +62,7 @@ final class GrantTokenRouterTests: XCTestCase {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -79,7 +81,7 @@ final class GrantTokenRouterTests: XCTestCase {
         groups: ["cg-.*": [.read, .manage]],
         uuids: ["user-.*": [.get, .update, .delete]]
       ),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -104,7 +106,7 @@ final class GrantTokenRouterTests: XCTestCase {
         uuids: ["alice": .get]
       ),
       patterns: PubNubServer.TokenResources(groups: ["cg-.*": .read]),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -126,7 +128,7 @@ final class GrantTokenRouterTests: XCTestCase {
       ttl: 60,
       authorizedUserId: "alice",
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -147,7 +149,7 @@ final class GrantTokenRouterTests: XCTestCase {
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
       meta: ["role": "admin", "level": 3, "ratio": 0.5, "active": true],
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -172,7 +174,7 @@ final class GrantTokenRouterTests: XCTestCase {
         dataSyncRelationships: ["assignment.alice": [.get, .create]],
         dataSyncMemberships: ["membership-1": [.get, .create, .update, .delete]]
       ),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -196,7 +198,7 @@ final class GrantTokenRouterTests: XCTestCase {
         dataSyncRelationships: ["^assignment\\..*": .delete],
         dataSyncMemberships: ["^member-.*": .update]
       ),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -217,7 +219,7 @@ final class GrantTokenRouterTests: XCTestCase {
 
 extension GrantTokenRouterTests {
   func test_GrantToken_WithNoResourcesOrPatterns_FailsWithMissingRequiredParameter() {
-    let router = GrantTokenRouter(ttl: 60, secretKeyExists: true, configuration: configuration)
+    let router = GrantTokenRouter(ttl: 60, signingKeys: signingKeys, configuration: configuration)
 
     let error = router.validationError?.pubNubError
 
@@ -230,7 +232,7 @@ extension GrantTokenRouterTests {
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: [:], groups: [:], uuids: [:]),
       patterns: PubNubServer.TokenResources(),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -240,7 +242,7 @@ extension GrantTokenRouterTests {
   }
 
   func test_GrantToken_WithEmptyGrant_FailsToBuildRequest() {
-    let router = GrantTokenRouter(ttl: 60, secretKeyExists: true, configuration: configuration)
+    let router = GrantTokenRouter(ttl: 60, signingKeys: signingKeys, configuration: configuration)
 
     let result = router.asURLRequest
 
@@ -253,7 +255,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: PubNubConfiguration(publishKey: "pub-key", subscribeKey: "", userId: "server-user")
     )
 
@@ -266,7 +268,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
     )
 
@@ -279,7 +281,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: PubNubConfiguration(publishKey: "", subscribeKey: "", userId: "server-user")
     )
 
@@ -291,7 +293,7 @@ extension GrantTokenRouterTests {
   func test_GrantToken_WithMissingPublishKeyAndEmptyGrant_FailsWithMissingPublishKey() {
     let router = GrantTokenRouter(
       ttl: 60,
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
     )
 
@@ -304,7 +306,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      secretKeyExists: false,
+      signingKeys: signingKeysWithoutSecretKey,
       configuration: configuration
     )
 
@@ -315,7 +317,7 @@ extension GrantTokenRouterTests {
   }
 
   func test_GrantToken_WithoutSecretKeyAndWithEmptyGrant_FailsWithMissingSecretKey() {
-    let router = GrantTokenRouter(ttl: 60, secretKeyExists: false, configuration: configuration)
+    let router = GrantTokenRouter(ttl: 60, signingKeys: signingKeysWithoutSecretKey, configuration: configuration)
 
     let error = router.validationError?.pubNubError
 
@@ -327,7 +329,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      secretKeyExists: false,
+      signingKeys: signingKeysWithoutSecretKey,
       configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
     )
 
@@ -342,7 +344,7 @@ extension GrantTokenRouterTests {
       resources: PubNubServer.TokenResources(
         channels: ["room-1": [.read, .write, .manage, .delete, .create, .get, .update, .join]]
       ),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -351,14 +353,11 @@ extension GrantTokenRouterTests {
     XCTAssertNil(error)
   }
 
-  func test_GrantToken_WithAllowedChannelGroupAndUserIdPermissions_PassesValidation() {
+  func test_GrantToken_WithAllOnChannelGroupAndUserIdResources_PassesValidation() {
     let router = GrantTokenRouter(
       ttl: 60,
-      resources: PubNubServer.TokenResources(
-        groups: ["cg-1": [.read, .manage]],
-        uuids: ["alice": [.get, .update, .delete]]
-      ),
-      secretKeyExists: true,
+      resources: PubNubServer.TokenResources(groups: ["cg-1": .all], uuids: ["alice": .all]),
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -367,15 +366,15 @@ extension GrantTokenRouterTests {
     XCTAssertNil(error)
   }
 
-  func test_GrantToken_WithAllowedDataSyncPermissionsOnly_PassesValidation() {
+  func test_GrantToken_WithDataSyncAllOnDataSyncResourcesAndPatterns_PassesValidation() {
     let router = GrantTokenRouter(
       ttl: 60,
-      resources: PubNubServer.TokenResources(dataSyncEntities: ["vehicle.corolla": [.get, .create, .update, .delete]]),
+      resources: PubNubServer.TokenResources(dataSyncEntities: ["vehicle.corolla": .dataSyncAll]),
       patterns: PubNubServer.TokenResources(
-        dataSyncRelationships: ["^assignment\\..*": [.get, .create, .update, .delete]],
-        dataSyncMemberships: ["^member-.*": [.get, .create, .update, .delete]]
+        dataSyncRelationships: ["^assignment\\..*": .dataSyncAll],
+        dataSyncMemberships: ["^member-.*": .dataSyncAll]
       ),
-      secretKeyExists: true,
+      signingKeys: signingKeys,
       configuration: configuration
     )
 
@@ -384,11 +383,35 @@ extension GrantTokenRouterTests {
     XCTAssertNil(error)
   }
 
-  func test_GrantToken_WithReadOnDataSyncEntityResource_FailsWithInvalidArguments() {
+  func test_GrantToken_WithDataSyncCrudOnDataSyncEntity_EncodesRawPermissionValue() throws {
     let router = GrantTokenRouter(
       ttl: 60,
-      resources: PubNubServer.TokenResources(dataSyncEntities: ["vehicle.corolla": [.get, .read]]),
-      secretKeyExists: true,
+      resources: PubNubServer.TokenResources(dataSyncEntities: ["vehicle.corolla": .dataSyncCrud]),
+      signingKeys: signingKeys,
+      configuration: configuration
+    )
+
+    let body = try bodyString(of: router)
+
+    XCTAssertEqual(
+      body,
+      #"{"permissions":{"meta":{},"patterns":{"channels":{},"#
+        + #""datasync:entities":{},"datasync:memberships":{},"datasync:relationships":{},"groups":{},"uuids":{}},"#
+        + #""resources":{"channels":{},"datasync:entities":{"vehicle.corolla":91},"#
+        + #""datasync:memberships":{},"datasync:relationships":{},"#
+        + #""groups":{},"uuids":{}}},"ttl":60}"#
+    )
+  }
+}
+
+// MARK: - Signing keys
+
+extension GrantTokenRouterTests {
+  func test_GrantToken_WithPublishKeyDifferentFromSigningKeys_FailsWithInvalidArguments() {
+    let router = GrantTokenRouter(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      signingKeys: SigningKeys(publishKey: "other-pub-key", secretKeyExists: true),
       configuration: configuration
     )
 
@@ -397,170 +420,48 @@ extension GrantTokenRouterTests {
     XCTAssertEqual(error?.reason, .invalidArguments)
     XCTAssertEqual(
       error?.details,
-      ["DataSync entity resource 'vehicle.corolla' has permissions not allowed on DataSync entities: read. "
-        + "Allowed: delete, create, get, update"]
+      ["The request's Publish Key differs from the Publish Key of the configuration the client was created with, "
+        + "which its Signature carries"]
     )
   }
 
-  func test_GrantToken_WithJoinOnDataSyncRelationshipPattern_FailsWithInvalidArguments() {
+  func test_GrantToken_WithPublishKeyAndNoSigningPublishKey_FailsWithInvalidArguments() {
     let router = GrantTokenRouter(
       ttl: 60,
-      patterns: PubNubServer.TokenResources(dataSyncRelationships: ["^assignment\\..*": [.join, .manage]]),
-      secretKeyExists: true,
+      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      signingKeys: SigningKeys(publishKey: nil, secretKeyExists: true),
       configuration: configuration
     )
 
     let error = router.validationError?.pubNubError
 
     XCTAssertEqual(error?.reason, .invalidArguments)
-    XCTAssertEqual(
-      error?.details,
-      [#"DataSync relationship pattern '^assignment\..*' has permissions not allowed on DataSync relationships: "#
-        + "manage, join. Allowed: delete, create, get, update"]
-    )
   }
 
-  func test_GrantToken_WithDataSyncAllOnDataSyncMembershipResource_FailsWithInvalidArguments() {
+  func test_GrantToken_WithDifferentPublishKeyAndEmptyGrant_FailsWithInvalidArguments() {
     let router = GrantTokenRouter(
       ttl: 60,
-      resources: PubNubServer.TokenResources(dataSyncMemberships: ["membership-1": .dataSyncAll]),
-      secretKeyExists: true,
+      signingKeys: SigningKeys(publishKey: "other-pub-key", secretKeyExists: true),
       configuration: configuration
     )
 
     let error = router.validationError?.pubNubError
 
     XCTAssertEqual(error?.reason, .invalidArguments)
-    XCTAssertEqual(
-      error?.details,
-      ["DataSync membership resource 'membership-1' has permissions not allowed on DataSync memberships: "
-        + "read, write, manage, join. Allowed: delete, create, get, update"]
-    )
   }
 
-  func test_GrantToken_WithUnknownChannelPermissionBit_FailsWithInvalidArguments() {
+  func test_GrantToken_WithoutSecretKeyAndWithDifferentPublishKey_FailsWithMissingSecretKey() {
     let router = GrantTokenRouter(
       ttl: 60,
-      resources: PubNubServer.TokenResources(channels: ["room-1": PAMPermission(rawValue: 256)]),
-      secretKeyExists: true,
+      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      signingKeys: SigningKeys(publishKey: "other-pub-key", secretKeyExists: false),
       configuration: configuration
     )
 
     let error = router.validationError?.pubNubError
 
-    XCTAssertEqual(error?.reason, .invalidArguments)
-    XCTAssertEqual(
-      error?.details,
-      ["Channel resource 'room-1' has permissions not allowed on channels: unknown (raw value 256). "
-        + "Allowed: read, write, manage, delete, create, get, update, join"]
-    )
-  }
-
-  func test_GrantToken_WithJoinOnChannelGroupResource_FailsWithInvalidArguments() {
-    let router = GrantTokenRouter(
-      ttl: 60,
-      resources: PubNubServer.TokenResources(groups: ["cg-1": [.read, .join]]),
-      secretKeyExists: true,
-      configuration: configuration
-    )
-
-    let error = router.validationError?.pubNubError
-
-    XCTAssertEqual(error?.reason, .invalidArguments)
-    XCTAssertEqual(
-      error?.details,
-      ["Channel group resource 'cg-1' has permissions not allowed on channel groups: join. Allowed: read, manage"]
-    )
-  }
-
-  func test_GrantToken_WithWriteOnChannelGroupPattern_FailsWithInvalidArguments() {
-    let router = GrantTokenRouter(
-      ttl: 60,
-      patterns: PubNubServer.TokenResources(groups: ["cg-.*": [.write, .delete]]),
-      secretKeyExists: true,
-      configuration: configuration
-    )
-
-    let error = router.validationError?.pubNubError
-
-    XCTAssertEqual(error?.reason, .invalidArguments)
-    XCTAssertEqual(
-      error?.details,
-      ["Channel group pattern 'cg-.*' has permissions not allowed on channel groups: write, delete. "
-        + "Allowed: read, manage"]
-    )
-  }
-
-  func test_GrantToken_WithReadOnUserIdResource_FailsWithInvalidArguments() {
-    let router = GrantTokenRouter(
-      ttl: 60,
-      resources: PubNubServer.TokenResources(uuids: ["alice": [.get, .read]]),
-      secretKeyExists: true,
-      configuration: configuration
-    )
-
-    let error = router.validationError?.pubNubError
-
-    XCTAssertEqual(error?.reason, .invalidArguments)
-    XCTAssertEqual(
-      error?.details,
-      ["User ID resource 'alice' has permissions not allowed on User IDs: read. Allowed: delete, get, update"]
-    )
-  }
-
-  func test_GrantToken_WithJoinOnUserIdPattern_FailsWithInvalidArguments() {
-    let router = GrantTokenRouter(
-      ttl: 60,
-      patterns: PubNubServer.TokenResources(uuids: ["user-.*": .join]),
-      secretKeyExists: true,
-      configuration: configuration
-    )
-
-    let error = router.validationError?.pubNubError
-
-    XCTAssertEqual(error?.reason, .invalidArguments)
-    XCTAssertEqual(
-      error?.details,
-      ["User ID pattern 'user-.*' has permissions not allowed on User IDs: join. Allowed: delete, get, update"]
-    )
-  }
-
-  func test_GrantToken_WithSeveralInvalidEntries_ReportsEachInOrder() {
-    let router = GrantTokenRouter(
-      ttl: 60,
-      resources: PubNubServer.TokenResources(groups: ["cg-b": .write, "cg-a": .join], uuids: ["alice": .read]),
-      patterns: PubNubServer.TokenResources(groups: ["cg-.*": .get]),
-      secretKeyExists: true,
-      configuration: configuration
-    )
-
-    let error = router.validationError?.pubNubError
-
-    XCTAssertEqual(error?.reason, .invalidArguments)
-    XCTAssertEqual(
-      error?.details,
-      [
-        "Channel group resource 'cg-a' has permissions not allowed on channel groups: join. Allowed: read, manage",
-        "Channel group resource 'cg-b' has permissions not allowed on channel groups: write. Allowed: read, manage",
-        "User ID resource 'alice' has permissions not allowed on User IDs: read. Allowed: delete, get, update",
-        "Channel group pattern 'cg-.*' has permissions not allowed on channel groups: get. Allowed: read, manage"
-      ]
-    )
-  }
-
-  func test_GrantToken_WithInvalidPermission_FailsToBuildRequest() {
-    let router = GrantTokenRouter(
-      ttl: 60,
-      resources: PubNubServer.TokenResources(groups: ["cg-1": .join]),
-      secretKeyExists: true,
-      configuration: configuration
-    )
-
-    let result = router.asURLRequest
-
-    XCTAssertThrowsError(try result.get()) { error in
-      XCTAssertEqual(error.pubNubError?.reason, .invalidArguments)
-    }
+    XCTAssertEqual(error?.reason, .missingRequiredParameter)
+    XCTAssertEqual(error?.details, ["Missing Secret Key"])
   }
 }
 

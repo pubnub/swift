@@ -26,13 +26,14 @@ public extension PubNubServer {
   ///    `PubNubError.Reason.missingPublishAndSubscribeKey`. An empty key counts as missing.
   /// 2. The client was created with an empty Secret Key, and the call fails with
   ///    `PubNubError.Reason.missingRequiredParameter`.
-  /// 3. `resources` and `patterns` are both empty, and the call fails with
+  /// 3. The `customConfiguration` of `requestConfig` has a Publish Key that differs from the one the client was
+  ///    created with, and the call fails with `PubNubError.Reason.invalidArguments`.
+  /// 4. `resources` and `patterns` are both empty, and the call fails with
   ///    `PubNubError.Reason.missingRequiredParameter`.
-  /// 4. An entry holds a permission its resource type doesn't accept, and the call fails with
-  ///    `PubNubError.Reason.invalidArguments`; see ``TokenResources`` for the accepted permissions.
   ///
-  /// Access Manager judges every other input, including the range of `ttl`, and its rejections fail with
-  /// the same `PubNubError` reasons as other requests, such as `PubNubError.Reason.forbidden`.
+  /// Access Manager judges every other input, including the range of `ttl` and the permissions each resource
+  /// type accepts, and its rejections fail with the same `PubNubError` reasons as other requests, such as
+  /// `PubNubError.Reason.forbidden`.
   ///
   /// A failed request isn't retried automatically, whatever the configuration's `automaticRetry`.
   ///
@@ -59,7 +60,7 @@ public extension PubNubServer {
       resources: resources,
       patterns: patterns,
       meta: meta,
-      secretKeyExists: secretKeyExists,
+      signingKeys: signingKeys,
       configuration: requestConfig.customConfiguration ?? pubnub.configuration
     )
 

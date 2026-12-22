@@ -11,12 +11,20 @@
 import Foundation
 import PubNubSDK
 
+/// The keys the client signs its requests with, as Access Manager validation needs them
+struct SigningKeys: Hashable {
+  /// The Publish Key of the configuration the client was created with, which every Signature carries
+  let publishKey: String?
+  /// Whether the client was created with a non-empty Secret Key
+  let secretKeyExists: Bool
+}
+
 /// A router for an Access Manager request under the keyset's grant path.
 ///
 /// Its requests carry none of the client's own Auth Key or Token, and are never retried automatically.
 protocol AccessManagerRouter: AutomaticRetryExemptRouter {
-  /// Whether the client was created with a non-empty Secret Key
-  var secretKeyExists: Bool { get }
+  /// The keys the client signs the request with
+  var signingKeys: SigningKeys { get }
 }
 
 extension AccessManagerRouter {
@@ -30,15 +38,26 @@ extension AccessManagerRouter {
   /// The validation message when the client was created with an empty Secret Key
   static var missingSecretKeyMessage: String { "Missing Secret Key" }
 
-  /// The error for a missing Publish or Subscribe Key, or else for an empty Secret Key, if either applies.
+  /// The validation message when the request's Publish Key isn't the one its Signature carries
+  static var mismatchedPublishKeyMessage: String {
+    "The request's Publish Key differs from the Publish Key of the configuration the client was created with, "
+      + "which its Signature carries"
+  }
+
+  /// The error for a missing Publish or Subscribe Key, else for an empty Secret Key, else for a Publish Key that
+  /// differs from the one the Signature carries, if any applies.
   ///
   /// Each router reports this before the errors of its own inputs.
   var keysValidationError: Error? {
     if let reason = keyValidationErrorReason {
       return PubNubError(reason, router: self)
     }
-    if !secretKeyExists {
+    if !signingKeys.secretKeyExists {
       return PubNubError(.missingRequiredParameter, router: self, additional: [Self.missingSecretKeyMessage])
+    }
+    // A custom configuration can carry another Publish Key, which the Signature wouldn't match
+    if configuration.publishKey != signingKeys.publishKey {
+      return PubNubError(.invalidArguments, router: self, additional: [Self.mismatchedPublishKeyMessage])
     }
     return nil
   }

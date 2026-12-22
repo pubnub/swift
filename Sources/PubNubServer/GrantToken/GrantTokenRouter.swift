@@ -18,7 +18,7 @@ struct GrantTokenRouter: AccessManagerRouter {
   let resources: PubNubServer.TokenResources
   let patterns: PubNubServer.TokenResources
   let meta: [String: JSONCodableScalar]
-  let secretKeyExists: Bool
+  let signingKeys: SigningKeys
   let configuration: RouterConfiguration
 
   init(
@@ -27,7 +27,7 @@ struct GrantTokenRouter: AccessManagerRouter {
     resources: PubNubServer.TokenResources = PubNubServer.TokenResources(),
     patterns: PubNubServer.TokenResources = PubNubServer.TokenResources(),
     meta: [String: JSONCodableScalar] = [:],
-    secretKeyExists: Bool,
+    signingKeys: SigningKeys,
     configuration: RouterConfiguration
   ) {
     self.ttl = ttl
@@ -35,7 +35,7 @@ struct GrantTokenRouter: AccessManagerRouter {
     self.resources = resources
     self.patterns = patterns
     self.meta = meta
-    self.secretKeyExists = secretKeyExists
+    self.signingKeys = signingKeys
     self.configuration = configuration
   }
 
@@ -75,13 +75,7 @@ struct GrantTokenRouter: AccessManagerRouter {
     if resources.isEmpty, patterns.isEmpty {
       return PubNubError(.missingRequiredParameter, router: self, additional: [Self.emptyGrantMessage])
     }
-
-    let disallowed = resources.disallowedPermissionMessages(as: .resource)
-      + patterns.disallowedPermissionMessages(as: .pattern)
-    if !disallowed.isEmpty {
-      return PubNubError(.invalidArguments, router: self, additional: disallowed)
-    }
-
+    // Access Manager judges which permissions each resource type accepts
     return nil
   }
 }
@@ -92,122 +86,10 @@ private extension GrantTokenRouter {
   static let emptyGrantMessage = "Grant Token requires at least one resource or pattern"
 }
 
-/// A resource type a Token can grant permissions on, with the permissions Access Manager accepts for it
-private enum TokenResourceType: CaseIterable {
-  case channel
-  case channelGroup
-  case userId
-  case dataSyncEntity
-  case dataSyncRelationship
-  case dataSyncMembership
-
-  var allowedPermissions: PAMPermission {
-    switch self {
-    case .channel:
-      return [.read, .write, .manage, .delete, .create, .get, .update, .join]
-    case .channelGroup:
-      return [.read, .manage]
-    case .userId:
-      return [.get, .update, .delete]
-    case .dataSyncEntity, .dataSyncRelationship, .dataSyncMembership:
-      return [.get, .create, .update, .delete]
-    }
-  }
-
-  var singularName: String {
-    switch self {
-    case .channel:
-      return "Channel"
-    case .channelGroup:
-      return "Channel group"
-    case .userId:
-      return "User ID"
-    case .dataSyncEntity:
-      return "DataSync entity"
-    case .dataSyncRelationship:
-      return "DataSync relationship"
-    case .dataSyncMembership:
-      return "DataSync membership"
-    }
-  }
-
-  var pluralName: String {
-    switch self {
-    case .channel:
-      return "channels"
-    case .channelGroup:
-      return "channel groups"
-    case .userId:
-      return "User IDs"
-    case .dataSyncEntity:
-      return "DataSync entities"
-    case .dataSyncRelationship:
-      return "DataSync relationships"
-    case .dataSyncMembership:
-      return "DataSync memberships"
-    }
-  }
-}
-
-/// Whether a grant entry names a resource or a pattern, as validation messages call it
-private enum TokenEntryKind: String {
-  case resource
-  case pattern
-}
-
 private extension PubNubServer.TokenResources {
   /// Whether no resource type has any entry
   var isEmpty: Bool {
-    TokenResourceType.allCases.allSatisfy { permissions(for: $0).isEmpty }
-  }
-
-  func permissions(for type: TokenResourceType) -> [String: PAMPermission] {
-    switch type {
-    case .channel:
-      return channels
-    case .channelGroup:
-      return groups
-    case .userId:
-      return uuids
-    case .dataSyncEntity:
-      return dataSyncEntities
-    case .dataSyncRelationship:
-      return dataSyncRelationships
-    case .dataSyncMembership:
-      return dataSyncMemberships
-    }
-  }
-
-  /// One message per entry holding a permission its resource type doesn't accept, by type and then by name
-  func disallowedPermissionMessages(as kind: TokenEntryKind) -> [String] {
-    TokenResourceType.allCases.flatMap { type in
-      permissions(for: type)
-        .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
-        .compactMap { name, permission -> String? in
-          let disallowed = permission.subtracting(type.allowedPermissions)
-          guard !disallowed.isEmpty else {
-            return nil
-          }
-          return "\(type.singularName) \(kind.rawValue) '\(name)' has permissions not allowed on \(type.pluralName): "
-            + "\(disallowed.permissionNames). Allowed: \(type.allowedPermissions.permissionNames)"
-        }
-    }
-  }
-}
-
-private extension PAMPermission {
-  /// Every single permission Access Manager defines, in bit order
-  static let knownPermissions: [PAMPermission] = [.read, .write, .manage, .delete, .create, .get, .update, .join]
-
-  /// The names of the permissions in this set, in bit order, and any bits outside the known permissions
-  var permissionNames: String {
-    // The description of a single permission is its name
-    var names = Self.knownPermissions.filter { contains($0) }.map(\.description)
-    let unknown = subtracting(PAMPermission(Self.knownPermissions))
-    if !unknown.isEmpty {
-      names.append("unknown (raw value \(unknown.rawValue))")
-    }
-    return names.joined(separator: ", ")
+    [channels, groups, uuids, dataSyncEntities, dataSyncRelationships, dataSyncMemberships].allSatisfy(\.isEmpty)
   }
 }
 

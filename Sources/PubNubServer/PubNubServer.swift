@@ -28,6 +28,11 @@ import PubNubSDK
 ///
 /// - Important: A request that you send with a custom session, by passing a `PubNub.RequestConfiguration`
 ///   whose `customSession` is set, bypasses Signing and isn't signed.
+/// - Important: Every Signature carries the Publish Key of the configuration you create the client with, and is
+///   computed with its Secret Key. A request that you send with a `PubNub.RequestConfiguration` whose
+///   `customConfiguration` uses another keyset is still signed with these keys, so the service rejects it.
+///   ``grantToken(ttl:authorizedUserId:resources:patterns:meta:custom:completion:)`` and
+///   ``revokeToken(_:custom:completion:)`` fail before sending any request when the Publish Key differs.
 /// - Note: A file download URL is signed when it's generated, so it stops working once its `timestamp` falls outside
 ///   the service's Signature window, as a URL from the JavaScript SDK's `getFileUrl` does. Generate a new URL for each
 ///   download instead of storing one. A download resumed from `resumeData` replays its original signed request with
@@ -37,8 +42,8 @@ import PubNubSDK
 public struct PubNubServer {
   /// The client that sends signed requests; use it for every PubNub operation.
   public let pubnub: PubNub
-  /// Whether the client was created with a non-empty Secret Key; Access Manager requests fail early without one
-  let secretKeyExists: Bool
+  /// The keys every request is signed with, which Access Manager requests check before they are sent
+  let signingKeys: SigningKeys
 
   /// Creates a server client that signs its requests with a Secret Key.
   ///
@@ -58,6 +63,6 @@ public struct PubNubServer {
   ) {
     let signer = RequestSigner(publishKey: configuration.publishKey ?? "", secretKey: secretKey)
     pubnub = PubNub(configuration: configuration, logger: logger, appendingRequestOperator: signer)
-    secretKeyExists = !secretKey.isEmpty
+    signingKeys = SigningKeys(publishKey: configuration.publishKey, secretKeyExists: !secretKey.isEmpty)
   }
 }

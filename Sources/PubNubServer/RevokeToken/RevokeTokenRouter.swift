@@ -16,7 +16,7 @@ import PubNubSDK
 /// The Token is percent-encoded in the path with the canonical Access Manager encoding.
 struct RevokeTokenRouter: AccessManagerRouter {
   let token: String
-  let secretKeyExists: Bool
+  let signingKeys: SigningKeys
   let configuration: RouterConfiguration
 
   var category: String { "Revoke Token" }
@@ -71,7 +71,7 @@ private struct GrantPathRouter: AccessManagerRouter {
   var category: String { "Revoke Token" }
   var keysRequired: PNKeyRequirement { .none }
   // ``RevokeTokenRouter`` has validated the keys and the Secret Key before it builds its URL with this
-  var secretKeyExists: Bool { true }
+  var signingKeys: SigningKeys { SigningKeys(publishKey: configuration.publishKey, secretKeyExists: true) }
 
   var path: Result<String, Error> {
     .success(grantPath)

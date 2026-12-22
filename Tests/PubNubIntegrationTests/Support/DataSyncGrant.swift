@@ -45,14 +45,6 @@ struct DataSyncGrant: Hashable {
   /// Whether `PubNubServer.grantToken` can issue this grant
   var isGrantTokenInput: Bool {
     userPatterns.isEmpty && projectionPatterns.isEmpty
-      && Self.hasOnlyDataSyncCrud(resources) && Self.hasOnlyDataSyncCrud(patterns)
-  }
-
-  /// `grantToken` rejects DataSync permissions beyond these, such as `.dataSyncAll`
-  private static func hasOnlyDataSyncCrud(_ resources: PubNubServer.TokenResources) -> Bool {
-    [resources.dataSyncEntities, resources.dataSyncRelationships, resources.dataSyncMemberships]
-      .flatMap(\.values)
-      .allSatisfy { $0.isSubset(of: crud) }
   }
 }
 

@@ -25,7 +25,9 @@ public extension PubNubServer {
   ///    `PubNubError.Reason.missingPublishAndSubscribeKey`. An empty key counts as missing.
   /// 2. The client was created with an empty Secret Key, and the call fails with
   ///    `PubNubError.Reason.missingRequiredParameter`.
-  /// 3. `token` is empty, and the call fails with `PubNubError.Reason.missingRequiredParameter`.
+  /// 3. The `customConfiguration` of `requestConfig` has a Publish Key that differs from the one the client was
+  ///    created with, and the call fails with `PubNubError.Reason.invalidArguments`.
+  /// 4. `token` is empty, and the call fails with `PubNubError.Reason.missingRequiredParameter`.
   ///
   /// Access Manager judges every other Token, and its rejections fail with the same `PubNubError` reasons
   /// as other requests.
@@ -47,7 +49,7 @@ public extension PubNubServer {
   ) {
     let router = RevokeTokenRouter(
       token: token,
-      secretKeyExists: secretKeyExists,
+      signingKeys: signingKeys,
       configuration: requestConfig.customConfiguration ?? pubnub.configuration
     )
 

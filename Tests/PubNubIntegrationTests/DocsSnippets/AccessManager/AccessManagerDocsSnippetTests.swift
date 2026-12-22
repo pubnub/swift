@@ -70,8 +70,7 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
 
     // Act
     // snippet.parse-token-data-sync
-    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
-    // grant call and passes the token string to the app
+    // grantedToken comes from your server, which makes the grant call and passes the token string to the app
     if let token = pubnub.parse(token: grantedToken) {
       print("Entity permissions: \(token.resources.dataSyncEntities)")
       print("Membership permissions: \(token.resources.dataSyncMemberships)")
@@ -112,8 +111,7 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
 
     // Act
     // snippet.parse-token
-    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
-    // grant call and passes the token string to the app
+    // grantedToken comes from your server, which makes the grant call and passes the token string to the app
     if let token = pubnub.parse(token: grantedToken) {
       print("The token authorizes \(String(describing: token.authorizedUUID))")
       print("The token was issued at \(token.timestamp) with a ttl of \(token.ttl)")
@@ -163,8 +161,7 @@ final class AccessManagerDocsSnippetTests: XCTestCase {
 
     // Act
     // snippet.set-token
-    // grantedToken comes from your server. The Swift SDK has no grant API, so your server makes the
-    // grant call and passes the token string to the app
+    // grantedToken comes from your server, which makes the grant call and passes the token string to the app
     // Store the token, so the client sends it with its requests
     pubnub.set(token: grantedToken)
     // snippet.end

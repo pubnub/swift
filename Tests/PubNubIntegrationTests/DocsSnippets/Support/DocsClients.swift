@@ -56,6 +56,29 @@ extension XCTestCase {
     return makeTrackedClient(configuration: live, role: role)
   }
 
+  /// Builds the `server` a Server SDK sample uses, on the live keyset of `role`. It holds no token, so only the
+  /// Signature authorizes its requests. The client is stopped when the test ends.
+  func docsServer(_ role: DocsRole, userId: String = "docs-snippets-user") throws -> PubNubServer {
+    try docsLiveServer(of: PubNubConfiguration(publishKey: nil, subscribeKey: "", userId: userId), role: role)
+  }
+
+  /// A live twin of a server client a sample built itself with `"demo"` keys. See ``docsLiveCopy(of:role:)``.
+  func docsLiveServer(of configuration: PubNubConfiguration, role: DocsRole) throws -> PubNubServer {
+    let keys = try DocsEnvironment.keys(for: role)
+    var live = configuration
+    live.publishKey = keys.publishKey
+    live.subscribeKey = keys.subscribeKey
+    live.origin = keys.origin
+    let server = PubNubServer(
+      configuration: live,
+      secretKey: try XCTUnwrap(keys.secretKey, "docs-snippets: no secret key for the \(role.rawValue) keyset")
+    )
+    addTeardownBlock {
+      server.pubnub.disconnect()
+    }
+    return server
+  }
+
   private func makeTrackedClient(configuration: PubNubConfiguration, role: DocsRole) -> DocsClient {
     let recorder = DocsRequestRecorder()
     let sessionConfiguration = URLSessionConfiguration.pubnub

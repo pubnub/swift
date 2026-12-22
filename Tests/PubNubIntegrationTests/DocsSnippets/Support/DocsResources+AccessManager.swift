@@ -13,7 +13,7 @@ import Foundation
 extension DocsResources {
   /// Literal names of the Access Manager samples.
   static let accessManager = DocsResourceSet(
-    channels: ["access-manager-channel"]
+    channels: ["access-manager-channel", "my-channel", "channel-a", "room-.*"]
   )
 
   /// The DataSync entity the parse-token-data-sync sample reads. Its area runs on the datasync keyset.

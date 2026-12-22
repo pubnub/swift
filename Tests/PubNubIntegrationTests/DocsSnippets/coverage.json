@@ -35,6 +35,49 @@
     "role": "datasync",
     "test": "test_SetToken_GrantedToken_DataSyncReadSucceedsWithTheToken"
   },
+  "AccessManager/AccessManagerServerDocsSnippetTests.swift#grant-token": {
+    "file": "AccessManager/AccessManagerServerDocsSnippetTests.swift",
+    "id": "grant-token",
+    "mode": "live",
+    "role": "pam",
+    "test": "test_GrantToken_ChannelsGroupsAndUserIds_ParsesBackWithTheGrantedPermissions"
+  },
+  "AccessManager/AccessManagerServerDocsSnippetTests.swift#grant-token-data-sync": {
+    "file": "AccessManager/AccessManagerServerDocsSnippetTests.swift",
+    "id": "grant-token-data-sync",
+    "mode": "live",
+    "role": "datasync",
+    "test": "test_GrantTokenDataSync_FleetPatterns_ParsesBackWithTheGrantedPermissions"
+  },
+  "AccessManager/AccessManagerServerDocsSnippetTests.swift#import": {
+    "file": "AccessManager/AccessManagerServerDocsSnippetTests.swift",
+    "id": "import",
+    "mode": "compile-only",
+    "reason": "the samples' imports, compiled with the test target",
+    "role": null,
+    "test": null
+  },
+  "AccessManager/AccessManagerServerDocsSnippetTests.swift#revoke-token": {
+    "file": "AccessManager/AccessManagerServerDocsSnippetTests.swift",
+    "id": "revoke-token",
+    "mode": "live",
+    "role": "pam",
+    "test": "test_RevokeToken_GrantedToken_IsAccepted"
+  },
+  "AccessManager/AccessManagerServerDocsSnippetTests.swift#server-client": {
+    "file": "AccessManager/AccessManagerServerDocsSnippetTests.swift",
+    "id": "server-client",
+    "mode": "live",
+    "role": "pam",
+    "test": "test_ServerClient_SecretKey_SignsRequestsWithoutAToken"
+  },
+  "AccessManager/AccessManagerServerDocsSnippetTests.swift#server-publish": {
+    "file": "AccessManager/AccessManagerServerDocsSnippetTests.swift",
+    "id": "server-publish",
+    "mode": "live",
+    "role": "pam",
+    "test": "test_ServerPublish_SignedRequest_ReturnsTimetoken"
+  },
   "AppContext/AppContextDocsSnippetTests.swift#all-channel-metadata": {
     "file": "AppContext/AppContextDocsSnippetTests.swift",
     "id": "all-channel-metadata",

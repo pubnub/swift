@@ -106,12 +106,13 @@ enum DocsManifest {
   }
 
   /// The role the first `docsClient(.<role>` or `docsLiveCopy(of:..., role: .<role>` of a test body names.
+  /// `docsServer` and `docsLiveServer` count the same way.
   static func role(in body: String) -> String? {
     LintPattern.capture(roleExpression, group: 1, in: body) ?? LintPattern.capture(roleExpression, group: 2, in: body)
   }
 
   private static let roleExpression = LintPattern.compile(
-    #"docsClient\(\s*\.(open|pam|datasync)\b|docsLiveCopy\([\s\S]*?role:\s*\.(open|pam|datasync)\b"#
+    #"docs(?:Client|Server)\(\s*\.(open|pam|datasync)\b|docsLive(?:Copy|Server)\([\s\S]*?role:\s*\.(open|pam|datasync)\b"#
   )
 
   /// The body of `name`: first in the same file, then in a file of the same folder (for `used-by`).

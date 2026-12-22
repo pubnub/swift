@@ -722,6 +722,7 @@
 		D0C5EF7C2CB99A12BB17D9EC /* DocsResources+Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C551A71D30724004B2BF48 /* DocsResources+Entities.swift */; };
 		D0C5456FB81FD8D1018652C2 /* AppContextDocsSnippetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C54F369736809A0F81C4A1 /* AppContextDocsSnippetTests.swift */; };
 		D0C585BFCFD712EA9A4AD51C /* AccessManagerDocsSnippetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C51FDA9D6613A03A0DF254 /* AccessManagerDocsSnippetTests.swift */; };
+		D0C5A15E2B7F4C9031D86E01 /* AccessManagerServerDocsSnippetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C5A15E2B7F4C9031D86E02 /* AccessManagerServerDocsSnippetTests.swift */; };
 		D0C5A953EEA439A1A80B6EA8 /* DocsResources+AppContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C513C9901F428679DB54F7 /* DocsResources+AppContext.swift */; };
 		D0C5366EB9C8DFF18EB60A4D /* DocsResources+AccessManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C5DCA7ACF8713181AEFE39 /* DocsResources+AccessManager.swift */; };
 		D0C51F43B1C93B79462B19B5 /* DataSyncEntitiesDocsSnippetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C5E0ADEC9639680036C162 /* DataSyncEntitiesDocsSnippetTests.swift */; };
@@ -1621,6 +1622,7 @@
 		D0C551A71D30724004B2BF48 /* DocsResources+Entities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocsResources+Entities.swift"; sourceTree = "<group>"; };
 		D0C54F369736809A0F81C4A1 /* AppContextDocsSnippetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContextDocsSnippetTests.swift; sourceTree = "<group>"; };
 		D0C51FDA9D6613A03A0DF254 /* AccessManagerDocsSnippetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessManagerDocsSnippetTests.swift; sourceTree = "<group>"; };
+		D0C5A15E2B7F4C9031D86E02 /* AccessManagerServerDocsSnippetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessManagerServerDocsSnippetTests.swift; sourceTree = "<group>"; };
 		D0C513C9901F428679DB54F7 /* DocsResources+AppContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocsResources+AppContext.swift"; sourceTree = "<group>"; };
 		D0C5DCA7ACF8713181AEFE39 /* DocsResources+AccessManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DocsResources+AccessManager.swift"; sourceTree = "<group>"; };
 		D0C5E0ADEC9639680036C162 /* DataSyncEntitiesDocsSnippetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncEntitiesDocsSnippetTests.swift; sourceTree = "<group>"; };
@@ -3985,6 +3987,7 @@
 			isa = PBXGroup;
 			children = (
 				D0C51FDA9D6613A03A0DF254 /* AccessManagerDocsSnippetTests.swift */,
+				D0C5A15E2B7F4C9031D86E02 /* AccessManagerServerDocsSnippetTests.swift */,
 			);
 			path = AccessManager;
 			sourceTree = "<group>";
@@ -4935,6 +4938,7 @@
 				D0C5EF7C2CB99A12BB17D9EC /* DocsResources+Entities.swift in Sources */,
 				D0C5456FB81FD8D1018652C2 /* AppContextDocsSnippetTests.swift in Sources */,
 				D0C585BFCFD712EA9A4AD51C /* AccessManagerDocsSnippetTests.swift in Sources */,
+				D0C5A15E2B7F4C9031D86E01 /* AccessManagerServerDocsSnippetTests.swift in Sources */,
 				D0C5A953EEA439A1A80B6EA8 /* DocsResources+AppContext.swift in Sources */,
 				D0C5366EB9C8DFF18EB60A4D /* DocsResources+AccessManager.swift in Sources */,
 				D0C51F43B1C93B79462B19B5 /* DataSyncEntitiesDocsSnippetTests.swift in Sources */,

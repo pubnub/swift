@@ -22,20 +22,42 @@ import Foundation
 #endif
 
 public extension URL {
-  /// Appends new query items to an existing URL
-  /// - parameters:
-  ///   - queryItems: The `URLQueryItem` collection to append
-  /// - returns: A new URL with the provided query items or nil if the appending failed
+  /// Returns a copy of the URL with the given query items added to its query.
+  ///
+  /// An item whose name is already in the query replaces the existing value in place. The existing query
+  /// keeps its percent-encoding, and new names and values encode `+` and `?` as `%2B` and `%3F`,
+  /// so neither is read as a space or as the start of the query.
+  ///
+  /// - Parameter queryItems: The unencoded query items to add
+  /// - Returns: The URL with the added query items, or `nil` if the URL can't be parsed into components
   func appendingQueryItems(_ queryItems: [URLQueryItem]) -> URL? {
-    var urlComponents = URLComponents(string: absoluteString)
-
-    if urlComponents?.queryItems != nil {
-      urlComponents?.queryItems?.merge(queryItems)
-    } else {
-      urlComponents?.queryItems = queryItems
+    guard var urlComponents = URLComponents(string: absoluteString) else {
+      return nil
     }
 
-    return urlComponents?.url
+    // Read the existing items percent-encoded, because decoding and re-encoding them would turn `%2B` back into `+`
+    var percentEncodedQueryItems = urlComponents.percentEncodedQueryItems ?? []
+    for newItem in Self.percentEncodedQueryItems(queryItems) {
+      // The URL can encode the same name differently, such as `a+b` and `a%2Bb`, so match the decoded names
+      let newName = newItem.name.removingPercentEncoding
+      if let index = percentEncodedQueryItems.firstIndex(where: { $0.name.removingPercentEncoding == newName }) {
+        percentEncodedQueryItems[index] = newItem
+      } else {
+        percentEncodedQueryItems.append(newItem)
+      }
+    }
+    urlComponents.percentEncodedQueryItems = percentEncodedQueryItems
+
+    return urlComponents.url
+  }
+
+  /// Percent-encodes query items the way `HTTPRouter` encodes a request's query
+  private static func percentEncodedQueryItems(_ queryItems: [URLQueryItem]) -> [URLQueryItem] {
+    var encoder = URLComponents()
+    encoder.queryItems = queryItems
+    encoder.percentEncodedQuery = encoder.percentEncodedQuery?.additionalQueryEncoding
+
+    return encoder.percentEncodedQueryItems ?? []
   }
 
   /// The size of the file found at the URL

@@ -32,4 +32,17 @@ final class PubNubServerFileDownloadTests: XCTestCase {
     XCTAssertEqual(components.percentEncodedPath, "/v1/files/sub-c-key/channels/channel/files/file-id/name.txt")
     XCTAssertEqual(url, expectedRequest.url)
   }
+
+  func test_FileURLSession_OfServerClient_StartsTransfersWithoutSystemScheduling() {
+    let server = PubNubServer(
+      configuration: PubNubConfiguration(publishKey: "pub-c-key", subscribeKey: "sub-c-key", userId: "user"),
+      secretKey: "sec-c-test-only-not-a-real-key"
+    )
+
+    let sessionConfiguration = server.pubnub.fileURLSession.configuration
+
+    // Only a background session has an identifier, and the system can delay its transfers past the Signature window
+    XCTAssertNil(sessionConfiguration.identifier)
+    XCTAssertFalse(sessionConfiguration.isDiscretionary)
+  }
 }

@@ -21,6 +21,8 @@ import PubNubSDK
 /// File downloads are signed too: `download(file:toFileURL:resumeData:downloadTask:completion:)` sends a signed
 /// request, and `generateFileDownloadURL(channel:fileId:filename:)` returns a URL that carries a `timestamp` and a
 /// Signature. Only the request to PubNub is signed; the storage location it redirects to is already authorized.
+/// Unlike a `PubNub` client's, file uploads and downloads don't continue in the background while the app is
+/// suspended, because the system could delay a background download until its Signature expires.
 ///
 /// The Signature covers the body of a POST, PATCH or PUT request as UTF-8 text, except for publish requests,
 /// which are signed without their body. A request whose signed body isn't valid UTF-8 fails with
@@ -55,7 +57,9 @@ public struct PubNubServer {
   ///     ``grantToken(ttl:authorizedUserId:resources:patterns:meta:custom:completion:)`` and
   ///     ``revokeToken(_:custom:completion:)`` fail before sending any request. Other requests are still
   ///     sent, signed with the empty key, and a keyset that requires Signatures rejects them.
-  ///   - logger: The logger that receives the client's log messages.
+  ///   - logger: The logger that receives the client's log messages. At the `trace` level they include whole
+  ///     requests and responses, and with them the Tokens you grant and revoke, so protect those logs as you
+  ///     would the Tokens.
   public init(
     configuration: PubNubConfiguration,
     secretKey: String,

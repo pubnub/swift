@@ -183,7 +183,26 @@ server.grantToken(
 }
 ```
 
-The client sets the token with `pubnub.set(token: token)`. To invalidate a token before its TTL expires, call `server.revokeToken(token)`; this also needs token revoke enabled on the keyset. Use `server.pubnub` for every other operation: it works like a `PubNub` client, and its requests are signed.
+The client sets the token with `pubnub.set(token: token)`.
+
+### Revoke a token
+
+To invalidate a token before its TTL expires, revoke it. This also needs token revoke enabled on the keyset:
+
+```swift
+server.revokeToken(token) { result in
+  switch result {
+  case .success:
+    print("Token revoked")
+  case let .failure(error):
+    print("Revoke Token failed: \(error)")
+  }
+}
+```
+
+### Run other operations
+
+Use `server.pubnub` for every other operation: it works like a `PubNub` client, and its requests are signed.
 
 ## Build with an AI coding assistant
 

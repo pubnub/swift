@@ -192,7 +192,6 @@ final class PubNubServerIntegrationTests: XCTestCase {
   func test_DownloadFile_FromServerClientOnSignatureEnforcingKeyset_ReturnsUploadedContents() throws {
     let downloadExpect = XCTestExpectation(description: "Download response")
     let server = makeServer()
-    server.pubnub.fileURLSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
     let channel = randomString()
     let localFileURL = FileManager.default.temporaryDirectory.appendingPathComponent(randomString())
     var uploadedFile: PubNubFile?

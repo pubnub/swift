@@ -112,6 +112,12 @@ final class PubNubAppendedRequestOperatorTests: XCTestCase {
     }
   }
 
+  func test_FileURLSession_OfClientWithoutAppendedOperator_IsBackgroundSession() {
+    let pubnub = PubNub(configuration: makeFilesConfig())
+
+    XCTAssertEqual(pubnub.fileURLSession.configuration.identifier, "pubnub.background")
+  }
+
   func test_Download_FromClientWithAppendedSigner_StartsTaskForSignedURL() throws {
     let downloadExpect = XCTestExpectation(description: "Download response")
     let signer = StubRequestSigner(appending: URLQueryItem(name: "signature", value: "stub-signature"))

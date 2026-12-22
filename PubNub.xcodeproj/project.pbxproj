@@ -1445,14 +1445,12 @@
 		1BD83765CA9F313E74886FB0 /* RevokeTokenRouterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RevokeTokenRouterTests.swift; sourceTree = "<group>"; };
 		E9D764853AA3B87CCF39BA98 /* PubNubServerRevokeTokenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PubNubServerRevokeTokenTests.swift; sourceTree = "<group>"; };
 		B5111C3C37253137B99DC41E /* PubNubServerFileDownloadTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PubNubServerFileDownloadTests.swift; sourceTree = "<group>"; };
-		836F94C78EAC66C6343EC409 /* revoke-token.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "revoke-token.swift"; sourceTree = "<group>"; };
 		60BECB9183A152E1F2175D84 /* RequestSigner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RequestSigner.swift; sourceTree = "<group>"; };
 		2DDB6A189474A9CE4B3B3FF5 /* TokenResources.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TokenResources.swift; sourceTree = "<group>"; };
 		3098C233F1F7936D77B64D8D /* GrantTokenRouter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GrantTokenRouter.swift; sourceTree = "<group>"; };
 		94D61584FB0DF1CAE2257CC7 /* PubNubServer+GrantToken.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "PubNubServer+GrantToken.swift"; sourceTree = "<group>"; };
 		6D5E27B8C1E8B5B9216A571E /* GrantTokenRouterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GrantTokenRouterTests.swift; sourceTree = "<group>"; };
 		6263DB938AF0ABDBBA8D144D /* PubNubServerGrantTokenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PubNubServerGrantTokenTests.swift; sourceTree = "<group>"; };
-		2F73A332D7B87188482AA75C /* grant-token.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "grant-token.swift"; sourceTree = "<group>"; };
 		669D91BCD5DABAFC6327D51E /* SubscribeRouterTests+MessageAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscribeRouterTests+MessageAction.swift"; sourceTree = "<group>"; };
 		79407BBE271D4CFA0032076C /* PubNubContractTests-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "PubNubContractTests-Bridging-Header.h"; path = "Tests/PubNubContractTests/PubNubContractTests-Bridging-Header.h"; sourceTree = SOURCE_ROOT; };
 		79407BBF271D4CFA0032076C /* PubNubContractTestCase.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PubNubContractTestCase.swift; path = Tests/PubNubContractTests/Support/PubNubContractTestCase.swift; sourceTree = SOURCE_ROOT; };
@@ -1473,7 +1471,6 @@
 		7A5E00022F00000100A1B2C3 /* AESGCMCryptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AESGCMCryptor.swift; sourceTree = "<group>"; };
 		7A5E00062F00000100A1B2C3 /* AESGCMCryptorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AESGCMCryptorTests.swift; sourceTree = "<group>"; };
 		84AE887D2C0D9CFA009FB148 /* KMPAnyJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPAnyJSON.swift; sourceTree = "<group>"; };
-		894C7A41A1A28EB29C0FAE47 /* server-client.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "server-client.swift"; sourceTree = "<group>"; };
 		92D89861A1FB466E07F907D0 /* PubNubServerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PubNubServerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		979DD162B86D78BE9B72DEEF /* Pods-PubNubContractTestsBeta.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PubNubContractTestsBeta.debug.xcconfig"; path = "Target Support Files/Pods-PubNubContractTestsBeta/Pods-PubNubContractTestsBeta.debug.xcconfig"; sourceTree = "<group>"; };
 		98122CED5402A3B8DF3D1E74 /* PubNubDataSyncEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PubNubDataSyncEvent.swift; sourceTree = "<group>"; };
@@ -1532,11 +1529,6 @@
 		DA7A5C000000000000000061 /* Subscribable+PubNub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Subscribable+PubNub.swift"; sourceTree = "<group>"; };
 		DA7A5C000000000000000200 /* subscription_unknownMessageType_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = subscription_unknownMessageType_success.json; sourceTree = "<group>"; };
 		DA7A5C0000000000000FF02 /* datasync_entity_put_created_201.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_entity_put_created_201.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_entity_put_created_201.json; sourceTree = SOURCE_ROOT; };
-		DA7B5C000000000000000065 /* data-sync-users.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "data-sync-users.swift"; sourceTree = "<group>"; };
-		DA7B5C000000000000000066 /* data-sync-channels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "data-sync-channels.swift"; sourceTree = "<group>"; };
-		DA7B5C000000000000000067 /* data-sync-memberships.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "data-sync-memberships.swift"; sourceTree = "<group>"; };
-		DA7B5C000000000000000068 /* data-sync-entities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "data-sync-entities.swift"; sourceTree = "<group>"; };
-		DA7B5C000000000000000069 /* data-sync-relationships.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "data-sync-relationships.swift"; sourceTree = "<group>"; };
 		DA7C5C000000000000000003 /* create-classes.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "create-classes.sh"; sourceTree = "<group>"; };
 		DA7C5C000000000000000004 /* delete-classes.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "delete-classes.sh"; sourceTree = "<group>"; };
 		DA7C5C000000000000000005 /* shared.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = shared.sh; sourceTree = "<group>"; };
@@ -3060,170 +3052,6 @@
 				3DD6AB142F879C05004196D1 /* settings.json */,
 			);
 			path = .claude;
-			sourceTree = "<group>";
-		};
-		3DD6AB4D2F87F8A8004196D1 /* AccessManager */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB4C2F87F8A8004196D1 /* access-manager.swift */,
-				894C7A41A1A28EB29C0FAE47 /* server-client.swift */,
-				2F73A332D7B87188482AA75C /* grant-token.swift */,
-				836F94C78EAC66C6343EC409 /* revoke-token.swift */,
-			);
-			path = AccessManager;
-			sourceTree = "<group>";
-		};
-		3DD6AB4F2F87F8A8004196D1 /* AppContext */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB4E2F87F8A8004196D1 /* app-context.swift */,
-			);
-			path = AppContext;
-			sourceTree = "<group>";
-		};
-		3DD6AB512F87F8A8004196D1 /* ChannelGroup */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB502F87F8A8004196D1 /* channel-group.swift */,
-			);
-			path = ChannelGroup;
-			sourceTree = "<group>";
-		};
-		3DD6AB532F87F8A8004196D1 /* Configuration */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB522F87F8A8004196D1 /* configuration.swift */,
-			);
-			path = Configuration;
-			sourceTree = "<group>";
-		};
-		3DD6AB552F87F8A8004196D1 /* Entities */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB542F87F8A8004196D1 /* entities.swift */,
-			);
-			path = Entities;
-			sourceTree = "<group>";
-		};
-		3DD6AB572F87F8A8004196D1 /* Files */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB562F87F8A8004196D1 /* files.swift */,
-			);
-			path = Files;
-			sourceTree = "<group>";
-		};
-		3DD6AB592F87F8A8004196D1 /* History */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB582F87F8A8004196D1 /* history.swift */,
-			);
-			path = History;
-			sourceTree = "<group>";
-		};
-		3DD6AB5B2F87F8A8004196D1 /* ListenersOld */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB5A2F87F8A8004196D1 /* listeners-old.swift */,
-			);
-			path = ListenersOld;
-			sourceTree = "<group>";
-		};
-		3DD6AB5D2F87F8A8004196D1 /* Logging */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB5C2F87F8A8004196D1 /* logging.swift */,
-			);
-			path = Logging;
-			sourceTree = "<group>";
-		};
-		3DD6AB5F2F87F8A8004196D1 /* MessageActions */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB5E2F87F8A8004196D1 /* message-actions.swift */,
-			);
-			path = MessageActions;
-			sourceTree = "<group>";
-		};
-		3DD6AB612F87F8A8004196D1 /* Misc */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB602F87F8A8004196D1 /* misc.swift */,
-			);
-			path = Misc;
-			sourceTree = "<group>";
-		};
-		3DD6AB632F87F8A8004196D1 /* Presence */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB622F87F8A8004196D1 /* presence.swift */,
-			);
-			path = Presence;
-			sourceTree = "<group>";
-		};
-		3DD6AB652F87F8A8004196D1 /* Publish */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB642F87F8A8004196D1 /* publish.swift */,
-			);
-			path = Publish;
-			sourceTree = "<group>";
-		};
-		3DD6AB672F87F8A8004196D1 /* PubNub */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB662F87F8A8004196D1 /* pubnub.swift */,
-			);
-			path = PubNub;
-			sourceTree = "<group>";
-		};
-		3DD6AB692F87F8A8004196D1 /* Push */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB682F87F8A8004196D1 /* push-notifications.swift */,
-			);
-			path = Push;
-			sourceTree = "<group>";
-		};
-		3DD6AB6B2F87F8A8004196D1 /* SubscribeNew */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB6A2F87F8A8004196D1 /* subscriptions.swift */,
-			);
-			path = SubscribeNew;
-			sourceTree = "<group>";
-		};
-		3DD6AB6D2F87F8A8004196D1 /* SubscribeOld */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB6C2F87F8A8004196D1 /* subscribe-unsubscribe-old.swift */,
-			);
-			path = SubscribeOld;
-			sourceTree = "<group>";
-		};
-		3DD6AB6E2F87F8A8004196D1 /* Snippets */ = {
-			isa = PBXGroup;
-			children = (
-				3DD6AB4D2F87F8A8004196D1 /* AccessManager */,
-				3DD6AB4F2F87F8A8004196D1 /* AppContext */,
-				3DD6AB512F87F8A8004196D1 /* ChannelGroup */,
-				3DD6AB532F87F8A8004196D1 /* Configuration */,
-				DA7B5C0000000000000000C9 /* DataSync */,
-				3DD6AB552F87F8A8004196D1 /* Entities */,
-				3DD6AB572F87F8A8004196D1 /* Files */,
-				3DD6AB592F87F8A8004196D1 /* History */,
-				3DD6AB5B2F87F8A8004196D1 /* ListenersOld */,
-				3DD6AB5D2F87F8A8004196D1 /* Logging */,
-				3DD6AB5F2F87F8A8004196D1 /* MessageActions */,
-				3DD6AB612F87F8A8004196D1 /* Misc */,
-				3DD6AB632F87F8A8004196D1 /* Presence */,
-				3DD6AB652F87F8A8004196D1 /* Publish */,
-				3DD6AB672F87F8A8004196D1 /* PubNub */,
-				3DD6AB692F87F8A8004196D1 /* Push */,
-				3DD6AB6B2F87F8A8004196D1 /* SubscribeNew */,
-				3DD6AB6D2F87F8A8004196D1 /* SubscribeOld */,
-			);
-			path = Snippets;
 			sourceTree = "<group>";
 		};
 		3DF00D000000000000000001 /* JSON */ = {
@@ -5604,7 +5432,7 @@
 					"$(TOOLCHAIN_DIR)/usr/lib/swift/macosx",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.15;
-				MARKETING_VERSION = 11.2.2;
+				MARKETING_VERSION = 11.3.0;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++14";
 				OTHER_CFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = "$(inherited)";
@@ -6432,7 +6260,7 @@
 					"$(TOOLCHAIN_DIR)/usr/lib/swift/macosx",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.15;
-				MARKETING_VERSION = 11.2.2;
+				MARKETING_VERSION = 11.3.0;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++14";
 				OTHER_CFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = "$(inherited)";

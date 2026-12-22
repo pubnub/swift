@@ -37,7 +37,15 @@ public extension URL {
 
     // Read the existing items percent-encoded, because decoding and re-encoding them would turn `%2B` back into `+`
     var percentEncodedQueryItems = urlComponents.percentEncodedQueryItems ?? []
-    percentEncodedQueryItems.merge(Self.percentEncodedQueryItems(queryItems))
+    for newItem in Self.percentEncodedQueryItems(queryItems) {
+      // The URL can encode the same name differently, such as `a+b` and `a%2Bb`, so match the decoded names
+      let newName = newItem.name.removingPercentEncoding
+      if let index = percentEncodedQueryItems.firstIndex(where: { $0.name.removingPercentEncoding == newName }) {
+        percentEncodedQueryItems[index] = newItem
+      } else {
+        percentEncodedQueryItems.append(newItem)
+      }
+    }
     urlComponents.percentEncodedQueryItems = percentEncodedQueryItems
 
     return urlComponents.url

@@ -58,4 +58,22 @@ final class URLPubNubTests: XCTestCase {
 
     XCTAssertEqual(newURL?.absoluteString, "https://example.com?key=new&filter-expr=a%2Bb")
   }
+
+  func test_AppendingQueryItems_WithExistingNameEncodedDifferently_ReplacesItInPlace() throws {
+    let url = try XCTUnwrap(URL(string: "https://example.com?user%2Did=old&one=two"))
+    let queryItem = URLQueryItem(name: "user-id", value: "new")
+
+    let newURL = url.appendingQueryItems([queryItem])
+
+    XCTAssertEqual(newURL?.absoluteString, "https://example.com?user-id=new&one=two")
+  }
+
+  func test_AppendingQueryItems_WithExistingNameContainingUnencodedPlus_ReplacesItInPlace() throws {
+    let url = try XCTUnwrap(URL(string: "https://example.com?a+b=old&one=two"))
+    let queryItem = URLQueryItem(name: "a+b", value: "new")
+
+    let newURL = url.appendingQueryItems([queryItem])
+
+    XCTAssertEqual(newURL?.absoluteString, "https://example.com?a%2Bb=new&one=two")
+  }
 }

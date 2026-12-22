@@ -288,8 +288,11 @@ struct HTTPPresenceSessionDependencyKey: DependencyKey {
 
 struct FileURLSessionDependencyKey: DependencyKey {
   static func value(from container: DependencyContainer) -> URLSessionReplaceable {
-    URLSession(
-      configuration: .pubnubBackground,
+    // The system can delay a background session's transfers, and a signed download URL expires while it waits
+    let signsDownloadURLs = container.appendedRequestOperator is SynchronousRequestSigner
+
+    return URLSession(
+      configuration: signsDownloadURLs ? .pubnub : .pubnubBackground,
       delegate: container.fileURLSessionManager,
       delegateQueue: .main
     )

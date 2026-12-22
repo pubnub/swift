@@ -126,7 +126,11 @@ extension RevokeTokenRouterTests {
   }
 
   func test_RevokeToken_WithoutSecretKey_FailsWithMissingRequiredParameter() {
-    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token", signingKeys: signingKeysWithoutSecretKey, configuration: configuration)
+    let router = RevokeTokenRouter(
+      token: "p0F2AkF0Gl_token",
+      signingKeys: signingKeysWithoutSecretKey,
+      configuration: configuration
+    )
 
     let error = router.validationError?.pubNubError
 
@@ -156,7 +160,11 @@ extension RevokeTokenRouterTests {
   }
 
   func test_RevokeToken_WithoutSecretKey_FailsToBuildRequest() {
-    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token", signingKeys: signingKeysWithoutSecretKey, configuration: configuration)
+    let router = RevokeTokenRouter(
+      token: "p0F2AkF0Gl_token",
+      signingKeys: signingKeysWithoutSecretKey,
+      configuration: configuration
+    )
 
     let result = router.asURLRequest
 

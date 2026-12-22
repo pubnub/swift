@@ -37,6 +37,36 @@ final class PubNubServerIntegrationTests: XCTestCase {
     wait(for: [publishExpect], timeout: 10.0)
   }
 
+  func test_DataSyncSetUser_FromServerClientOnSignatureEnforcingKeyset_ReturnsReplacedUser() throws {
+    let setUserExpect = XCTestExpectation(description: "Set User response")
+    let server = makeServer()
+    let userId = randomString()
+
+    defer {
+      waitForCompletion {
+        server.pubnub.dataSync.removeUser(id: userId, completion: $0)
+      }
+    }
+
+    server.pubnub.dataSync.setUser(
+      id: userId,
+      classVersion: 1,
+      status: "active",
+      payload: ["fullName": "Signed PUT User", "email": "signed.put@example.com"]
+    ) { result in
+      switch result {
+      case let .success(user):
+        XCTAssertEqual(user.id, userId)
+        XCTAssertEqual(user.status, "active")
+      case let .failure(error):
+        XCTFail("Unexpected error: \(error)")
+      }
+      setUserExpect.fulfill()
+    }
+
+    wait(for: [setUserExpect], timeout: 10.0)
+  }
+
   func test_CompressedPublish_FromServerClientOnSignatureEnforcingKeyset_ReturnsTimetoken() throws {
     let publishExpect = XCTestExpectation(description: "Compressed publish response")
     let server = makeServer()

@@ -160,6 +160,18 @@ final class RequestSignerTests: XCTestCase {
     XCTAssertEqual(queryValue("signature", in: signed), "v2.sjQEMz7DLXX-I7VO-97pgTF9P8Y1PYf42P0q8Qyl-oM")
   }
 
+  func test_Signed_PutDataSyncReplaceWithBody_MatchesJavaScriptHMACVector() throws {
+    let request = try makeRequest(
+      "https://ps.pndsn.com/v1/datasync/subkeys/sub-c-key/users/user-1?pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user",
+      method: "PUT",
+      body: #"{"classVersion":1,"payload":{"name":"x"}}"#
+    )
+
+    let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
+
+    XCTAssertEqual(queryValue("signature", in: signed), "v2.5IJNuu9zc3jiTY3xoOtysQ5mokJeaCvJ-jZYPryOXOA")
+  }
+
   func test_Signed_DeleteWithBody_ExcludesBody() throws {
     let request = try makeRequest(
       "https://ps.pndsn.com/v3/pam/sub-c-key/grant/token-abc?pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user",

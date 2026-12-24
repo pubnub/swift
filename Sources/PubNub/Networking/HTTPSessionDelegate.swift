@@ -65,6 +65,9 @@ extension HTTPSessionDelegate: URLSessionDataDelegate {
   public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
     // Lookup the request
     guard let request = sessionBridge?.request(for: task) else {
+      // Every task that `HTTPSession.resetConnections()` abandons ends this way
+      if let sessionBridge = sessionBridge, !sessionBridge.isCurrent(session) { return }
+
       logger?.warn(
         .customObject(
           .init(

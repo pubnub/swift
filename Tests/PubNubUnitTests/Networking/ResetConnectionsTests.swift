@@ -19,7 +19,7 @@ final class ResetConnectionsTests: XCTestCase {
   func test_RequestInFlight_WithRetryPolicy_IsRetriedWithoutDelay() {
     let sentExpect = XCTestExpectation(description: "First attempt sent")
     let responseExpect = XCTestExpectation(description: "Response received")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       if attempt == 1 {
         sentExpect.fulfill()
         return .silence
@@ -48,7 +48,7 @@ final class ResetConnectionsTests: XCTestCase {
     let sentExpect = XCTestExpectation(description: "Request sent")
     let responseExpect = XCTestExpectation(description: "Request failed")
     responseExpect.assertForOverFulfill = true
-    let server = StubServer { _, _ in
+    let server = MockServer { _, _ in
       sentExpect.fulfill()
       return .silence
     }
@@ -75,7 +75,7 @@ final class ResetConnectionsTests: XCTestCase {
     let responseExpect = XCTestExpectation(description: "Request failed")
     responseExpect.assertForOverFulfill = true
     let resume = DispatchSemaphore(value: 0)
-    let server = StubServer { _, _ in
+    let server = MockServer { _, _ in
       sentExpect.fulfill()
       return .silence
     }
@@ -111,7 +111,7 @@ final class ResetConnectionsTests: XCTestCase {
   func test_RetryWaitingAfterNetworkError_IsMadeAtOnce() {
     let waitingExpect = XCTestExpectation(description: "Retry scheduled")
     let responseExpect = XCTestExpectation(description: "Response received")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       attempt == 1 ? .failure(.cannotConnectToHost) : .response(200, timeBody)
     }
     let session = HTTPSession(configuration: server.configuration)
@@ -134,7 +134,7 @@ final class ResetConnectionsTests: XCTestCase {
 
   func test_RetryBeingDecided_WhenConnectionsAreReset_IsMadeAtOnce() {
     let responseExpect = XCTestExpectation(description: "Response received")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       attempt == 1 ? .failure(.networkConnectionLost) : .response(200, timeBody)
     }
     let session = HTTPSession(configuration: server.configuration)
@@ -158,7 +158,7 @@ final class ResetConnectionsTests: XCTestCase {
 
   func test_RetryDecidedButNotScheduled_WhenConnectionsAreReset_IsMadeAtOnce() {
     let responseExpect = XCTestExpectation(description: "Response received")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       attempt == 1 ? .failure(.networkConnectionLost) : .response(200, timeBody)
     }
     let session = HTTPSession(configuration: server.configuration)
@@ -185,7 +185,7 @@ final class ResetConnectionsTests: XCTestCase {
     let waitingExpect = XCTestExpectation(description: "Retry scheduled")
     let retriedExpect = XCTestExpectation(description: "Not retried")
     retriedExpect.isInverted = true
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       if attempt > 1 { retriedExpect.fulfill() }
       return .response(429, Data("{}".utf8))
     }
@@ -200,7 +200,7 @@ final class ResetConnectionsTests: XCTestCase {
   }
 
   func test_AbandonedSession_WhenInvalidated_LeavesItsReplacementUsable() {
-    let server = StubServer { _, _ in .response(200, timeBody) }
+    let server = MockServer { _, _ in .response(200, timeBody) }
     let session = HTTPSession(configuration: server.configuration)
     let abandoned = session.session as? URLSession
     let responseExpect = XCTestExpectation(description: "Response received")
@@ -222,6 +222,30 @@ final class ResetConnectionsTests: XCTestCase {
     }
 
     wait(for: [responseExpect], timeout: 2.0)
+  }
+
+  func test_AbandonedTask_WhenItEnds_IsNotLoggedAsOrphaned() throws {
+    let sentExpect = XCTestExpectation(description: "Request sent")
+    let logWriter = MockLogWriter()
+    let server = MockServer { _, _ in
+      sentExpect.fulfill()
+      return .silence
+    }
+    let session = HTTPSession(configuration: server.configuration)
+      .usingDefault(logger: PubNubLogger(levels: [.warn], writers: [logWriter]))
+    let abandoned = try XCTUnwrap(session.session as? URLSession)
+    let request = session.request(
+      with: TimeRouter(.time, configuration: server.pubNubConfiguration(automaticRetry: nil))
+    )
+    wait(for: [sentExpect], timeout: 2.0)
+    let task = try XCTUnwrap((request as? Request)?.task)
+
+    session.resetConnections()
+    session.sessionQueue.sync {
+      session.delegate?.urlSession(abandoned, task: task, didCompleteWithError: URLError(.cancelled))
+    }
+
+    XCTAssertEqual(logWriter.messageCount, 0)
   }
 
   func test_InvalidatedSession_IsNotReplaced() {
@@ -265,10 +289,27 @@ final class ResetConnectionsTests: XCTestCase {
 
   // MARK: - PubNub
 
+  func test_ResetConnections_ResetsTheRESTSubscribeAndPresenceSessions() {
+    let restSession = MockSession()
+    let subscribeSession = MockSession()
+    let presenceSession = MockSession()
+    let container = DependencyContainer(configuration: TestPubNubFactory.makeConfig())
+    container.register(value: restSession, forKey: DefaultHTTPSessionDependencyKey.self)
+    container.register(value: subscribeSession, forKey: HTTPSubscribeSessionDependencyKey.self)
+    container.register(value: presenceSession, forKey: HTTPPresenceSessionDependencyKey.self)
+    let client = PubNub(container: container)
+
+    client.resetConnections()
+
+    XCTAssertEqual(restSession.resetCount, 1)
+    XCTAssertEqual(subscribeSession.resetCount, 1)
+    XCTAssertEqual(presenceSession.resetCount, 1)
+  }
+
   func test_Subscription_WhenConnectionsAreReset_ContinuesFromItsTimetoken() {
     let pollExpect = XCTestExpectation(description: "Long poll sent")
     let messageExpect = XCTestExpectation(description: "Message received")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       switch attempt {
       case 1:
         return .response(200, handshakeBody)
@@ -303,7 +344,7 @@ final class ResetConnectionsTests: XCTestCase {
   func test_Subscription_WithoutRetryPolicy_WhenConnectionsAreReset_StaysConnected() {
     let pollExpect = XCTestExpectation(description: "Long poll sent")
     let messageExpect = XCTestExpectation(description: "Message received")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       switch attempt {
       case 1:
         return .response(200, handshakeBody)
@@ -333,11 +374,44 @@ final class ResetConnectionsTests: XCTestCase {
     XCTAssertEqual(statuses.lockedRead { $0 }, [.connected])
   }
 
+  func test_LegacySubscription_WhenConnectionsAreReset_ContinuesFromItsTimetoken() {
+    let pollExpect = XCTestExpectation(description: "Long poll sent")
+    let messageExpect = XCTestExpectation(description: "Message received")
+    let server = MockServer { attempt, _ in
+      switch attempt {
+      case 1:
+        return .response(200, handshakeBody)
+      case 2:
+        pollExpect.fulfill()
+        return .silence
+      case 3:
+        return .response(200, subscribeMessageBody)
+      default:
+        return .silence
+      }
+    }
+    let client = makeClient(of: server, automaticRetry: nil, enableEventEngine: false)
+    let subscription = client.channel("channel").subscription()
+    subscription.onMessage = { message in
+      XCTAssertEqual(message.payload.stringOptional, "hello")
+      messageExpect.fulfill()
+    }
+
+    subscription.subscribe()
+    wait(for: [pollExpect], timeout: 2.0)
+    client.resetConnections()
+
+    wait(for: [messageExpect], timeout: 2.0)
+    // The first request of a legacy subscription has no timetoken
+    XCTAssertEqual(Array(server.timetokens.prefix(2)), ["100", "100"])
+    XCTAssertEqual(client.connectionStatus, .connected)
+  }
+
   func test_Subscription_WhenConnectionsAreResetMoreOftenThanItsRetryLimit_StaysConnected() {
     let firstPollExpect = XCTestExpectation(description: "Long poll sent")
     let secondPollExpect = XCTestExpectation(description: "Long poll sent again")
     let messageExpect = XCTestExpectation(description: "Message received")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       switch attempt {
       case 1:
         return .response(200, handshakeBody)
@@ -375,7 +449,7 @@ final class ResetConnectionsTests: XCTestCase {
   func test_Subscription_WhenConnectionsAreResetDuringResponse_ReceivesTheWholeResponseAgain() {
     let partExpect = XCTestExpectation(description: "Part of the response received")
     let messageExpect = XCTestExpectation(description: "Message received")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       switch attempt {
       case 1:
         return .response(200, handshakeBody)
@@ -411,7 +485,7 @@ final class ResetConnectionsTests: XCTestCase {
   func test_HeartbeatInFlight_WithPresenceExcludedFromRetries_IsSentAgain() {
     let sentExpect = XCTestExpectation(description: "Heartbeat sent")
     let responseExpect = XCTestExpectation(description: "Heartbeat answered")
-    let server = StubServer { attempt, _ in
+    let server = MockServer { attempt, _ in
       if attempt == 1 {
         sentExpect.fulfill()
         return .silence
@@ -456,19 +530,20 @@ private let subscribeMessageBody = Data(
 private let slowRetry = AutomaticRetry(retryLimit: 3, policy: .linear(delay: 60))
 
 private func makeClient(
-  of server: StubServer,
+  of server: MockServer,
   automaticRetry: AutomaticRetry?,
-  subscribeStream: SessionStream? = nil
+  subscribeStream: SessionStream? = nil,
+  enableEventEngine: Bool = true
 ) -> PubNub {
   PubNub(
-    configuration: server.pubNubConfiguration(automaticRetry: automaticRetry),
+    configuration: server.pubNubConfiguration(automaticRetry: automaticRetry, enableEventEngine: enableEventEngine),
     session: HTTPSession(configuration: server.configuration),
     subscribeSession: HTTPSession(configuration: server.configuration, sessionStream: subscribeStream)
   )
 }
 
 private func requestTime(
-  from server: StubServer,
+  from server: MockServer,
   on session: HTTPSession,
   retriedBy requestOperator: RequestOperator?,
   completion: @escaping (Result<EndpointResponse<TimeResponseDecoder.Payload>, Error>) -> Void
@@ -543,8 +618,50 @@ private final class MockReplaceableSession: MockURLSession {
   }
 }
 
+/// Counts how often its connections are reset. Nothing is sent
+private final class MockSession: SessionReplaceable {
+  let sessionID = UUID()
+  let session: URLSessionReplaceable = URLSession(configuration: .ephemeral)
+  let sessionQueue = DispatchQueue(label: "reset-connections-tests.mock-session")
+  var defaultRequestOperator: RequestOperator?
+  var sessionStream: SessionStream?
+  var logger = PubNubLogger.defaultLogger()
+  private(set) var resetCount = 0
+
+  func resetConnections() {
+    resetCount += 1
+  }
+
+  func request(with router: HTTPRouter, requestOperator: RequestOperator?) -> RequestReplaceable {
+    Request(
+      with: router,
+      requestQueue: sessionQueue,
+      sessionStream: nil,
+      requestOperator: requestOperator,
+      delegate: HTTPSession(configuration: .ephemeral),
+      createdBy: sessionID,
+      logger: logger
+    )
+  }
+}
+
+/// Counts the messages it is sent
+private final class MockLogWriter: LogWriter {
+  let executor: LogExecutable = LogExecutionType.none
+  let prefix: LogPrefix = [.all]
+  private let messages = AtomicInt(0)
+
+  var messageCount: Int32 {
+    messages.get()
+  }
+
+  func send(message _: @autoclosure @escaping () -> LogMessage, metadata _: LogMetadata) {
+    messages.increment()
+  }
+}
+
 /// Answers the requests of the sessions made with its `configuration`, without a network
-private final class StubServer {
+private final class MockServer {
   enum Reply {
     case response(Int, Data)
     /// Sends this much of a response and never the rest
@@ -560,12 +677,12 @@ private final class StubServer {
 
   init(reply: @escaping (_ attempt: Int, URLRequest) -> Reply) {
     self.reply = reply
-    StubServerProtocol.servers.lockedWrite { $0[origin] = self }
+    MockServerProtocol.servers.lockedWrite { $0[origin] = self }
   }
 
   var configuration: URLSessionConfiguration {
     let configuration = URLSessionConfiguration.ephemeral
-    configuration.protocolClasses = [StubServerProtocol.self]
+    configuration.protocolClasses = [MockServerProtocol.self]
     return configuration
   }
 
@@ -583,13 +700,14 @@ private final class StubServer {
     }
   }
 
-  func pubNubConfiguration(automaticRetry: AutomaticRetry?) -> PubNubConfiguration {
+  func pubNubConfiguration(automaticRetry: AutomaticRetry?, enableEventEngine: Bool = true) -> PubNubConfiguration {
     PubNubConfiguration(
       publishKey: "pub-key",
       subscribeKey: "sub-key",
       userId: "user",
       origin: origin,
-      automaticRetry: automaticRetry
+      automaticRetry: automaticRetry,
+      enableEventEngine: enableEventEngine
     )
   }
 
@@ -602,8 +720,8 @@ private final class StubServer {
   }
 }
 
-private final class StubServerProtocol: URLProtocol {
-  static let servers = Atomic<[String: StubServer]>([:])
+private final class MockServerProtocol: URLProtocol {
+  static let servers = Atomic<[String: MockServer]>([:])
 
   override static func canInit(with _: URLRequest) -> Bool {
     true

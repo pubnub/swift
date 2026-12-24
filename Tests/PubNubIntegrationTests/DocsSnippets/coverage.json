@@ -1149,6 +1149,13 @@
     "role": "open",
     "test": "test_PubNubReconnect_DisconnectedClient_ResumesSubscribedChannels"
   },
+  "Misc/MiscDocsSnippetTests.swift#pubnub-reset-connections": {
+    "file": "Misc/MiscDocsSnippetTests.swift",
+    "id": "pubnub-reset-connections",
+    "mode": "live",
+    "role": "open",
+    "test": "test_PubNubResetConnections_SubscribedClient_KeepsReceivingMessages"
+  },
   "Misc/MiscDocsSnippetTests.swift#time": {
     "file": "Misc/MiscDocsSnippetTests.swift",
     "id": "time",

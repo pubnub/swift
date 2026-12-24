@@ -395,8 +395,10 @@ public extension PubNub {
   /// unless the new request fails too.
   ///
   /// Other requests in flight, and those waiting to be retried after a network error, are retried at once if
-  /// `PubNubConfiguration.automaticRetry` covers them. The others fail with `PubNubError.Reason.connectionLost`.
-  /// File uploads and downloads are not affected.
+  /// `PubNubConfiguration.automaticRetry` covers them. The others fail with `PubNubError.Reason.connectionLost`, as does
+  /// a request whose response is already arriving.
+  ///
+  /// File uploads and downloads, and requests made on a `RequestConfiguration.customSession`, are not affected.
   func resetConnections() {
     logger.debug(
       .customObject(.init(operation: "resetConnections", details: "Execute resetConnections")),

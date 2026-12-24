@@ -1,9 +1,16 @@
 ---
 name: swift
 scm: github.com/pubnub/swift
-version: "11.2.2"
+version: "11.3.0"
 schema: 1
 changelog:
+  - date: 2026-12-17
+    version: 11.3.0
+    changes:
+      - type: feature
+        text: "Add `PubNubPresenceEventAction` and `PubNubPresenceChange.eventAction`, so an interval summary that lists one user can be told apart from a single join, leave or timeout. It is `nil` for custom conformers that don't provide it."
+      - type: bug
+        text: "The KMP bridge now reports an interval as one `interval` event with its join, leave and timeout lists, as on JVM, instead of separate events that keep only the first user, and no longer drops a `here_now_refresh` interval that has no lists."
   - date: 2026-12-11
     version: 11.2.2
     changes:
@@ -930,7 +937,7 @@ sdks:
           - distribution-type: source
             distribution-repository: GitHub release
             package-name: PubNub
-            location: https://github.com/pubnub/swift/archive/refs/tags/11.2.2.zip
+            location: https://github.com/pubnub/swift/archive/refs/tags/11.3.0.zip
             supported-platforms:
               supported-operating-systems:
                 macOS:

@@ -281,6 +281,39 @@ extension FileManagementRouterTests {
     wait(for: [expectation], timeout: 1.0)
   }
 
+  func test_Download_WithMockDownloadLocation_LeavesSourceFileInPlace() throws {
+    let expectation = self.expectation(description: "testDownload_LeavesSourceFileInPlace")
+
+    let sourceURL = FileManager.default.tempDirectory.appendingPathComponent("source-\(UUID().uuidString).txt")
+    let destinationURL = FileManager.default.tempDirectory.appendingPathComponent("download-\(UUID().uuidString).txt")
+    try Data("Testing download source".utf8).write(to: sourceURL)
+
+    let mockTask = MockURLSessionDownloadTask(identifier: 1)
+    mockTask.mockDownloadLocation = sourceURL
+    mockTask.mockResponse = HTTPURLResponse(statusCode: 202)
+
+    let testFile = PubNubLocalFileBase(channel: testChannel, fileId: testFileId, fileURL: destinationURL)
+    let pubnub = PubNub(
+      configuration: TestPubNubFactory.makeConfig(),
+      fileSession: MockURLSession(tasks: [mockTask])
+    )
+
+    pubnub.download(file: testFile, toFileURL: destinationURL) { _ in } completion: { result in
+      switch result {
+      case .success:
+        XCTAssertTrue(FileManager.default.fileExists(atPath: sourceURL.path))
+      case let .failure(error):
+        XCTFail("Request failed with error \(error)")
+      }
+
+      try? FileManager.default.removeItem(at: sourceURL)
+      try? FileManager.default.removeItem(at: destinationURL)
+      expectation.fulfill()
+    }
+
+    wait(for: [expectation], timeout: 1.0)
+  }
+
   func test_Download_WithResumeData_ReturnsDownloadedFile() {
     let expectation = self.expectation(description: "testDownload_Success")
 

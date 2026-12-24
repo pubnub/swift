@@ -309,10 +309,21 @@ class MockURLSession: URLSessionReplaceable {
       }
 
       if let location = task.mockDownloadLocation {
+        // Like URLSession, hand the delegate a temporary file. The SDK moves whatever it is given,
+        // so passing a fixture's own URL would remove that fixture from the test bundle.
+        let temporaryURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: temporaryURL) }
+
+        do {
+          try FileManager.default.copyItem(at: location, to: temporaryURL)
+        } catch {
+          fatalError("Failed to copy mock download from \(location) due to \(error)")
+        }
+
         (strongSelf.delegate as? URLSessionDownloadDelegate)?.urlSession(
           strongSelf.actualSession,
           downloadTask: task,
-          didFinishDownloadingTo: location
+          didFinishDownloadingTo: temporaryURL
         )
       }
 

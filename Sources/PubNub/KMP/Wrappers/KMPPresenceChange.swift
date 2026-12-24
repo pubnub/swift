@@ -33,7 +33,27 @@ public class KMPPresenceChange: NSObject {
   @objc public let userMetadata: KMPAnyJSON?
 
   static func from(change: PubNubPresenceChange) -> [KMPPresenceChange] {
-    change.actions.map { KMPPresenceChange(change: change, action: $0) }
+    // An interval is delivered as one event that carries all its lists, even when they are empty
+    // (`here_now_refresh`), matching how the Kotlin SDK reports it on other platforms
+    if change.eventAction == .interval {
+      return [KMPPresenceChange(intervalChange: change)]
+    }
+    return change.actions.map { KMPPresenceChange(change: change, action: $0) }
+  }
+
+  private init(intervalChange change: PubNubPresenceChange) {
+    occupancy = NSNumber(value: change.occupancy)
+    channel = change.channel
+    subscription = change.subscription
+    timetoken = NSNumber(value: change.timetoken)
+    refreshHereNow = NSNumber(value: change.refreshHereNow)
+    userMetadata = if let value = change.metadata?.rawValue { KMPAnyJSON(value) } else { nil }
+    event = PubNubPresenceEventAction.interval.rawValue
+    uuid = nil
+    state = nil
+    join = change.actions.flatMap { $0[case: PubNubPresenceChangeAction.join] ?? [] }
+    leave = change.actions.flatMap { $0[case: PubNubPresenceChangeAction.leave] ?? [] }
+    timeout = change.actions.flatMap { $0[case: PubNubPresenceChangeAction.timeout] ?? [] }
   }
 
   private init(change: PubNubPresenceChange, action: PubNubPresenceChangeAction) {

@@ -44,14 +44,14 @@ extension URLErrorResource {
 }
 
 enum ImportTestResource {
-  // Xcode copies the JSON fixtures into the test bundle itself, but SwiftPM emits them
-  // into a separate resource bundle that only `Bundle.module` resolves. `SWIFT_PACKAGE`
-  // cannot tell the two apart here: it is defined project-wide in PubNub.xcodeproj, so
-  // it is true under Xcode as well. `Xcode` (via `-DXcode`) is only ever set by Xcode.
-  #if Xcode
-  static let testsBundle = Bundle(for: PubNubConfigurationTests.self)
-  #else
+  // PubNub.xcodeproj copies the fixtures into the test bundle itself, but SwiftPM emits them
+  // into a separate resource bundle that only `Bundle.module` resolves. Package.swift defines
+  // `PUBNUB_SPM_TESTS` to tell the two apart. Toolchain flags cannot: `Xcode` is also set by
+  // `swift test` when SwiftPM uses the Swift Build engine (the default in Swift 6.4).
+  #if PUBNUB_SPM_TESTS
   static let testsBundle = Bundle.module
+  #else
+  static let testsBundle = Bundle(for: PubNubConfigurationTests.self)
   #endif
 
   static func importResource(_ filename: String, withExtension ext: String = "json") throws -> Data {

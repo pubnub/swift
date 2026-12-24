@@ -1,0 +1,19 @@
+{
+  "exceptions": [
+    {
+      "file": "ChannelGroups/ChannelGroupsDocsSnippetTests.swift",
+      "id": "list-channel-groups",
+      "reason": "the service does not list the channel group right after a successful add (still missing after 60 s)"
+    },
+    {
+      "file": "Quickstart/Fixtures/quickstart-main.swift.txt",
+      "id": "quickstart-complete",
+      "reason": "a whole main.swift, proven by an offline check that it equals the live-tested quickstart parts"
+    },
+    {
+      "file": "Quickstart/Fixtures/quickstart-package.swift.txt",
+      "id": "set-up-package-manifest",
+      "reason": "a Package.swift fragment; an offline check keeps its version equal to the SDK version"
+    }
+  ]
+}

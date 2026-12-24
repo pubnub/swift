@@ -42,7 +42,8 @@ let package = Package(
       name: "PubNubTests",
       dependencies: ["PubNubSDK"],
       path: "Tests/PubNubUnitTests",
-      resources: [.process("Support/Responses")]
+      resources: [.process("Support/Responses")],
+      swiftSettings: [.define("PUBNUB_SPM_TESTS")]
     )
   ],
   swiftLanguageVersions: [.v5]

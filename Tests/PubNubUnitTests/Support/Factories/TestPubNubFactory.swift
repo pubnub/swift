@@ -11,6 +11,7 @@
 @testable import PubNubSDK
 
 enum TestPubNubFactory {
+  /// Makes a configuration without automatic retries, so that a mocked failure is reported at once
   static func makeConfig(
     publishKey: String? = "FakeTestString",
     subscribeKey: String = "FakeTestString",
@@ -28,6 +29,7 @@ enum TestPubNubFactory {
       cryptoModule: cryptoModule,
       authKey: authKey,
       authToken: authToken,
+      automaticRetry: nil,
       heartbeatInterval: heartbeatInterval,
       enableEventEngine: enableEventEngine
     )

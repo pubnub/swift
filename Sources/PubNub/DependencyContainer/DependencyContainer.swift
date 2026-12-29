@@ -158,10 +158,6 @@ extension DependencyContainer {
     self[PubNubLoggerDependencyKey.self]
   }
 
-  fileprivate var automaticRetry: RequestOperator? {
-    configuration.automaticRetry
-  }
-
   fileprivate var instanceIDOperator: RequestOperator? {
     configuration.useInstanceId ? InstanceIdOperator(instanceID: instanceID.uuidString) : nil
   }
@@ -222,7 +218,8 @@ struct DefaultHTTPSessionDependencyKey: DependencyKey {
   }
 
   static func onValueResolved(value: SessionReplaceable, in container: DependencyContainer) {
-    updateSession(session: value, with: [container.automaticRetry].compactMap { $0 }, and: container.logger)
+    // No retry policy: each request brings its own, so that `AutomaticRetry.excluded` applies to it
+    updateSession(session: value, with: [], and: container.logger)
   }
 }
 

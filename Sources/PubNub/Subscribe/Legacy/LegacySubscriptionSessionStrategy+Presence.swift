@@ -94,7 +94,7 @@ extension LegacySubscriptionSessionStrategy {
     let router = PresenceRouter(.leave(channels: channels, groups: groups), configuration: configuration)
 
     longPollingSession
-      .request(with: router, requestOperator: configuration.automaticRetry)
+      .request(with: router, requestOperator: configuration.automaticRetry?.retryOperator(for: .presence))
       .validate()
       .response(on: .main, decoder: GenericServiceResponseDecoder()) { result in
         switch result {

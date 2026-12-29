@@ -114,7 +114,9 @@ public struct AutomaticRetry: RequestOperator, Hashable {
   public let retryableHTTPStatusCodes: Set<Int>
   /// Collection of returned `URLError.Code` objects that will trigger a retry
   public let retryableURLErrorCodes: Set<URLError.Code>
-  /// The list of endpoints excluded from retrying
+  /// The endpoint groups whose requests are never retried
+  ///
+  /// DataSync requests and ``PubNub/time(custom:completion:)`` belong to no group. They follow the policy whatever this list contains.
   public let excluded: [AutomaticRetry.Endpoint]
   /// Collection of validation warnings generated during initialization
   let validationWarnings: [String]

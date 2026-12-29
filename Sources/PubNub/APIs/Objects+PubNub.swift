@@ -454,6 +454,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubUsersMetadataResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -533,6 +534,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubUserMetadataResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -611,6 +613,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubUserMetadataResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -675,6 +678,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: GenericServiceResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -746,6 +750,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubChannelsMetadataResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -821,6 +826,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubChannelMetadataResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -897,6 +903,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubChannelMetadataResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -958,6 +965,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: GenericServiceResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -1065,6 +1073,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubMembershipsResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -1130,6 +1139,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubMembershipsResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -1392,6 +1402,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubMembershipsResponseDecoder(),
       custom: requestConfig
     ) { result in
@@ -1611,6 +1622,7 @@ public extension PubNub {
 
     route(
       router,
+      requestOperator: configuration.automaticRetry?.retryOperator(for: .appContext),
       responseDecoder: PubNubMembershipsResponseDecoder(),
       custom: requestConfig
     ) { result in

@@ -36,6 +36,7 @@ public extension PubNub {
 
     route(
       TimeRouter(.time, configuration: requestConfig.customConfiguration ?? configuration),
+      requestOperator: configuration.automaticRetry,
       responseDecoder: TimeResponseDecoder(),
       custom: requestConfig
     ) { result in

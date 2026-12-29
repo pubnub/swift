@@ -1751,6 +1751,7 @@ extension PubNub.DataSyncAPI {
   ) {
     pubnub.route(
       router,
+      requestOperator: pubnub.configuration.automaticRetry,
       responseDecoder: responseDecoder,
       custom: requestConfig,
       completion: completion

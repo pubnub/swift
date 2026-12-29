@@ -28,6 +28,8 @@ public class PubNub {
   let logger: PubNubLogger
   /// Session used for performing subscription calls
   let subscription: SubscriptionSession
+  /// The REST, subscribe and presence sessions
+  private let httpSessions: [SessionReplaceable]
   // Container that holds current Presence states for given channels/channel groups
   let presenceStateContainer: PubNubPresenceStateContainer
 
@@ -63,6 +65,7 @@ public class PubNub {
     self.configuration = container.configuration
     self.subscription = container.subscriptionSession
     self.networkSession = container.defaultHTTPSession
+    self.httpSessions = [container.defaultHTTPSession, container.httpSubscribeSession, container.httpPresenceSession]
     self.fileURLSession = container.fileURLSession
     self.presenceStateContainer = container.presenceStateContainer
 
@@ -380,6 +383,28 @@ public extension PubNub {
     )
 
     subscription.reconnect(at: SubscribeCursor(timetoken: timetoken))
+  }
+
+  /// Abandons every open connection to PubNub and continues on new ones.
+  ///
+  /// Call this when the device's network has changed. Connections made before the change may no longer work without
+  /// reporting an error, and requests would otherwise wait on them until they time out.
+  ///
+  /// Active subscriptions continue from their current timetoken, and presence heartbeats continue too, whatever
+  /// `PubNubConfiguration.automaticRetry` says. No presence leave event is sent, and no connection status is reported
+  /// unless the new request fails too.
+  ///
+  /// Other requests in flight, and those waiting to be retried after a network error, are retried at once if
+  /// `PubNubConfiguration.automaticRetry` covers them. The others fail with `PubNubError.Reason.connectionLost`, as does
+  /// a request whose response is already arriving.
+  ///
+  /// File uploads and downloads, and requests made on a `RequestConfiguration.customSession`, are not affected.
+  func resetConnections() {
+    logger.debug(
+      .customObject(.init(operation: "resetConnections", details: "Execute resetConnections")),
+      category: .pubNub
+    )
+    httpSessions.forEach { $0.resetConnections() }
   }
 
   /// The `Timetoken` used for the last successful subscription request

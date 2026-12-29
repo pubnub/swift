@@ -142,6 +142,9 @@ public protocol SessionReplaceable {
   /// - Important: Calling this method on the session returned by the shared method has no effect.
   func invalidateAndCancel()
 
+  /// Abandons every open connection, so that later requests are made on new ones.
+  func resetConnections()
+
   /// Creates and performs a request using the provided router
   ///
   /// - Parameters:
@@ -179,6 +182,10 @@ public extension SessionReplaceable {
 
   func invalidateAndCancel() {
      /* no-op */
+  }
+
+  func resetConnections() {
+    /* no-op */
   }
 
   func usingDefault(requestOperator _: RequestOperator?) -> Self {

@@ -331,6 +331,7 @@
 		35FE93BE22EE9C4A0051C455 /* couldNotParseRequest.json in Resources */ = {isa = PBXBuildFile; fileRef = 357AEB7622E6920300C18250 /* couldNotParseRequest.json */; };
 		35FE93C022EF47CC0051C455 /* timedOut.json in Resources */ = {isa = PBXBuildFile; fileRef = 35FE93BF22EF47CC0051C455 /* timedOut.json */; };
 		35FE93C322EF57FA0051C455 /* Session+URLErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35FE93C222EF57FA0051C455 /* Session+URLErrorTests.swift */; };
+		3D26A1C42F10000100C0DE01 /* ResetConnectionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D26A1C32F10000100C0DE01 /* ResetConnectionsTests.swift */; };
 		35FE93C722EF85CF0051C455 /* publish_success.json in Resources */ = {isa = PBXBuildFile; fileRef = 35FE93C622EF80AB0051C455 /* publish_success.json */; };
 		35FE93E422EF93A90051C455 /* networkConnectionLost.json in Resources */ = {isa = PBXBuildFile; fileRef = 35FE93C822EF93A50051C455 /* networkConnectionLost.json */; };
 		35FE93E522EF93A90051C455 /* badServerResponse.json in Resources */ = {isa = PBXBuildFile; fileRef = 35FE93C922EF93A60051C455 /* badServerResponse.json */; };
@@ -1160,6 +1161,7 @@
 		35FE93B822EE44F70051C455 /* MockURLSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockURLSession.swift; sourceTree = "<group>"; };
 		35FE93BF22EF47CC0051C455 /* timedOut.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = timedOut.json; sourceTree = "<group>"; };
 		35FE93C222EF57FA0051C455 /* Session+URLErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Session+URLErrorTests.swift"; sourceTree = "<group>"; };
+		3D26A1C32F10000100C0DE01 /* ResetConnectionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetConnectionsTests.swift; sourceTree = "<group>"; };
 		35FE93C622EF80AB0051C455 /* publish_success.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = publish_success.json; sourceTree = "<group>"; };
 		35FE93C822EF93A50051C455 /* networkConnectionLost.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = networkConnectionLost.json; sourceTree = "<group>"; };
 		35FE93C922EF93A60051C455 /* badServerResponse.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = badServerResponse.json; sourceTree = "<group>"; };
@@ -2034,6 +2036,7 @@
 				DA7A5C000000000000000050 /* DataSync */,
 				DA7A5C000000000000000033 /* HTTPRouterTests.swift */,
 				35FE93C222EF57FA0051C455 /* Session+URLErrorTests.swift */,
+				3D26A1C32F10000100C0DE01 /* ResetConnectionsTests.swift */,
 				35FE940022EF983A0051C455 /* Session+EndpointErrorTests.swift */,
 			);
 			path = Networking;
@@ -4958,6 +4961,7 @@
 				359152AB22BAA6730048842D /* PubNubConfigurationTests.swift in Sources */,
 				3D38A00D2B35AF6A006928E7 /* EmitMessagesTests.swift in Sources */,
 				35FE93C322EF57FA0051C455 /* Session+URLErrorTests.swift in Sources */,
+				3D26A1C42F10000100C0DE01 /* ResetConnectionsTests.swift in Sources */,
 				3DA04F2A2EA8C271007F5733 /* PresenceInputTests.swift in Sources */,
 				35FE940122EF983A0051C455 /* Session+EndpointErrorTests.swift in Sources */,
 				357AEB8422E6954600C18250 /* Collection+PubNubTests.swift in Sources */,

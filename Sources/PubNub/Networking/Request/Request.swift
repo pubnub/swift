@@ -289,7 +289,11 @@ final class Request {
   // MARK: - URLTask State Events
 
   func didCreate(_ task: URLSessionTask) {
-    atomicState.lockedWrite { $0.tasks.append(task) }
+    atomicState.lockedWrite {
+      $0.tasks.append(task)
+      // An attempt abandoned by `HTTPSession.resetConnections()` may have received part of its response
+      $0.responesData = nil
+    }
     sessionStream?.emitRequest(self, didCreate: task)
 
     switch requestState {

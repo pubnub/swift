@@ -21,7 +21,7 @@ import XCTest
 ///
 /// The encryption samples are file-scope functions. Each test calls the sample function, then proves the same crypto
 /// module round-trips a message, because the function keeps its values to itself.
-/// The disconnect, reconnect and time samples are checked on the open keyset through the client the test builds.
+/// The disconnect, reconnect, reset connections, and time samples are checked on the open keyset through the client the test builds.
 final class MiscDocsSnippetTests: XCTestCase {
   func test_PubNubInit_DemoConfiguration_ReportsConfiguredValues() throws {
     // Act
@@ -131,6 +131,41 @@ final class MiscDocsSnippetTests: XCTestCase {
 
     // Assert
     wait(for: [reconnected], timeout: 15)
+    XCTAssertTrue(pubnub.connectionStatus.isConnected)
+    XCTAssertEqual(pubnub.subscribedChannels, ["misc-channel"])
+  }
+
+  func test_PubNubResetConnections_SubscribedClient_KeepsReceivingMessages() throws {
+    // Arrange
+    let client = try docsClient(.open)
+    let pubnub = client.pubnub
+    let connected = docsExpectConnected(pubnub, channels: ["misc-channel"])
+    let received = XCTestExpectation(description: "message received after the reset")
+    let text = "reset-connections-\(UUID().uuidString)"
+    let subscription = pubnub.channel("misc-channel").subscription()
+    subscription.onMessage = { message in
+      if message.payload.codableValue.stringOptional == text {
+        received.fulfill()
+      }
+    }
+    subscription.subscribe()
+    wait(for: [connected], timeout: 15)
+    let abandonedSession = try XCTUnwrap(pubnub.networkSession.session as? URLSession)
+
+    // Act
+    // snippet.pubnub-reset-connections
+    // Abandons every open connection and continues on new ones, for example after the device's network has changed
+    pubnub.resetConnections()
+    // snippet.end
+
+    // Assert
+    pubnub.networkSession.sessionQueue.sync {}
+    XCTAssertFalse(pubnub.networkSession.session as? URLSession === abandonedSession)
+    let timetoken = docsSetUp("Publish: a message after the reset") { done in
+      pubnub.publish(channel: "misc-channel", message: text) { done($0) }
+    }
+    XCTAssertNotNil(timetoken)
+    wait(for: [received], timeout: 15)
     XCTAssertTrue(pubnub.connectionStatus.isConnected)
     XCTAssertEqual(pubnub.subscribedChannels, ["misc-channel"])
   }

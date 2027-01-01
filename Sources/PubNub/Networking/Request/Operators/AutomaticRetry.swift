@@ -15,7 +15,7 @@ public struct AutomaticRetry: RequestOperator, Hashable {
   /// Exponential backoff twice for any 500 response code or `URLError` contained in `defaultRetryableURLErrorCodes`
   public static var `default` = AutomaticRetry()
   /// No retry will be performed
-  public static var none = AutomaticRetry(retryLimit: 1)
+  public static var none = AutomaticRetry(uncheckedRetryLimit: 0)
   /// Retry on lost network connection
   public static var connectionLost = AutomaticRetry(policy: .defaultLinear, retryableURLErrorCodes: [.networkConnectionLost])
   /// Exponential backoff twice when no internet connection is detected
@@ -147,6 +147,16 @@ public struct AutomaticRetry: RequestOperator, Hashable {
     self.retryableURLErrorCodes = retryableURLErrorCodes
     self.excluded = endpoints
     self.validationWarnings = warnings
+  }
+
+  // Keeps the limit as it is. The public initializer raises a limit of 0 to 1, so it can't create `none`
+  private init(uncheckedRetryLimit: UInt) {
+    self.policy = .defaultExponential
+    self.retryLimit = uncheckedRetryLimit
+    self.retryableHTTPStatusCodes = [500, 429]
+    self.retryableURLErrorCodes = Self.defaultRetryableURLErrorCodes
+    self.excluded = Self.defaultExcludedEndpoints
+    self.validationWarnings = []
   }
 
   public func retry(

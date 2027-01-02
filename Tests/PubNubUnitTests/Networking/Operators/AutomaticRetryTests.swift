@@ -43,6 +43,24 @@ class AutomaticRetryTests: XCTestCase {
     XCTAssertEqual(testPolicy, policy)
   }
 
+  func test_Default_HasRetryLimitOfSix() {
+    XCTAssertEqual(AutomaticRetry.default.retryLimit, 6)
+  }
+
+  func test_None_HasRetryLimitOfZeroWithoutWarnings() {
+    let policy = AutomaticRetry.none
+
+    XCTAssertEqual(policy.retryLimit, 0)
+    XCTAssertEqual(policy.validationWarnings, [])
+  }
+
+  func test_InitWithRetryLimitOfZero_RaisesLimitToOneWithWarning() {
+    let policy = AutomaticRetry(retryLimit: 0)
+
+    XCTAssertEqual(policy.retryLimit, 1)
+    XCTAssertEqual(policy.validationWarnings, ["retryLimit must be at least 1, using 1"])
+  }
+
   func test_InitWithInvalidLinearDelay_ClampsToMinimumDelay() {
     let invalidBasePolicy = AutomaticRetry.ReconnectionPolicy.linear(delay: -1.0)
     let validBasePolicy = AutomaticRetry.ReconnectionPolicy.linear(delay: 2.0)
@@ -178,5 +196,175 @@ class AutomaticRetryTests: XCTestCase {
 
       XCTAssertTrue(delayForRetry[count].contains(delay))
     }
+  }
+
+  // MARK: - Requests sent by a client
+
+  func test_None_FirstSubscribeFailsWithServerError_IsSentOnce() throws {
+    let statusExpect = XCTestExpectation(description: "Connection Status")
+    let (client, urlSession) = try makeSubscribingClient(
+      automaticRetry: .none,
+      responses: ["internalServiceError_StatusCode", "internalServiceError_StatusCode"]
+    )
+
+    client.onConnectionStateChange = { status in
+      XCTAssertEqual(status, .connectionError(PubNubError(.internalServiceError)))
+      statusExpect.fulfill()
+    }
+    client.subscribe(to: ["test-channel"])
+
+    wait(for: [statusExpect], timeout: 5.0)
+    XCTAssertEqual(urlSession.tasks.count, 1)
+  }
+
+  func test_None_LongPollFailsWithServerError_IsSentOnce() throws {
+    let statusExpect = XCTestExpectation(description: "Connection Statuses")
+    statusExpect.expectedFulfillmentCount = 2
+    let (client, urlSession) = try makeSubscribingClient(
+      automaticRetry: .none,
+      responses: [
+        "subscription_handshake_success",
+        "internalServiceError_StatusCode",
+        "internalServiceError_StatusCode"
+      ]
+    )
+    var statuses = [ConnectionStatus]()
+
+    client.onConnectionStateChange = { status in
+      statuses.append(status)
+      statusExpect.fulfill()
+    }
+    client.subscribe(to: ["test-channel"])
+
+    wait(for: [statusExpect], timeout: 5.0)
+    XCTAssertEqual(statuses, [.connected, .disconnectedUnexpectedly(PubNubError(.internalServiceError))])
+    XCTAssertEqual(urlSession.tasks.count, 2)
+  }
+
+  func test_None_LongPollLosesConnection_IsSentOnce() throws {
+    let statusExpect = XCTestExpectation(description: "Connection Statuses")
+    statusExpect.expectedFulfillmentCount = 2
+    let (client, urlSession) = try makeSubscribingClient(
+      automaticRetry: .none,
+      responses: ["subscription_handshake_success", "networkConnectionLost", "networkConnectionLost"]
+    )
+    var statuses = [ConnectionStatus]()
+
+    client.onConnectionStateChange = { status in
+      statuses.append(status)
+      statusExpect.fulfill()
+    }
+    client.subscribe(to: ["test-channel"])
+
+    wait(for: [statusExpect], timeout: 5.0)
+    XCTAssertEqual(statuses, [.connected, .disconnectedUnexpectedly(PubNubError(.connectionLost))])
+    XCTAssertEqual(urlSession.tasks.count, 2)
+  }
+
+  func test_NoneWithoutEventEngine_LongPollFailsWithServerError_IsSentOnce() throws {
+    let statusExpect = XCTestExpectation(description: "Connection Statuses")
+    statusExpect.expectedFulfillmentCount = 2
+    let (client, urlSession) = try makeSubscribingClient(
+      automaticRetry: .none,
+      enableEventEngine: false,
+      responses: [
+        "subscription_handshake_success",
+        "internalServiceError_StatusCode",
+        "internalServiceError_StatusCode"
+      ]
+    )
+    var statuses = [ConnectionStatus]()
+
+    client.onConnectionStateChange = { status in
+      statuses.append(status)
+      statusExpect.fulfill()
+    }
+    client.subscribe(to: ["test-channel"])
+
+    wait(for: [statusExpect], timeout: 5.0)
+    XCTAssertEqual(statuses, [.connected, .disconnectedUnexpectedly(PubNubError(.internalServiceError))])
+    XCTAssertEqual(urlSession.tasks.count, 2)
+  }
+
+  // A client sets its policy only on a REST session that it makes itself, so the publish tests set it on the mock session
+
+  func test_None_PublishFailsWithServerError_IsSentOnce() throws {
+    let publishExpect = XCTestExpectation(description: "Publish Response")
+    let sessions = try MockURLSession.mockSession(
+      for: ["internalServiceError_StatusCode", "internalServiceError_StatusCode"],
+      request: AutomaticRetry.none
+    )
+    let client = TestPubNubFactory.make(session: sessions.session)
+
+    client.publish(channel: "test-channel", message: "test-message") { result in
+      switch result {
+      case .success:
+        XCTFail("Expected the publish to fail")
+      case let .failure(error):
+        XCTAssertEqual(error.pubNubError?.reason, .internalServiceError)
+      }
+      publishExpect.fulfill()
+    }
+
+    wait(for: [publishExpect], timeout: 5.0)
+    XCTAssertEqual(sessions.mockSession.tasks.count, 1)
+  }
+
+  func test_RetryLimitOfOne_PublishFailsWithServerError_IsSentTwice() throws {
+    let publishExpect = XCTestExpectation(description: "Publish Response")
+    let sessions = try MockURLSession.mockSession(
+      for: ["internalServiceError_StatusCode", "internalServiceError_StatusCode"],
+      request: AutomaticRetry(retryLimit: 1)
+    )
+    let client = TestPubNubFactory.make(session: sessions.session)
+
+    client.publish(channel: "test-channel", message: "test-message") { result in
+      switch result {
+      case .success:
+        XCTFail("Expected the publish to fail")
+      case let .failure(error):
+        XCTAssertEqual(error.pubNubError?.reason, .internalServiceError)
+      }
+      publishExpect.fulfill()
+    }
+
+    wait(for: [publishExpect], timeout: 5.0)
+    XCTAssertEqual(sessions.mockSession.tasks.count, 2)
+  }
+
+  func test_Default_PublishFailsWithServerError_IsSentAgain() throws {
+    let publishExpect = XCTestExpectation(description: "Publish Response")
+    let sessions = try MockURLSession.mockSession(
+      for: ["internalServiceError_StatusCode", "publish_success"],
+      request: AutomaticRetry.default
+    )
+    let client = TestPubNubFactory.make(session: sessions.session)
+
+    client.publish(channel: "test-channel", message: "test-message") { result in
+      switch result {
+      case let .success(timetoken):
+        XCTAssertEqual(timetoken, 15_644_265_196_692_560)
+      case let .failure(error):
+        XCTFail("Unexpected error: \(error)")
+      }
+      publishExpect.fulfill()
+    }
+
+    wait(for: [publishExpect], timeout: 5.0)
+    XCTAssertEqual(sessions.mockSession.tasks.count, 2)
+  }
+}
+
+private extension AutomaticRetryTests {
+  func makeSubscribingClient(
+    automaticRetry: AutomaticRetry,
+    enableEventEngine: Bool = true,
+    responses: [String]
+  ) throws -> (client: PubNub, urlSession: MockURLSession) {
+    var configuration = TestPubNubFactory.makeConfig(enableEventEngine: enableEventEngine)
+    configuration.automaticRetry = automaticRetry
+    let sessions = try MockURLSession.mockSession(for: responses)
+
+    return (PubNub(configuration: configuration, subscribeSession: sessions.session), sessions.mockSession)
   }
 }

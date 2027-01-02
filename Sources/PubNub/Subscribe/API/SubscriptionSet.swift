@@ -161,8 +161,7 @@ extension SubscriptionSet: SubscribeCapable {
       return
     }
 
-    pubnub.subscription.remove(adapter)
-    pubnub.internalUnsubscribe(from: existingSubscriptions.allObjects)
+    pubnub.internalUnsubscribe(from: existingSubscriptions.allObjects, setAdapter: adapter)
   }
 }
 

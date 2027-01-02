@@ -259,12 +259,18 @@ extension SubscriptionSession {
     )
   }
 
+  // Subscriptions that belong to a subscription set are passed together with the adapter of that set.
   func internalUnsubscribe(
-    from subscriptions: [Subscription]
+    from subscriptions: [Subscription],
+    setAdapter: BaseSubscriptionListenerAdapter? = nil
   ) {
     subscriptionsLock.lock()
     defer { subscriptionsLock.unlock() }
 
+    // Comes first, because a registered set keeps the names of its subscriptions in the Subscribe loop
+    if let setAdapter {
+      remove(setAdapter)
+    }
     let topologyToUnsubscribe = resolveTopologyToUnsubscribe(from: subscriptions)
 
     for subscription in subscriptions {

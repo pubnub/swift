@@ -367,6 +367,26 @@ class SubscriptionSessionTests: XCTestCase {
     XCTAssertEqual(receivedByNew, 1)
   }
 
+  func test_UnsubscribeAll_ThenOldSubscriptionSetIsCloned_DeliversOnlyToNewSubscription() {
+    let pubnub = makeClientWithUnansweredRequests()
+    let oldSet = pubnub.subscription(targets: [pubnub.channel(testChannel), pubnub.channel("OtherChannel")])
+    let newSubscription = pubnub.channel(testChannel).subscription()
+    var receivedByClone = 0
+    var receivedByNew = 0
+
+    newSubscription.onMessage = { _ in receivedByNew += 1 }
+    oldSet.subscribe()
+
+    pubnub.unsubscribeAll()
+    let clone = oldSet.clone()
+    clone.onMessage = { _ in receivedByClone += 1 }
+    newSubscription.subscribe()
+    deliver(mockMessagePayload(channel: testChannel), to: pubnub)
+
+    XCTAssertEqual(receivedByClone, 0)
+    XCTAssertEqual(receivedByNew, 1)
+  }
+
   func test_UnsubscribeAll_InSeveralRoundsWithNewSubscriptions_DeliversEachMessageOnce() {
     let pubnub = makeClientWithUnansweredRequests()
     var subscriptions = [Subscription]()
@@ -537,6 +557,8 @@ class SubscriptionSessionTests: XCTestCase {
     let presenceSession = MockUnansweredURLSession(delegate: nil, delegateQueue: .main)
     let pubnub = makeClientWithUnansweredRequests(presenceSession: presenceSession)
     var leaves = [URL]()
+    // A second request has to reach the assertion on the count, and not end the test here
+    leaveExpect.assertForOverFulfill = false
 
     presenceSession.onRequest = { url in
       if url.path.hasSuffix("/leave") {
@@ -669,7 +691,20 @@ class SubscriptionSessionTests: XCTestCase {
     }
   }
 
-  // MARK: - Clone on another thread
+  // MARK: - Clone
+
+  func test_Clone_OfSubscribedSubscriptionSet_Receives() {
+    let pubnub = makeClientWithUnansweredRequests()
+    let subscriptionSet = pubnub.subscription(targets: [pubnub.channel(testChannel), pubnub.channel("OtherChannel")])
+    var received = 0
+    subscriptionSet.subscribe()
+
+    let clone = subscriptionSet.clone()
+    clone.onMessage = { _ in received += 1 }
+    deliver(mockMessagePayload(channel: testChannel), to: pubnub)
+
+    XCTAssertEqual(received, 1)
+  }
 
   func test_Clone_WhileAnotherSubscriptionComesAndGoes_KeepsReceiving() {
     let pubnub = makeClientWithUnansweredRequests()

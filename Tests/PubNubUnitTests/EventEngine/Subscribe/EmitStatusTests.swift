@@ -27,7 +27,8 @@ class EmitStatusTests: XCTestCase {
     )
     let effect = EmitStatusEffect(
       statusChange: testedStatusChange,
-      subscriptions: WeakSet(subscriptions)
+      subscriptions: WeakSet(subscriptions),
+      queue: .main
     )
 
     subscriptions.forEach {
@@ -65,7 +66,8 @@ class EmitStatusTests: XCTestCase {
 
     let effect = EmitStatusEffect(
       statusChange: testedStatusChange,
-      subscriptions: WeakSet(subscriptions)
+      subscriptions: WeakSet(subscriptions),
+      queue: .main
     )
 
     subscriptions.forEach {

@@ -33,7 +33,8 @@ class EmitMessagesTests: XCTestCase {
       messages: messages,
       cursor: SubscribeCursor(timetoken: 12345, region: 11),
       subscriptions: WeakSet(subscriptions),
-      messageCache: MessageCache()
+      messageCache: MessageCache(),
+      queue: .main
     )
 
     subscriptions.forEach {
@@ -66,7 +67,8 @@ class EmitMessagesTests: XCTestCase {
       messages: generatedMessages,
       cursor: SubscribeCursor(timetoken: 12345, region: 11),
       subscriptions: WeakSet(subscriptions),
-      messageCache: MessageCache()
+      messageCache: MessageCache(),
+      queue: .main
     )
 
     subscriptions.forEach {
@@ -102,7 +104,8 @@ class EmitMessagesTests: XCTestCase {
       messages: generatedMessages,
       cursor: SubscribeCursor(timetoken: 12345, region: 11),
       subscriptions: WeakSet(subscriptions),
-      messageCache: MessageCache()
+      messageCache: MessageCache(),
+      queue: .main
     )
 
     subscriptions.forEach {
@@ -140,7 +143,8 @@ class EmitMessagesTests: XCTestCase {
       messages: newMessages,
       cursor: SubscribeCursor(timetoken: 12345, region: 11),
       subscriptions: WeakSet(subscriptions),
-      messageCache: cache
+      messageCache: cache,
+      queue: .main
     )
 
     let completionExpect = expectation(description: "Effect completed")

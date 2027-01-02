@@ -100,6 +100,322 @@ class SubscriptionSessionTests: XCTestCase {
     wait(for: [statusExpect], timeout: 1.0)
   }
 
+  // MARK: - Hand-out of messages and statuses
+
+  func test_Release_OnOtherThreadWhileFilterRuns_Unsubscribes() throws {
+    let filterExpect = expectation(description: "Filter has run")
+    let pubnub = try makeClientReceivingMessages()
+    var subscription: Subscription?
+
+    subscription = pubnub.channel(testChannel).subscription(options: FilterOption { _ in
+      self.runOnOtherThread { subscription = nil }
+      filterExpect.fulfill()
+      return true
+    })
+    pubnub.subscribe(to: ["OtherChannel"])
+    subscription?.subscribe()
+    wait(for: [filterExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
+  }
+
+  func test_Release_InFilterItself_Unsubscribes() throws {
+    let filterExpect = expectation(description: "Filter has run")
+    let pubnub = try makeClientReceivingMessages()
+    var subscription: Subscription?
+
+    subscription = pubnub.channel(testChannel).subscription(options: FilterOption { _ in
+      subscription = nil
+      filterExpect.fulfill()
+      return true
+    })
+    pubnub.subscribe(to: ["OtherChannel"])
+    subscription?.subscribe()
+    wait(for: [filterExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
+  }
+
+  func test_Release_OfSubscriptionSetWhileItsFilterRuns_Unsubscribes() throws {
+    let filterExpect = expectation(description: "Filter of the set has run")
+    let pubnub = try makeClientReceivingMessages()
+    var subscriptionSet: SubscriptionSet?
+
+    subscriptionSet = pubnub.subscription(targets: [], options: FilterOption { _ in
+      self.runOnOtherThread { subscriptionSet = nil }
+      filterExpect.fulfill()
+      return true
+    })
+    // Has no filter, so that the one above runs only when the set itself gets the message
+    subscriptionSet?.add(subscription: pubnub.channel(testChannel).subscription())
+    pubnub.subscribe(to: ["OtherChannel"])
+    subscriptionSet?.subscribe()
+    wait(for: [filterExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
+  }
+
+  func test_Release_OfSubscriptionRemovedFromSetWhileFilterRuns_Unsubscribes() throws {
+    let filterExpect = expectation(description: "Filter has run")
+    let pubnub = try makeClientReceivingMessages()
+    let subscriptionSet = pubnub.subscription(targets: [pubnub.channel("OtherChannel")])
+    var member: Subscription?
+
+    member = pubnub.channel(testChannel).subscription(options: FilterOption { _ in
+      self.runOnOtherThread {
+        member.map { subscriptionSet.remove(subscription: $0) }
+        member = nil
+      }
+      filterExpect.fulfill()
+      return true
+    })
+    member.map { subscriptionSet.add(subscription: $0) }
+    subscriptionSet.subscribe()
+    wait(for: [filterExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
+  }
+
+  func test_Release_OfListenerWithSubscriptionWhileItGetsMessage_Unsubscribes() throws {
+    let messageExpect = expectation(description: "Listener has got the message")
+    let pubnub = try makeClientReceivingMessages()
+    var listener: MockListenerWithSubscription?
+
+    listener = MockListenerWithSubscription(pubnub.channel(testChannel).subscription())
+    listener?.onEmitMessagesCalled = { _ in
+      self.runOnOtherThread { listener = nil }
+      messageExpect.fulfill()
+    }
+    listener.map { pubnub.add($0) }
+    pubnub.subscribe(to: ["OtherChannel"])
+    listener?.subscription.subscribe()
+    wait(for: [messageExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
+  }
+
+  func test_Release_OfListenerWithSubscriptionWhileItGetsStatus_Unsubscribes() throws {
+    let statusExpect = expectation(description: "Listener has got the status")
+    let pubnub = try makeClientReceivingMessages()
+    var listener: MockListenerWithSubscription?
+
+    listener = MockListenerWithSubscription(pubnub.channel(testChannel).subscription())
+    listener?.onEmitSubscribeEventCalled = { _ in
+      self.runOnOtherThread { listener = nil }
+      statusExpect.fulfill()
+    }
+    listener.map { pubnub.add($0) }
+    pubnub.subscribe(to: ["OtherChannel"])
+    listener?.subscription.subscribe()
+    wait(for: [statusExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
+  }
+
+  func test_Release_WhileAnotherThreadSubscribes_LeavesOnlyOtherChannels() throws {
+    let filterExpect = expectation(description: "Filter has run")
+    let subscribeExpect = expectation(description: "Other thread has subscribed")
+    let pubnub = try makeClientReceivingMessages()
+    var subscription: Subscription?
+
+    subscription = pubnub.channel(testChannel).subscription(options: FilterOption { _ in
+      let hasSubscribed = DispatchSemaphore(value: 0)
+      Thread.detachNewThread {
+        pubnub.subscribe(to: ["NewChannel"])
+        hasSubscribed.signal()
+        subscribeExpect.fulfill()
+      }
+      // Ends early unless that thread has to wait for the hand-out, and then it holds its own locks during the release
+      _ = hasSubscribed.wait(timeout: .now() + 0.5)
+      self.runOnOtherThread { subscription = nil }
+      filterExpect.fulfill()
+      return true
+    })
+    pubnub.subscribe(to: ["OtherChannel"])
+    subscription?.subscribe()
+    wait(for: [filterExpect, subscribeExpect], timeout: 2.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels.sorted(), ["NewChannel", "OtherChannel"])
+  }
+
+  func test_Release_WhileFilterRuns_NextSubscribeRequestHasOnlyOtherChannels() throws {
+    let requestExpect = expectation(description: "Subscribe request after the release")
+    requestExpect.assertForOverFulfill = false
+    var subscription: Subscription?
+    var hasReleased = false
+    var requestsAfterRelease = [[String]]()
+
+    let pubnub = try makeClientReceivingMessages { channels in
+      if hasReleased {
+        requestsAfterRelease.append(channels)
+        requestExpect.fulfill()
+      }
+    }
+    subscription = pubnub.channel(testChannel).subscription(options: FilterOption { _ in
+      self.runOnOtherThread { subscription = nil }
+      hasReleased = true
+      return true
+    })
+    pubnub.subscribe(to: ["OtherChannel"])
+    subscription?.subscribe()
+    wait(for: [requestExpect], timeout: 1.0)
+
+    XCTAssertEqual(requestsAfterRelease, [["OtherChannel"]])
+  }
+
+  func test_Unsubscribe_InFilter_ReleasesChannel() throws {
+    let filterExpect = expectation(description: "Filter has run")
+    let pubnub = try makeClientReceivingMessages()
+    var subscription: Subscription?
+
+    subscription = pubnub.channel(testChannel).subscription(options: FilterOption { _ in
+      subscription?.unsubscribe()
+      filterExpect.fulfill()
+      return true
+    })
+    pubnub.subscribe(to: ["OtherChannel"])
+    subscription?.subscribe()
+    wait(for: [filterExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
+  }
+
+  func test_Subscribe_InFilter_AddsChannel() throws {
+    let filterExpect = expectation(description: "Filter has run")
+    let pubnub = try makeClientReceivingMessages()
+    let subscription = pubnub.channel(testChannel).subscription(options: FilterOption { _ in
+      pubnub.subscribe(to: ["OtherChannel"])
+      filterExpect.fulfill()
+      return true
+    })
+
+    subscription.subscribe()
+    wait(for: [filterExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels.sorted(), ["OtherChannel", testChannel])
+  }
+
+  func test_Subscribe_InListenerThatGetsStatus_AddsChannel() throws {
+    let statusExpect = expectation(description: "Listener has got the status")
+    statusExpect.assertForOverFulfill = false
+    let pubnub = try makeClientReceivingMessages()
+    let listener = MockListener()
+
+    listener.onEmitSubscribeEventCalled = { _ in
+      pubnub.subscribe(to: ["OtherChannel"])
+      statusExpect.fulfill()
+    }
+    pubnub.add(listener)
+    pubnub.subscribe(to: [testChannel])
+    wait(for: [statusExpect], timeout: 1.0)
+
+    XCTAssertEqual(pubnub.subscribedChannels.sorted(), ["OtherChannel", testChannel])
+  }
+
+  func test_Disconnect_InListenerThatGetsError_IsReportedAfterTheMessages() throws {
+    let disconnectExpect = expectation(description: "Listener has got the last status")
+    // For this many messages at once, the client reports an error first
+    let pubnub = try makeClientReceivingMessages(count: 100)
+    let listener = MockListener()
+    var received = [String]()
+
+    listener.onEmitMessagesCalled = { received.append("\($0.count) messages") }
+    listener.onEmitSubscribeEventCalled = { event in
+      switch event {
+      case .errorReceived:
+        received.append("error")
+        pubnub.disconnect()
+      case let .connectionChanged(status):
+        received.append("\(status)")
+        if status == .disconnected { disconnectExpect.fulfill() }
+      }
+    }
+    pubnub.add(listener)
+    pubnub.subscribe(to: [testChannel])
+    wait(for: [disconnectExpect], timeout: 1.0)
+
+    XCTAssertEqual(received, ["connected", "error", "100 messages", "disconnected"])
+  }
+
+  func test_Subscribe_AfterMessagesHaveArrived_ReceivesNoneOfThem() throws {
+    let messagesExpect = expectation(description: "Messages have been handed out")
+    let pubnub = try makeClientReceivingMessages(count: 100)
+    let lateSubscription = pubnub.channel(testChannel).subscription()
+    let listener = MockListener()
+    var receivedByLate = 0
+
+    lateSubscription.onMessage = { _ in receivedByLate += 1 }
+    listener.onEmitSubscribeEventCalled = { event in
+      // The client reports this for many messages at once, before it hands them out
+      if case .errorReceived = event { lateSubscription.subscribe() }
+    }
+    listener.onEmitMessagesCalled = { _ in
+      // By the second step, the callbacks of every other subscription have run
+      DispatchQueue.main.async { DispatchQueue.main.async { messagesExpect.fulfill() } }
+    }
+    pubnub.add(listener)
+    pubnub.subscribe(to: [testChannel])
+    wait(for: [messagesExpect], timeout: 1.0)
+
+    XCTAssertEqual(receivedByLate, 0)
+  }
+
+  func test_StatusesAndMessages_AreReportedInOrder() throws {
+    let disconnectExpect = expectation(description: "Listener has got the last status")
+    let listener = MockListener()
+    var pubnub: PubNub?
+    var requestCount = 0
+    var received = [String]()
+
+    pubnub = try makeClientReceivingMessages { _ in
+      requestCount += 1
+      // The client makes its third request when the message has arrived
+      if requestCount == 3 { pubnub?.disconnect() }
+    }
+    listener.onEmitMessagesCalled = { received.append("\($0.count) messages") }
+    listener.onEmitSubscribeEventCalled = { event in
+      guard case let .connectionChanged(status) = event else {
+        return XCTFail("Unexpected event \(event)")
+      }
+      received.append("\(status)")
+      if status == .disconnected { disconnectExpect.fulfill() }
+    }
+    pubnub?.add(listener)
+    pubnub?.subscribe(to: [testChannel])
+    wait(for: [disconnectExpect], timeout: 1.0)
+
+    XCTAssertEqual(received, ["connected", "1 messages", "disconnected"])
+  }
+
+  func test_Filter_ByDefault_RunsOnMainThread() throws {
+    let filterExpect = expectation(description: "Filter has run")
+    let pubnub = try makeClientReceivingMessages()
+    let subscription = pubnub.channel(testChannel).subscription(options: FilterOption { _ in
+      XCTAssertTrue(Thread.isMainThread)
+      filterExpect.fulfill()
+      return true
+    })
+
+    runOnOtherThread { subscription.subscribe() }
+
+    wait(for: [filterExpect], timeout: 1.0)
+  }
+
+  func test_Release_WhileNothingIsHandedOut_UnsubscribesAtOnce() throws {
+    let messageExpect = expectation(description: "Subscription has got the message")
+    let pubnub = try makeClientReceivingMessages()
+    var subscription: Subscription? = pubnub.channel(testChannel).subscription()
+
+    subscription?.onMessage = { _ in messageExpect.fulfill() }
+    subscription?.subscribe()
+    wait(for: [messageExpect], timeout: 1.0)
+    XCTAssertEqual(pubnub.subscribedChannels, [testChannel])
+
+    subscription = nil
+
+    XCTAssertEqual(pubnub.subscribedChannels, [])
+  }
+
   // MARK: - Overlapping Subscriptions
 
   func testSubscriptionSession_UnsubscribeRetainsNameHeldByAnotherSubscription() throws {
@@ -244,5 +560,84 @@ fileprivate extension SubscriptionSessionTests {
       value: mockURLSession,
       forKey: HTTPSubscribeSessionDependencyKey.self
     ).subscriptionSession
+  }
+}
+
+// A listener that keeps a subscription, as a listener class of an app can
+private final class MockListenerWithSubscription: MockListener {
+  let subscription: Subscription
+
+  init(_ subscription: Subscription) {
+    self.subscription = subscription
+    super.init()
+  }
+}
+
+// A session that reports the sorted channels and the timetoken of each subscribe request, and answers with the body it gets
+// in return. Without one, the request stays open, as do all others. A test may end while an answer is under way.
+private final class MockSubscribeURLSession: MockURLSession {
+  var onSubscribeRequest: (([String], String) -> String?)?
+
+  override func resume(task: MockURLSessionDataTask) {
+    delegateQueue.addOperation { [self] in
+      guard
+        let url = task.mockRequest.url, url.path.hasPrefix("/v2/subscribe"),
+        let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+        let body = onSubscribeRequest?(
+          url.pathComponents[4].components(separatedBy: ",").sorted(),
+          queryItems.first { $0.name == "tt" }?.value ?? "0"
+        )
+      else {
+        return
+      }
+      task.mockResponse = HTTPURLResponse(url: url, statusCode: 200)
+      task.mockState = .completed
+      dataDelegate?.urlSession?(actualSession, dataTask: task, didReceive: Data(body.utf8))
+      dataDelegate?.urlSession?(actualSession, task: task, didCompleteWithError: nil)
+    }
+  }
+}
+
+fileprivate extension SubscriptionSessionTests {
+  // Creates a client whose handshake succeeds, and whose next subscribe request gets messages on `testChannel`.
+  // Later requests stay open. Each subscribe request is reported with its channels.
+  func makeClientReceivingMessages(
+    count: Int = 1,
+    onSubscribeRequest: @escaping ([String]) -> Void = { _ in }
+  ) throws -> PubNub {
+    let messages = (1...count).map {
+      #"{"a":"1","f":0,"i":"publisher","p":{"t":"150","r":1},"k":"demo","c":"\#(testChannel)","d":"Message \#($0)"}"#
+    }
+    let responses = [
+      "0": #"{"t":{"t":"100","r":1},"m":[]}"#,
+      "100": #"{"t":{"t":"200","r":1},"m":[\#(messages.joined(separator: ","))]}"#
+    ]
+    let urlSession = MockSubscribeURLSession(delegateQueue: .main)
+
+    urlSession.onSubscribeRequest = { channels, timetoken in
+      onSubscribeRequest(channels)
+      return responses[timetoken]
+    }
+
+    let session = HTTPSession(
+      session: urlSession,
+      delegate: try XCTUnwrap(urlSession.sessionDelegate),
+      logger: PubNubLogger.defaultLogger(),
+      sessionQueue: .main
+    )
+    let container = DependencyContainer(configuration: TestPubNubFactory.makeConfig())
+    container.register(value: session, forKey: HTTPSubscribeSessionDependencyKey.self)
+    container.register(value: session, forKey: HTTPPresenceSessionDependencyKey.self)
+    return PubNub(container: container)
+  }
+
+  // Runs the closure on another thread and returns once it has ended
+  func runOnOtherThread(_ closure: @escaping () -> Void) {
+    let hasEnded = DispatchSemaphore(value: 0)
+    Thread.detachNewThread {
+      closure()
+      hasEnded.signal()
+    }
+    XCTAssertEqual(hasEnded.wait(timeout: .now() + 1.0), .success)
   }
 }

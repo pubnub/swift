@@ -39,6 +39,7 @@ struct EmitMessagesEffect: EffectHandler, CustomStringConvertible {
   let cursor: SubscribeCursor
   let subscriptions: WeakSet<BaseSubscriptionListener>
   let messageCache: MessageCache
+  let queue: DispatchQueue
 
   var description: String {
     """
@@ -54,7 +55,7 @@ struct EmitMessagesEffect: EffectHandler, CustomStringConvertible {
   func performTask(completionBlock: @escaping ([Subscribe.Event]) -> Void) {
     // Attempt to detect missed messages due to queue overflow
     if messages.count >= 100 {
-      subscriptions.forEach {
+      subscriptions.forEach(on: queue) {
         $0.emit(subscribe: .errorReceived(
           PubNubError(
             .messageCountExceededMaximum,
@@ -78,7 +79,7 @@ struct EmitMessagesEffect: EffectHandler, CustomStringConvertible {
       return false
     }
 
-    subscriptions.forEach {
+    subscriptions.forEach(on: queue) {
       $0.emit(batch: filteredMessages)
     }
 

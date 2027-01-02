@@ -84,12 +84,16 @@ extension WeakSet: Collection {
 }
 
 extension WeakSet where Element == BaseSubscriptionListener {
-  func forEach(_ body: (BaseSubscriptionListener) throws -> Void) rethrows {
-    try elements.lockedTry {
-      try $0.compactMap {
-        $0.underlying
-      }.forEach {
-        try body($0)
+  // Calls the closure on the given queue with each listener that is in the set now and still exists by then.
+  //
+  // The closure runs code of the app, and can release the last reference to a listener or to a subscription, which then
+  // unsubscribes. Both can use this set and the Subscribe loop again, so no lock may be held around it.
+  func forEach(on queue: DispatchQueue, _ body: @escaping (BaseSubscriptionListener) -> Void) {
+    let currentElements = elements.lockedRead { $0 }
+
+    queue.async {
+      for element in currentElements {
+        element.underlying.map(body)
       }
     }
   }

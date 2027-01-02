@@ -278,6 +278,8 @@ class SubscriptionSessionTests: XCTestCase {
     wait(for: [filterExpect], timeout: 1.0)
 
     XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
+    // The filter holds the subscription, which holds the filter
+    subscription = nil
   }
 
   func test_Subscribe_InFilter_AddsChannel() throws {
@@ -310,6 +312,25 @@ class SubscriptionSessionTests: XCTestCase {
     wait(for: [statusExpect], timeout: 1.0)
 
     XCTAssertEqual(pubnub.subscribedChannels.sorted(), ["OtherChannel", testChannel])
+  }
+
+  func test_Subscribe_InListenerThatGetsErrorOfHandshake_AddsChannel() throws {
+    let errorExpect = expectation(description: "Listener has got the error")
+    let subscriptionSession = try mockSubscriptionSession(with: ["badURL", "cancelled"], and: config)
+    let pubnub = PubNub(configuration: config)
+    let listener = MockListener()
+
+    listener.onEmitSubscribeEventCalled = { [unowned subscriptionSession] event in
+      if case .errorReceived = event {
+        subscriptionSession.subscribe(to: [pubnub.channel("OtherChannel").subscription()])
+        errorExpect.fulfill()
+      }
+    }
+    subscriptionSession.add(listener)
+    subscriptionSession.subscribe(to: [pubnub.channel(testChannel).subscription()])
+    wait(for: [errorExpect], timeout: 1.0)
+
+    XCTAssertEqual(subscriptionSession.subscribedChannels.sorted(), ["OtherChannel", testChannel])
   }
 
   func test_Disconnect_InListenerThatGetsError_IsReportedAfterTheMessages() throws {
@@ -385,6 +406,8 @@ class SubscriptionSessionTests: XCTestCase {
     wait(for: [disconnectExpect], timeout: 1.0)
 
     XCTAssertEqual(received, ["connected", "1 messages", "disconnected"])
+    // The session of the client holds the closure above, which holds the client
+    pubnub = nil
   }
 
   func test_Filter_ByDefault_RunsOnMainThread() throws {
@@ -414,6 +437,21 @@ class SubscriptionSessionTests: XCTestCase {
     subscription = nil
 
     XCTAssertEqual(pubnub.subscribedChannels, [])
+  }
+
+  func test_Release_OfListenerBeforeItGetsStatus_UnsubscribesAtOnce() throws {
+    let pubnub = try makeClientReceivingMessages()
+    var listener: MockListenerWithSubscription? = .init(pubnub.channel(testChannel).subscription())
+
+    listener.map { pubnub.add($0) }
+    pubnub.subscribe(to: ["OtherChannel"])
+    listener?.subscription.subscribe()
+    // Its status waits to be handed out
+    pubnub.disconnect()
+
+    listener = nil
+
+    XCTAssertEqual(pubnub.subscribedChannels, ["OtherChannel"])
   }
 
   // MARK: - Overlapping Subscriptions
@@ -573,31 +611,6 @@ private final class MockListenerWithSubscription: MockListener {
   }
 }
 
-// A session that reports the sorted channels and the timetoken of each subscribe request, and answers with the body it gets
-// in return. Without one, the request stays open, as do all others. A test may end while an answer is under way.
-private final class MockSubscribeURLSession: MockURLSession {
-  var onSubscribeRequest: (([String], String) -> String?)?
-
-  override func resume(task: MockURLSessionDataTask) {
-    delegateQueue.addOperation { [self] in
-      guard
-        let url = task.mockRequest.url, url.path.hasPrefix("/v2/subscribe"),
-        let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
-        let body = onSubscribeRequest?(
-          url.pathComponents[4].components(separatedBy: ",").sorted(),
-          queryItems.first { $0.name == "tt" }?.value ?? "0"
-        )
-      else {
-        return
-      }
-      task.mockResponse = HTTPURLResponse(url: url, statusCode: 200)
-      task.mockState = .completed
-      dataDelegate?.urlSession?(actualSession, dataTask: task, didReceive: Data(body.utf8))
-      dataDelegate?.urlSession?(actualSession, task: task, didCompleteWithError: nil)
-    }
-  }
-}
-
 fileprivate extension SubscriptionSessionTests {
   // Creates a client whose handshake succeeds, and whose next subscribe request gets messages on `testChannel`.
   // Later requests stay open. Each subscribe request is reported with its channels.
@@ -612,19 +625,26 @@ fileprivate extension SubscriptionSessionTests {
       "0": #"{"t":{"t":"100","r":1},"m":[]}"#,
       "100": #"{"t":{"t":"200","r":1},"m":[\#(messages.joined(separator: ","))]}"#
     ]
-    let urlSession = MockSubscribeURLSession(delegateQueue: .main)
+    let (session, urlSession) = try MockURLSession.mockSession(for: [])
 
-    urlSession.onSubscribeRequest = { channels, timetoken in
-      onSubscribeRequest(channels)
-      return responses[timetoken]
+    // A request without an answer stays open
+    urlSession.responseForDataTask = { task, _ in
+      guard
+        let url = task.mockRequest.url, url.path.hasPrefix("/v2/subscribe"),
+        let queryItems = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+      else {
+        return nil
+      }
+      onSubscribeRequest(url.pathComponents[4].components(separatedBy: ",").sorted())
+
+      guard let body = responses[queryItems.first { $0.name == "tt" }?.value ?? "0"] else {
+        return nil
+      }
+      task.mockResponse = HTTPURLResponse(url: url, statusCode: 200)
+      task.mockData = Data(body.utf8)
+      return task
     }
 
-    let session = HTTPSession(
-      session: urlSession,
-      delegate: try XCTUnwrap(urlSession.sessionDelegate),
-      logger: PubNubLogger.defaultLogger(),
-      sessionQueue: .main
-    )
     let container = DependencyContainer(configuration: TestPubNubFactory.makeConfig())
     container.register(value: session, forKey: HTTPSubscribeSessionDependencyKey.self)
     container.register(value: session, forKey: HTTPPresenceSessionDependencyKey.self)

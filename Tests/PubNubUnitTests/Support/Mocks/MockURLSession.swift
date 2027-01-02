@@ -259,20 +259,16 @@ class MockURLSession: URLSessionReplaceable {
   }
 
   func resume(task: MockURLSessionDataTask) {
-    delegateQueue.addOperation { [weak self] in
-      guard let strongSelf = self else {
-        fatalError("Failed to resumed due to weak self")
-      }
+    delegateQueue.addOperation { [self] in
+      let taskIndex = state.lockedRead { $0.tasks.firstIndex(of: task) ?? 0 }
 
-      let taskIndex = strongSelf.state.lockedRead { $0.tasks.firstIndex(of: task) ?? 0 }
-
-      if let mockTask = strongSelf.responseForDataTask?(task, taskIndex) {
+      if let mockTask = responseForDataTask?(task, taskIndex) {
         mockTask.mockState = .completed
         if let data = mockTask.mockData {
-          strongSelf.dataDelegate?.urlSession?(strongSelf.actualSession, dataTask: task, didReceive: data)
+          dataDelegate?.urlSession?(actualSession, dataTask: task, didReceive: data)
         }
-        strongSelf.dataDelegate?.urlSession?(
-          strongSelf.actualSession,
+        dataDelegate?.urlSession?(
+          actualSession,
           task: mockTask,
           didCompleteWithError: mockTask.error
         )

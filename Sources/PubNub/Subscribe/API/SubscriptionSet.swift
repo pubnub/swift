@@ -105,9 +105,7 @@ public final class SubscriptionSet: EventListenerInterface, SubscriptionDisposab
       options: options
     )
 
-    if let pubnub = existingSubscriptions.first?.pubnub, pubnub.hasRegisteredAdapter(with: uuid) {
-      pubnub.registerAdapter(clonedSubscriptionSet.adapter)
-    }
+    existingSubscriptions.first?.pubnub?.registerAdapter(clonedSubscriptionSet.adapter, ifRegistered: uuid)
     return clonedSubscriptionSet
   }
 
@@ -150,8 +148,7 @@ extension SubscriptionSet: SubscribeCapable {
       return
     }
 
-    pubnub.registerAdapter(adapter)
-    pubnub.internalSubscribe(with: existingSubscriptions.allObjects, at: timetoken)
+    pubnub.internalSubscribe(with: existingSubscriptions.allObjects, setAdapter: adapter, at: timetoken)
   }
 
   /// Stops receiving events for every subscription in the set. The set can be restarted afterwards.

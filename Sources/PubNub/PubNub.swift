@@ -426,16 +426,13 @@ public extension PubNub {
 }
 
 extension PubNub {
-  func registerAdapter(_ adapter: BaseSubscriptionListenerAdapter) {
-    subscription.registerAdapter(adapter)
-  }
-
-  func hasRegisteredAdapter(with uuid: UUID) -> Bool {
-    subscription.hasRegisteredAdapter(with: uuid)
+  func registerAdapter(_ adapter: BaseSubscriptionListenerAdapter, ifRegistered originalUUID: UUID) {
+    subscription.registerAdapter(adapter, ifRegistered: originalUUID)
   }
 
   func internalSubscribe(
     with subscriptions: [Subscription],
+    setAdapter: BaseSubscriptionListenerAdapter? = nil,
     at timetoken: Timetoken?
   ) {
     logger.debug(
@@ -454,6 +451,7 @@ extension PubNub {
 
     subscription.internalSubscribe(
       with: subscriptions,
+      setAdapter: setAdapter,
       at: timetoken
     )
   }

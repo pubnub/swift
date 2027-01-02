@@ -72,9 +72,7 @@ public final class Subscription: EventListenerInterface, SubscriptionDisposable,
       target: target,
       options: options
     )
-    if pubnub?.hasRegisteredAdapter(with: uuid) ?? false {
-      pubnub?.registerAdapter(clonedSubscription.adapter)
-    }
+    pubnub?.registerAdapter(clonedSubscription.adapter, ifRegistered: uuid)
     return clonedSubscription
   }
 

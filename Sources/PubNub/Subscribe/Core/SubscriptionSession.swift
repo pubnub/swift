@@ -72,6 +72,9 @@ class SubscriptionSession: EventListenerInterface, StatusListenerInterface {
     return statusListener
   }()
 
+  // Makes each change of the registered adapters, the client's own subscriptions and the Subscribe loop a single step
+  // for other threads. It is recursive, because a subscription that is released meanwhile unsubscribes on the same thread.
+  private let subscriptionsLock = NSRecursiveLock()
   private let globalChannelSubscriptions: Atomic<[String: Subscription]> = Atomic([:])
   private let globalGroupSubscriptions: Atomic<[String: Subscription]> = Atomic([:])
   private let strategy: any SubscriptionSessionStrategy
@@ -115,6 +118,9 @@ class SubscriptionSession: EventListenerInterface, StatusListenerInterface {
     and channelGroupSubscriptions: [Subscription] = [],
     at cursor: SubscribeCursor? = nil
   ) {
+    subscriptionsLock.lock()
+    defer { subscriptionsLock.unlock() }
+
     let allSubscriptions = channelSubscriptions + channelGroupSubscriptions
 
     internalSubscribe(
@@ -162,6 +168,9 @@ class SubscriptionSession: EventListenerInterface, StatusListenerInterface {
     from channels: [String],
     and channelGroups: [String] = []
   ) {
+    subscriptionsLock.lock()
+    defer { subscriptionsLock.unlock() }
+
     let channelsToUnsubscribe = channels.flatMap { $0.isPresenceChannelName ? [$0] : [$0, $0.presenceChannelName] }
     let channelGroupsToUnsubscribe = channelGroups.flatMap { $0.isPresenceChannelName ? [$0] : [$0, $0.presenceChannelName] }
 
@@ -194,28 +203,48 @@ class SubscriptionSession: EventListenerInterface, StatusListenerInterface {
   }
 
   func unsubscribeAll() {
+    subscriptionsLock.lock()
+    defer { subscriptionsLock.unlock() }
+
+    for adapter in subscriptionAdapters {
+      remove(adapter)
+    }
     strategy.unsubscribeAll()
+    // Comes last, because a subscription unsubscribes when it is released, which sends nothing more by then
+    globalChannelSubscriptions.lockedWrite { $0.removeAll() }
+    globalGroupSubscriptions.lockedWrite { $0.removeAll() }
   }
 }
 
 extension SubscriptionSession {
-  func hasRegisteredAdapter(with uuid: UUID) -> Bool {
-    strategy.listeners.contains { $0?.uuid == uuid }
-  }
-
   // Registers a subscription adapter to translate events from a legacy listener
   // into the new Listeners API.
   //
   // The provided adapter is responsible for translating events received from a legacy listener
   // into the new Listeners API, allowing seamless integration with both new and old codebases.
   func registerAdapter(_ adapter: BaseSubscriptionListenerAdapter) {
+    subscriptionsLock.lock()
+    defer { subscriptionsLock.unlock() }
+
     add(adapter)
+  }
+
+  // Registers the adapter of a cloned subscription or subscription set if the original with the given identifier is registered
+  func registerAdapter(_ adapter: BaseSubscriptionListenerAdapter, ifRegistered originalUUID: UUID) {
+    subscriptionsLock.lock()
+    defer { subscriptionsLock.unlock() }
+
+    if subscriptionAdapters.contains(where: { $0.uuid == originalUUID }) {
+      add(adapter)
+    }
   }
 
   // Composes final PubNubChannel lists the user should subscribe to
   // according to provided raw input and forwards the result to the underlying Subscription strategy.
+  // Subscriptions that belong to a subscription set are passed together with the adapter of that set.
   func internalSubscribe(
     with subscriptions: [Subscription],
+    setAdapter: BaseSubscriptionListenerAdapter? = nil,
     at timetoken: Timetoken?
   ) {
     let topology = subscriptions.reduce(SubscriptionTopology.empty) {
@@ -225,8 +254,14 @@ extension SubscriptionSession {
     if topology.isEmpty {
       return
     }
+    subscriptionsLock.lock()
+    defer { subscriptionsLock.unlock() }
+
     for subscription in subscriptions {
-      registerAdapter(subscription.adapter)
+      add(subscription.adapter)
+    }
+    if let setAdapter {
+      add(setAdapter)
     }
 
     strategy.subscribe(
@@ -239,6 +274,9 @@ extension SubscriptionSession {
   func internalUnsubscribe(
     from subscriptions: [Subscription]
   ) {
+    subscriptionsLock.lock()
+    defer { subscriptionsLock.unlock() }
+
     let topologyToUnsubscribe = resolveTopologyToUnsubscribe(from: subscriptions)
 
     for subscription in subscriptions {
@@ -251,16 +289,23 @@ extension SubscriptionSession {
     )
   }
 
+  // Adapters of the registered subscriptions and subscription sets, without the internal global events listener
+  private var subscriptionAdapters: [BaseSubscriptionListenerAdapter] {
+    strategy.listeners.allObjects.compactMap {
+      $0 as? BaseSubscriptionListenerAdapter
+    }.filter {
+      $0.uuid != globalEventsListener.uuid
+    }
+  }
+
   // Returns a boolean indicating whether there are subscription objects that subscribe to at least one name in common with the given subscription
   func hasOverlappingSubscriptions(
     for subscription: Subscription,
     excluding excludedUUIDs: Set<UUID> = []
   ) -> Bool {
-    let remainingSubscriptions = strategy.listeners.allObjects.compactMap {
-      $0 as? BaseSubscriptionListenerAdapter
-    }.filter {
-      // Exclude the subscriptions being removed and the internal global events listener
-      $0.uuid != subscription.uuid && !excludedUUIDs.contains($0.uuid) && $0.uuid != globalEventsListener.uuid
+    let remainingSubscriptions = subscriptionAdapters.filter {
+      // Exclude the subscriptions being removed
+      $0.uuid != subscription.uuid && !excludedUUIDs.contains($0.uuid)
     }
     let matchingSubscriptions = remainingSubscriptions.compactMap {
      $0.receiver

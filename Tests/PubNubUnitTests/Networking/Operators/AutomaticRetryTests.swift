@@ -341,7 +341,10 @@ class AutomaticRetryTests: XCTestCase {
     let client = TestPubNubFactory.make(session: sessions.session)
 
     client.publish(channel: "test-channel", message: "test-message") { result in
-      if case let .failure(error) = result {
+      switch result {
+      case let .success(timetoken):
+        XCTAssertEqual(timetoken, 15_644_265_196_692_560)
+      case let .failure(error):
         XCTFail("Unexpected error: \(error)")
       }
       publishExpect.fulfill()

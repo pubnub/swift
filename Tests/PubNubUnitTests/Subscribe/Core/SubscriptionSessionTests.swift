@@ -172,6 +172,17 @@ class SubscriptionSessionTests: XCTestCase {
     XCTAssertEqual(subscriptionSession.subscribedChannels, [testChannel])
   }
 
+  func test_Unsubscribe_OfSubscriptionSet_ReleasesItsChannels() {
+    let pubnub = makeClientWithUnansweredRequests()
+    let subscriptionSet = pubnub.subscription(targets: [pubnub.channel(testChannel), pubnub.channel("OtherChannel")])
+    subscriptionSet.subscribe()
+    XCTAssertEqual(pubnub.subscribedChannels.sorted(), ["OtherChannel", testChannel])
+
+    subscriptionSet.unsubscribe()
+
+    XCTAssertEqual(pubnub.subscribedChannels, [])
+  }
+
   func testLegacySubscriptionSession_ReportsSubscriptionChangedOnlyWhileConnected() throws {
     let legacyConfig = PubNubConfiguration(
       publishKey: "FakeTestString",

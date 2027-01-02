@@ -12,14 +12,15 @@ import Foundation
 struct EmitStatusEffect: EffectHandler, CustomStringConvertible {
   let statusChange: Subscribe.ConnectionStatusChange
   let subscriptions: WeakSet<BaseSubscriptionListener>
+  let queue: DispatchQueue
 
   func performTask(completionBlock: @escaping ([Subscribe.Event]) -> Void) {
     if let error = statusChange.error {
-      subscriptions.forEach {
+      subscriptions.forEach(on: queue) {
         $0.emit(subscribe: .errorReceived(error))
       }
     }
-    subscriptions.forEach {
+    subscriptions.forEach(on: queue) {
       $0.emit(subscribe: .connectionChanged(statusChange.newStatus))
     }
     completionBlock([])

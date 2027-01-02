@@ -63,12 +63,14 @@ class SubscribeEffectFactory: EffectHandlerFactory {
         messages: messages,
         cursor: cursor,
         subscriptions: dependencies.value.subscriptions,
-        messageCache: messageCache
+        messageCache: messageCache,
+        queue: sessionResponseQueue
       )
     case let .emitStatus(statusChange):
       return EmitStatusEffect(
         statusChange: statusChange,
-        subscriptions: dependencies.value.subscriptions
+        subscriptions: dependencies.value.subscriptions,
+        queue: sessionResponseQueue
       )
     }
   }

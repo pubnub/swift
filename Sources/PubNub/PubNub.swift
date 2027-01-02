@@ -341,6 +341,9 @@ public extension PubNub {
   }
 
   /// Unsubscribe from all channels and channel groups
+  ///
+  /// Every ``Subscription`` and ``SubscriptionSet`` created from this instance stops receiving events until you subscribe it again.
+  /// Listeners added to this instance stay attached.
   func unsubscribeAll() {
     logger.debug(
       .customObject(
@@ -426,16 +429,13 @@ public extension PubNub {
 }
 
 extension PubNub {
-  func registerAdapter(_ adapter: BaseSubscriptionListenerAdapter) {
-    subscription.registerAdapter(adapter)
-  }
-
-  func hasRegisteredAdapter(with uuid: UUID) -> Bool {
-    subscription.hasRegisteredAdapter(with: uuid)
+  func registerAdapter(_ adapter: BaseSubscriptionListenerAdapter, ifRegistered originalUUID: UUID) {
+    subscription.registerAdapter(adapter, ifRegistered: originalUUID)
   }
 
   func internalSubscribe(
     with subscriptions: [Subscription],
+    setAdapter: BaseSubscriptionListenerAdapter? = nil,
     at timetoken: Timetoken?
   ) {
     logger.debug(
@@ -454,14 +454,16 @@ extension PubNub {
 
     subscription.internalSubscribe(
       with: subscriptions,
+      setAdapter: setAdapter,
       at: timetoken
     )
   }
 
   func internalUnsubscribe(
-    from subscriptions: [Subscription]
+    from subscriptions: [Subscription],
+    setAdapter: BaseSubscriptionListenerAdapter? = nil
   ) {
-    subscription.internalUnsubscribe(from: subscriptions)
+    subscription.internalUnsubscribe(from: subscriptions, setAdapter: setAdapter)
   }
 }
 

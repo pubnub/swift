@@ -668,6 +668,30 @@ class SubscriptionSessionTests: XCTestCase {
       XCTAssertEqual(pubnub.subscribedChannels, [testChannel], "Round \(round)")
     }
   }
+
+  // MARK: - Clone on another thread
+
+  func test_Clone_WhileAnotherSubscriptionComesAndGoes_KeepsReceiving() {
+    let pubnub = makeClientWithUnansweredRequests()
+    let subscription = pubnub.channel(testChannel).subscription()
+    let otherSubscription = pubnub.channel("OtherChannel").subscription()
+    var clones = [Subscription]()
+    var received = 0
+    subscription.subscribe()
+
+    runAtTheSameTime({
+      for _ in 1...300 { clones.append(subscription.clone()) }
+    }, {
+      for _ in 1...300 {
+        otherSubscription.subscribe()
+        otherSubscription.unsubscribe()
+      }
+    })
+    clones.forEach { $0.onMessage = { _ in received += 1 } }
+    deliver(mockMessagePayload(channel: testChannel), to: pubnub)
+
+    XCTAssertEqual(received, 300)
+  }
 }
 
 // A session that reports requests and never answers them

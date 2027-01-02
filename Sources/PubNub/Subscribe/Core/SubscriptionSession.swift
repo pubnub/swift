@@ -217,18 +217,6 @@ class SubscriptionSession: EventListenerInterface, StatusListenerInterface {
 }
 
 extension SubscriptionSession {
-  // Registers a subscription adapter to translate events from a legacy listener
-  // into the new Listeners API.
-  //
-  // The provided adapter is responsible for translating events received from a legacy listener
-  // into the new Listeners API, allowing seamless integration with both new and old codebases.
-  func registerAdapter(_ adapter: BaseSubscriptionListenerAdapter) {
-    subscriptionsLock.lock()
-    defer { subscriptionsLock.unlock() }
-
-    add(adapter)
-  }
-
   // Registers the adapter of a cloned subscription or subscription set if the original with the given identifier is registered
   func registerAdapter(_ adapter: BaseSubscriptionListenerAdapter, ifRegistered originalUUID: UUID) {
     subscriptionsLock.lock()

@@ -164,7 +164,7 @@ class SubscriptionSessionTests: XCTestCase {
     let subscriptionSet = pubnub.subscription(targets: [pubnub.channel(testChannel)])
 
     subscriptionSession.subscribe(to: [standaloneSubscription])
-    subscriptionSession.registerAdapter(subscriptionSet.adapter)
+    subscriptionSession.add(subscriptionSet.adapter)
     XCTAssertEqual(subscriptionSession.subscribedChannels, [testChannel])
 
     // The set's topology covers both lists, and it still holds the name
